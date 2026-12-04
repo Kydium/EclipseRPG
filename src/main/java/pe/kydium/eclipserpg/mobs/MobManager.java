@@ -88,6 +88,9 @@ public final class MobManager implements Listener {
         public String aura;
         public double startHealth = 1.0;                 // vida-inicial: 0.7 = empieza herido (gólems agrietados)
         public final List<Ability> abilities = new ArrayList<>();
+        public boolean phasesOff;                         // fases: {desactivar: true}
+        public String phaseMsg2, phaseMsg3;               // lo que grita al cambiar de fase
+        public int phaseCrystals;                         // cristales al cambiar de fase (0 = automático)
     }
 
     public record Tier(double health, double damage, long xp, long soles) {}
@@ -197,6 +200,13 @@ public final class MobManager implements Listener {
                 d.toughness = s.getDouble("dureza", 0);
                 d.knockbackResist = s.getDouble("resistencia-empuje", d.boss ? 0.8 : 0);
                 d.enrage = s.getBoolean("furia", d.boss);
+                var fs = s.getConfigurationSection("fases");
+                if (fs != null) {
+                    d.phasesOff = fs.getBoolean("desactivar", false);
+                    d.phaseMsg2 = fs.getString("mensaje-2");
+                    d.phaseMsg3 = fs.getString("mensaje-3");
+                    d.phaseCrystals = fs.getInt("cristales", 0);
+                } else if (s.isBoolean("fases")) d.phasesOff = !s.getBoolean("fases");
                 d.aura = s.getString("aura");
                 d.startHealth = Math.max(0.05, Math.min(1.0, s.getDouble("vida-inicial", 1.0)));
                 for (Map<?, ?> m : s.getMapList("habilidades")) {
@@ -354,7 +364,14 @@ public final class MobManager implements Listener {
         pdc.set(Keys.MOB, PersistentDataType.STRING, d.id);
         if (hpMult != 1.0) pdc.set(Keys.BOSS_HP, PersistentDataType.DOUBLE, hpMult);
         if (d.boss || forceBar) createBar(le, name, d.barColor);
+        else if (plugin.traits() != null && !"guardian".equals(d.role) && !"pacifico".equals(d.role) && !"neutral".equals(d.role)) plugin.traits().roll(le, true);
         return le;
+    }
+
+    /** Nombre en español del tipo de mob ("Zombi", "Araña"…). */
+    public String baseName(LivingEntity le) {
+        String typeKey = le.getType().getKey().getKey().toUpperCase(Locale.ROOT);
+        return names.getOrDefault(typeKey, Txt.pretty(typeKey));
     }
 
     /** Convierte un mob normal en Corrompido del tier indicado. */

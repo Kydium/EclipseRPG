@@ -54,6 +54,7 @@ mobs:
     xp: 12
     soles: 3
   pastor_huesos:
+    fases: {mensaje-2: "¡Mi rebaño se levanta!", mensaje-3: "¡Hasta mis huesos pelean por la corona!"}
     tipo: skeleton
     equipo: {mano: "custom:arco_del_pastor", casco: "custom:hueso_casco", pecho: "custom:hueso_pechera", piernas: "custom:hueso_grebas", pies: "custom:hueso_botas"}
     nombre: "<gray><bold>El Pastor de Huesos"
@@ -105,6 +106,7 @@ mobs:
     xp: 20
     soles: 6
   bestia_fresno:
+    fases: {mensaje-2: "Las raíces despiertan…", mensaje-3: "¡EL BOSQUE ENTERO RUGE!"}
     tipo: ravager
     nombre: "<dark_green><bold>La Bestia de Fresnoalto"
     jefe: true
@@ -150,6 +152,7 @@ mobs:
     xp: 24
     soles: 8
   golem_bronce:
+    fases: {mensaje-2: "Engranajes al máximo.", mensaje-3: "¡SOBRECARGA! ¡SOBRECARGA!"}
     tipo: iron_golem
     nombre: "<gold><bold>El Gólem de Bronce"
     rol: enemigo
@@ -195,6 +198,7 @@ mobs:
     xp: 26
     soles: 8
   madre_mareas:
+    fases: {mensaje-2: "La marea sube.", mensaje-3: "¡Que el mar se trague a todos!"}
     tipo: elder_guardian
     nombre: "<dark_aqua><bold>La Madre de las Mareas"
     jefe: true
@@ -246,6 +250,7 @@ mobs:
     xp: 28
     soles: 9
   rey_escarcha:
+    fases: {mensaje-2: "El invierno no perdona.", mensaje-3: "¡Ventisca eterna!"}
     tipo: stray
     equipo: {mano: "custom:arco_escarcha", casco: "custom:corona_escarcha", pecho: "custom:escarcha_pechera", piernas: "custom:escarcha_grebas", pies: "custom:escarcha_botas"}
     nombre: "<aqua><bold>El Rey Escarcha"
@@ -298,6 +303,7 @@ mobs:
     xp: 30
     soles: 10
   faraon_velado:
+    fases: {mensaje-2: "El sol dormido abre un ojo.", mensaje-3: "¡Arenas, devórenlos!"}
     tipo: husk
     equipo: {mano: "custom:aguja_del_sol", casco: "custom:corona_sol", pecho: "custom:sol_dormido_pechera", piernas: "custom:sol_dormido_grebas", pies: "custom:sol_dormido_botas"}
     nombre: "<gold><bold>El Faraón Velado"
@@ -345,6 +351,7 @@ mobs:
     xp: 36
     soles: 12
   reina_cienaga:
+    fases: {mensaje-2: "Mis hijas del pantano, vengan.", mensaje-3: "¡Todo se pudre a mi alrededor!"}
     tipo: zombie_villager
     equipo: {mano: "custom:guja_venenosa", casco: "custom:corona_raiz"}
     nombre: "<dark_green><bold>La Reina Ciénaga"
@@ -396,6 +403,7 @@ mobs:
     xp: 36
     soles: 12
   sacerdote_jaguar:
+    fases: {mensaje-2: "El jaguar me presta sus garras.", mensaje-3: "¡Sangre para el templo!"}
     tipo: bogged
     equipo: {mano: "custom:guja_de_jade", casco: "custom:corona_jade", pecho: "custom:brote_pechera", piernas: "custom:brote_grebas", pies: "custom:brote_botas"}
     nombre: "<green><bold>El Sacerdote Jaguar"
@@ -446,6 +454,7 @@ mobs:
     xp: 30
     soles: 10
   senor_magma:
+    fases: {mensaje-2: "El suelo se derrite.", mensaje-3: "¡ERUPCIÓN!"}
     tipo: magma_cube
     nombre: "<red><bold>El Señor del Magma"
     jefe: true
@@ -491,6 +500,7 @@ mobs:
     xp: 20
     soles: 6
   el_que_escucha:
+    fases: {mensaje-2: "Te oigo respirar.", mensaje-3: "¡TE OIGO EL CORAZÓN!"}
     tipo: warden
     nombre: "<dark_aqua><bold>El Que Escucha"
     jefe: true
@@ -533,6 +543,7 @@ mobs:
     xp: 40
     soles: 14
   caballero_sin_rostro:
+    fases: {mensaje-2: "Mi espada recuerda tu cara.", mensaje-3: "¡No queda nadie a quien jurar lealtad!"}
     tipo: wither_skeleton
     equipo: {mano: "custom:hoja_del_vacio", mano2: "custom:escudo_del_vacio", casco: "custom:sin_nombre_casco", pecho: "custom:sin_nombre_pechera", piernas: "custom:sin_nombre_grebas", pies: "custom:sin_nombre_botas"}
     nombre: "<light_purple><bold>El Primer Caballero"
@@ -579,6 +590,7 @@ mobs:
     xp: 200
     soles: 60
   rey_sin_rostro:
+    fases: {mensaje-2: "Las siete coronas me obedecen.", mensaje-3: "¡SOY TODAS LAS CORONAS!"}
     tipo: zombie
     equipo: {mano: "custom:dragon_nacido", casco: "custom:corona_sin_rostro", pecho: "custom:dragon_ender_pechera", piernas: "custom:dragon_ender_grebas", pies: "custom:dragon_ender_botas"}
     nombre: "<dark_purple><bold>El Rey Sin Rostro"

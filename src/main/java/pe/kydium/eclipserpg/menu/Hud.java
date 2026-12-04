@@ -139,6 +139,10 @@ public final class Hud implements Listener {
                             if (w != null) return new Location(w, en[0] + 0.5, en[1], en[2] + 0.5);
                         }
                     }
+                    case ESCOLTA, PERSEGUIR, SIGILO, SECUENCIA, INVESTIGAR, CARRERA -> {
+                        Location l = plugin.quests().activities().target(p);
+                        if (l != null) return l;
+                    }
                     case TESORO -> {
                         Location t = plugin.quests().extras().treasureOf(p, q);
                         if (t != null) return t;

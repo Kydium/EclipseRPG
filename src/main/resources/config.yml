@@ -269,3 +269,30 @@ hud:
   color-mision: gold            # color del punto (nombre de color de Minecraft o #rrggbb)
   color-aldea: green
 
+# ---------------------------------------------------------------- RASGOS DE LOS ENEMIGOS
+# Para que no todos sean iguales: Veloz, Vampírico, Explosivo, Invocador, Escudado, Venenoso,
+# Gélido, Ígneo, Errante (se teletransporta), Espinoso, Furioso, Gigante, Sombrío, Regenerador,
+# Saltarín y Magnético. Un ÉLITE (★) tiene nombre propio, 2-3 rasgos, más vida y mejor botín.
+rasgos:
+  activo: true
+  probabilidad: 0.22            # enemigos normales del mundo con 1 rasgo
+  probabilidad-historia: 0.30   # enemigos de misiones (mobs.yml) con 1 rasgo
+  probabilidad-elite: 0.035     # que salga un élite
+
+# ---------------------------------------------------------------- FASES DE LOS JEFES
+# Al 66 % y al 33 % de vida el jefe cambia de fase: se protege con cristales (rómpelos),
+# en fase 2 marca zonas en el suelo que estallan y en fase 3 además golpea el suelo (¡salta!).
+# En mobs.yml cada jefe puede llevar:  fases: {mensaje-2: "...", mensaje-3: "...", cristales: 3}
+#                                      fases: false   (sin fases)
+jefes-fases:
+  activo: true
+
+# ---------------------------------------------------------------- EVENTOS DEL MUNDO
+# Cosas que pasan solas cerca de los jugadores: caravana atacada, lluvia de estrellas,
+# grieta del Velo, cofre maldito y cazador errante. Se ven de lejos (columna de luz).
+# Para probar uno: /eclipse evento caravana|meteorito|grieta|cofre|cazador
+eventos-mundo:
+  activo: true
+  cada-minutos-min: 6
+  cada-minutos-max: 11
+  maximo-a-la-vez: 2

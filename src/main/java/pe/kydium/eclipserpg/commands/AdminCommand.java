@@ -24,7 +24,7 @@ import java.util.Locale;
  * desde la consola con el nombre del jugador.
  */
 public final class AdminCommand implements CommandExecutor, TabCompleter {
-    private static final List<String> SUBS = List.of(
+    private static final List<String> SUBS = List.of("evento", "elite", "fase", 
             "tienda", "contratos", "grieta", "xp", "soles", "nivel", "item", "spawn",
             "info", "setcampamento", "recargar", "npc", "crearnpcs", "mision", "construiraldea", "aldeanos", "brujula", "reiniciar", "mazmorra", "mazmorras", "texturas");
 
@@ -45,6 +45,16 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
             case "recargar" -> {
                 plugin.reloadAll();
                 Txt.send(s, "<green>Configuración recargada.");
+            }
+            case "evento" -> {
+                if (!(s instanceof Player p)) return true;
+                String k = a.length > 1 ? a[1] : "caravana";
+                Txt.send(s, plugin.worldEvents().launch(k, p) ? "<green>Evento lanzado: " + k : "<red>No pude: tipos caravana, meteorito, grieta, cofre, cazador (o no hay sitio cerca)");
+            }
+            case "elite" -> {
+                if (!(s instanceof Player p)) return true;
+                var e = p.getWorld().spawnEntity(p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(5)), org.bukkit.entity.EntityType.ZOMBIE);
+                if (e instanceof org.bukkit.entity.LivingEntity le) plugin.traits().makeElite(le, a.length > 1 ? Math.max(1, Math.min(5, Integer.parseInt(a[1]))) : 3);
             }
             case "texturas" -> {
                 var rp = plugin.resourcePack();
@@ -295,6 +305,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
                     case "tienda", "spawn", "npc" -> opts.addAll(names());
                     case "item" -> opts.addAll(plugin.items().ids());
                     case "soles" -> opts.addAll(List.of("dar", "quitar", "poner"));
+                    case "evento" -> opts.addAll(List.of("caravana", "meteorito", "grieta", "cofre", "cazador"));
                     case "construiraldea" -> { opts.add("auto"); opts.addAll(pe.kydium.eclipserpg.gen.Style.ids()); }
                     default -> { }
                 }

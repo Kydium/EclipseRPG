@@ -439,9 +439,10 @@ MISIÓN Hierro para la forja
 MISIÓN El estanque de la abuela
   npc: tula
   dice: Cuando era joven pescaba en el estanque al amanecer… cuando había amanecer.
-  dice: Tráeme pescado. Y escucha lo que te voy a contar mientras.
-  objetivo: pesca 8 veces
-  objetivo: entrega 6 cooked_cod | Entrega 6 bacalaos cocidos
+  dice: Acompáñame al estanque, niño. Estos ojos ya no ven de noche y por el camino hay cosas feas.
+  dice: Mientras caminamos te cuento una historia.
+  responde: La acompaño, abuela.
+  objetivo: escolta a la abuela Tula | Acompaña a la Abuela Tula hasta el viejo estanque
   premio: 300 xp, 50 soles
   final: Hace trescientos años, en Altavela, forjaron la Corona Solar con el último rayo de un sol que moría.
   final: Desde entonces el sol nunca se apagó. Hasta que alguien rompió la Corona. Pregúntale a Fray Odón: él sabe más.
@@ -556,6 +557,8 @@ MISIÓN Hacia lo profundo
     npc: ilse
     dice: El muchacho está vivo, pero tiene fiebre morada. Repite un nombre: «Hugo».
     dice: Para bajarle la fiebre necesito manzanas doradas y ojos de araña. Lo demás lo pongo yo.
+    dice: Y en la mina vieja hay una puerta con pilares de colores: ahí guardaba Hugo su medicina. Ábrela.
+    objetivo: resuelve el mecanismo de los pilares | Abre la puerta de la mina vieja (pilares de colores)
     responde: Te traigo lo que necesites para salvarlo.
     objetivo: entrega 2 manzanas doradas
     objetivo: entrega 4 ojos de araña
@@ -747,7 +750,12 @@ MISIÓN Audiencia con la Regente
   ETAPA Los archivos reales
     npc: senna
     dice: ¿El Día Pálido? Todo está escrito… salvo lo importante. Alguien arrancó las páginas de esa noche.
-    dice: Solo hay una copia del registro de la guardia. La guardo con un candado de palabras.
+    dice: Quedan pistas sueltas por aquí: notas, un guante, cera de sello. Júntalas y dime quién entró al salón.
+    dice: Y la copia del registro de la guardia la guardo con un candado de palabras.
+    objetivo: investiga quién rompió la Corona | Junta las pistas y señala al culpable
+    sospechosos: el guardia Brann, Maese Corbel, la doncella Mirela
+    culpable: Maese Corbel
+    pistas: Un guante de seda con olor a tinta: los guardias usan guantes de cuero. / Cera de sello morada. Solo el Heraldo real sella con cera morada. / Mirela estuvo en la cocina toda la noche: el cocinero lo jura. / Una página arrancada con letra elegante: «Él me prometió devolverla.»
     acertijo: Doy la hora sin reloj, cambio de cara cada noche y esta vez no quise aparecer entera. ¿Quién soy?
     correcta: La luna
     incorrecta: Una vela / El sol / Una campana
@@ -760,10 +768,11 @@ MISIÓN Lo que sabe Varo
   npc: varo
   nivel: 12
   dice: ¿Corbel? Claro que lo conozco. ¿Y qué me das?
-  dice: La información cuesta. Esmeraldas. Muchas.
-  rechaza: Vuelvo cuando tenga con qué pagar.
-  responde: Te pago. Habla.
-  objetivo: entrega 24 esmeraldas
+  dice: La información cuesta. Y no quiero esmeraldas: quiero el sello de los saqueadores, que está en su campamento.
+  dice: Entra, tómalo y sal. Si te ven, no me conoces.
+  rechaza: Vuelvo cuando esté listo.
+  responde: Te traigo ese sello.
+  objetivo: infíltrate en el campamento de los saqueadores | Roba el sello del campamento sin que te vean (agáchate, evita las linternas)
   premio: 900 xp, 100 soles
   final: Corbel ahora se hace llamar el Heraldo de la Mancha. Manda a los illagers del bosque.
   final: Tiene una torre de vigía donde guarda sus cosas. Si encuentras las páginas arrancadas, están ahí.
@@ -805,7 +814,8 @@ MISIÓN Pan para los refugiados
     dice: Hay niños que llevan dos días sin comer. No me hagas esperar.
     responde: Nadie pasará hambre en el Alba.
     objetivo: entrega 48 de trigo
-    objetivo: entrega 24 zanahorias
+    objetivo: escolta al niño refugiado | Trae a salvo a un niño refugiado que se perdió en el camino
+    oleadas: saqueador_corrompido 2 cada 30
     objetivo: entrega 32 panes
     premio: 1600 xp, 220 soles, 3 pociones de regeneracion
     final: Mira sus caras… les devolviste la esperanza. La Regente te va a deber una grande.
@@ -937,10 +947,11 @@ MISIÓN El único sobreviviente
   nivel: 17
   dice: El rey Corvino quería ver el sol entero una vez más. Zarpamos hacia donde cayó una estrella.
   dice: Pero no era una estrella. Era un Fragmento. Cuando el rey lo tocó, el mar se lo tragó a él y a cuarenta marineros.
-  dice: Yo nadé tres días. Desde entonces no puedo dormir sin el sonido del agua. Pesca conmigo y te cuento lo demás.
-  responde: Pesquemos, abuelo.
-  objetivo: pesca 15 veces
-  objetivo: entrega 10 cooked_salmon o cooked_cod | Entrega 10 pescados cocidos
+  dice: Yo nadé tres días. Desde entonces no puedo dormir sin el sonido del agua.
+  dice: Llévame al acantilado desde donde se ve el lugar del naufragio. Allí te cuento lo demás.
+  responde: Vamos, abuelo.
+  objetivo: escolta al viejo Anselmo | Acompaña a Anselmo hasta el acantilado
+  oleadas: ahogado_corrompido 2 cada 30
   premio: 1800 xp, 240 soles, libro suerte del mar 2
   final: El rey llevaba la corona de Puerto Bruma… y ahora lleva el Fragmento en ella. El Corsario Dax sabe dónde se hundió el barco.
   ETAPA La deuda del corsario
@@ -1038,11 +1049,10 @@ MISIÓN Pesca profunda
   npc: dax
   nivel: 18
   dice: ¡Eh, héroe! Antes de que te mueras en el templo… una apuesta.
-  dice: Veinte peces en cinco minutos. Si ganas, te doy mi tridente. Si pierdes, me pagas una ronda.
+  dice: Siete boyas de luz por el puerto, una tras otra. Si tardas en una, empiezas de nuevo. Si ganas, te doy mi tridente.
   responde: Acepto la apuesta.
   rechaza: No tengo tiempo para juegos.
-  objetivo: pesca 20 veces
-  tiempo: 5 min
+  objetivo: carrera de 7 puntos | Gana la regata de las 7 boyas
   premio: 2000 xp, 260 soles, libro suerte del mar 3
   final: ¡Ja! Ganaste. El tridente me lo quedo, pero toma este libro: pescarás puro tesoro.
 
@@ -1105,6 +1115,7 @@ MISIÓN La sacerdotisa
   responde: Escarbaré la arena.
   objetivo: ten un pincel
   objetivo: entrega 4 fragmentos de cerámica
+  objetivo: resuelve el mecanismo del santuario | Abre el santuario de arena: repite el orden de los pilares
   premio: 2400 xp, 300 soles, objeto fragmento_mejora
   final: Estos dibujos muestran diez guardianes junto a una corona. Y a una mujer con estrellas en las manos: Seraja.
   ETAPA El juramento de arena
@@ -1598,8 +1609,9 @@ MISIÓN Lo que escucha
 MISIÓN Pasos silenciosos
   npc: odon
   nivel: 39
-  dice: Para entrar al centro de la ciudad necesitas magia… y sabiduría.
-  objetivo: entrega un libro encantado
+  dice: Para entrar al centro de la ciudad necesitas magia… y aprender a no hacer ruido.
+  dice: Practica: hay un campamento cerca. Abre su cofre sin que ni un centinela te vea.
+  objetivo: infíltrate sin ser visto en el campamento | Roba el cofre del campamento sin que te vean
   acertijo: Si me dices, me rompes. ¿Qué soy?
   correcta: El silencio
   incorrecta: Un secreto / Un vidrio / Una promesa
@@ -1724,9 +1736,9 @@ MISIÓN Trueque dorado
   npc: varo
   nivel: 42
   dice: ¿Vas al Fin después del Wither? Necesitarás muchos ojos de ender. Yo vendo perlas… caras.
-  dice: O me traes perlas tú y te enseño un secreto: dónde se esconde Velkar.
-  responde: Te traigo perlas. Quiero ese secreto.
-  objetivo: entrega 16 perlas de ender
+  dice: O mejor: un ratero me robó una bolsa de perlas esta mañana. Atrápalo y te enseño un secreto: dónde se esconde Velkar.
+  responde: Lo atrapo. Quiero ese secreto.
+  objetivo: persigue al ratero de perlas | Atrapa al ratero que le robó a Varo
   premio: 8000 xp, 900 soles
   final: Velkar está en el Fin, esperando a que le lleves los Fragmentos. Construyó algo allí.
 

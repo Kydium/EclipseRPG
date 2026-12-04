@@ -88,6 +88,16 @@ PREMIOS PERMITIDOS: "<N> xp", "<N> <moneda>", "<N> <objeto de Minecraft>",
   objetivo: derrota a <id de un JEFE inventado>   (para pelear contra tus jefes)
   objetivo: resiste 90 segundos      + oleadas: <mob> 3, <mob> 2 cada 20   (defender/aguantar)
   objetivo: busca el tesoro enterrado                                    (cofre enterrado lejos)
+  --- misiones que se JUEGAN (úsalas mucho; mezcla tipos, no hagas solo "mata" y "entrega") ---
+  objetivo: escolta a <quien> [hasta la ciudad <nombre>]   + oleadas: <mob> 2 cada 30 (emboscadas)
+  objetivo: persigue al ladrón de <algo>                   (huye; hay que alcanzarlo)
+  objetivo: infíltrate en el campamento | Roba sin que te vean   (sigilo: guardias con linterna)
+  objetivo: resuelve el mecanismo del santuario           (pilares de colores que se repiten, 3 rondas)
+  objetivo: investiga quién <hizo algo>
+    sospechosos: <npc o nombre>, <npc o nombre>, <nombre>
+    culpable: <uno de los sospechosos>
+    pistas: <pista 1> / <pista 2> / <pista 3>             (las pistas deben señalar al culpable)
+  objetivo: carrera de 6 puntos                           (anillos de luz contrarreloj)
   acertijo: <pregunta>  correcta: <respuesta>  incorrecta: <falsa> / <falsa>   (adivinanza del NPC)
   tiempo: 5 min                                                           (contrarreloj, cualquier misión)
   ¡Varía! No hagas solo "mata X" y "entrega X": mezcla emboscadas en estructuras, defensas, tesoros,

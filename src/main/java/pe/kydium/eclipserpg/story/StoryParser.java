@@ -395,6 +395,13 @@ public final class StoryParser {
                 }
             }
             case "acertijo", "pregunta", "adivinanza" -> m.riddle = val;
+            case "sospechosos", "sospechoso" -> {
+                for (String x : val.split(",")) if (!x.isBlank()) m.suspects.add(npcRef(x.trim()) != null ? npcRef(x.trim()) : x.trim());
+            }
+            case "culpable" -> m.culprit = npcRef(val.trim()) != null ? npcRef(val.trim()) : val.trim();
+            case "pistas" -> {
+                for (String x : val.split("/")) if (!x.isBlank()) m.clues.add(x.trim());
+            }
             case "correcta", "respuesta correcta", "solucion" -> m.answer = val;
             case "incorrecta", "incorrectas", "falsa", "falsas", "respuesta falsa", "otra respuesta" -> {
                 for (String x : val.split("/")) if (!x.isBlank()) m.wrong.add(x.trim());
@@ -510,6 +517,57 @@ public final class StoryParser {
                 o.targets.add("ciudad_" + c);
                 return o;
             }
+        }
+        // ---- misiones que se juegan (QuestActivities) ----
+        if (Set.of("escolta", "escoltar", "acompana", "acompanar", "guia", "guiar").contains(verb)
+                && !all.matches("^\\d.*")) {
+            o.type = "ESCOLTA";
+            String rest = all.replaceFirst("^(a |al |a la |a los |a las )", "").trim();
+            String dest = null;
+            java.util.regex.Matcher mm = java.util.regex.Pattern.compile("^(.*?)\\s+(hasta|hacia|a)\\s+(la |el )?(.+)$").matcher(rest);
+            if (mm.find()) {
+                rest = mm.group(1).trim();
+                String d = mm.group(4).trim();
+                if (d.matches("^(ciudad|pueblo) .+")) {
+                    String c = cityRef(d.replaceFirst("^(ciudad|pueblo) ", ""));
+                    if (c == null) error(ln, "No conozco la ciudad '" + d + "' (escribe la CIUDAD antes que la misión)");
+                    else dest = "ciudad_" + c;
+                } else if (d.startsWith("aldea")) dest = "aldea";
+            }
+            o.targets.add(slug(rest.isEmpty() ? "viajero" : rest));
+            if (dest != null) o.targets.add(dest);
+            return o;
+        }
+        if (Set.of("persigue", "perseguir", "atrapa", "atrapar", "alcanza", "alcanzar").contains(verb)) {
+            o.type = "PERSEGUIR";
+            o.targets.add(all.replaceFirst("^(a |al |a la )", "").trim().isEmpty() ? "ladron" : all.replaceFirst("^(a |al |a la )", "").trim());
+            return o;
+        }
+        if (Set.of("infiltrate", "infiltrarse", "infiltra", "espia", "espiar", "colate", "entra a escondidas").contains(verb)
+                || all.contains("sin ser visto") || all.contains("sin que te vean")) {
+            o.type = "SIGILO";
+            o.targets.add("*");
+            return o;
+        }
+        if (all.matches(".*\\b(mecanismo|santuario|secuencia|campanas|pilares)\\b.*")
+                && Set.of("resuelve", "activa", "abre", "toca", "resolver", "activar", "abrir", "descifra", "descifrar").contains(verb)) {
+            o.type = "SECUENCIA";
+            o.targets.add("*");
+            return o;
+        }
+        if (Set.of("investiga", "investigar", "averigua", "averiguar").contains(verb)
+                || Set.of("descubre", "descubrir").contains(verb) && all.matches(".*\\b(culpable|quien|misterio|traidor|ladron)\\b.*")) {
+            o.type = "INVESTIGAR";
+            o.targets.add("*");
+            return o;
+        }
+        if (Set.of("carrera", "corre", "recorre", "correr", "recorrer").contains(verb) || all.matches(".*\\bcarrera\\b.*")) {
+            o.type = "CARRERA";
+            Integer n = null;
+            for (String w : words) if ((n = number(w)) != null) break;
+            o.amount = n == null ? 6 : Math.max(3, Math.min(15, n));
+            o.targets.add("*");
+            return o;
         }
         if (Set.of("resuelve", "responde", "adivina", "resolver", "contesta").contains(verb)) {
             o.type = "RESPONDER";

@@ -114,6 +114,15 @@ public final class EclipseRPG extends JavaPlugin {
         pm.registerEvents(new pe.kydium.eclipserpg.items.ToolPowers(this, powers), this);
         penetration = new pe.kydium.eclipserpg.items.Penetration(this);
         pm.registerEvents(penetration, this);
+        worldEvents = new pe.kydium.eclipserpg.world.WorldEvents(this);
+        pm.registerEvents(worldEvents, this);
+        worldEvents.start();
+        bossPhases = new pe.kydium.eclipserpg.mobs.BossPhases(this);
+        pm.registerEvents(bossPhases, this);
+        bossPhases.start();
+        traits = new pe.kydium.eclipserpg.mobs.Traits(this);
+        pm.registerEvents(traits, this);
+        traits.start();
         armorSets = new pe.kydium.eclipserpg.items.ArmorSets(this);
         pm.registerEvents(armorSets, this);
         armorSets.start();
@@ -388,6 +397,15 @@ public final class EclipseRPG extends JavaPlugin {
 
     private pe.kydium.eclipserpg.items.Penetration penetration;
     private pe.kydium.eclipserpg.items.ArmorSets armorSets;
+    private pe.kydium.eclipserpg.mobs.Traits traits;
+    private pe.kydium.eclipserpg.mobs.BossPhases bossPhases;
+    private pe.kydium.eclipserpg.world.WorldEvents worldEvents;
+
+    public pe.kydium.eclipserpg.world.WorldEvents worldEvents() { return worldEvents; }
+
+    public pe.kydium.eclipserpg.mobs.BossPhases bossPhases() { return bossPhases; }
+
+    public pe.kydium.eclipserpg.mobs.Traits traits() { return traits; }
 
     public pe.kydium.eclipserpg.items.ArmorSets armorSets() { return armorSets; }
 

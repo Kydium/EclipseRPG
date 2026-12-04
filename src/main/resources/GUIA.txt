@@ -771,3 +771,30 @@ Instalar una historia nueva: copia su .zip dentro de historias/ y reinicia
 Al cambiar de historia NO se pierde nada: cada jugador guarda en qué misión iba
 en cada historia y sigue ahí cuando vuelves. El nivel, los soles y los objetos
 son los mismos en todas las historias.
+
+========================================================================
+31. MÁS VIDA: misiones jugables, rasgos, fases de jefe, eventos y mazmorras
+========================================================================
+MISIONES QUE SE JUEGAN (en historia.txt):
+  objetivo: escolta al leñador Tobías            alguien te sigue; emboscadas por el camino
+  objetivo: escolta a Ana hasta la ciudad Puerto (con "oleadas:" eliges quién embosca)
+  objetivo: persigue al ladrón de trigo          huye y se cansa a ratos: alcánzalo
+  objetivo: infíltrate en el campamento          guardias con linterna; agáchate; de noche ven menos
+  objetivo: resuelve el mecanismo del santuario  pilares de colores: repite el orden (3 rondas)
+  objetivo: investiga quién robó el pan          + sospechosos: / culpable: / pistas: a / b / c
+  objetivo: carrera de 6 puntos                  anillos de luz, cada uno con su tiempo
+Si fallas (se muere la escolta, se escapa el ladrón, te ven…) se vuelve a armar sola en unos segundos.
+
+RASGOS DE LOS ENEMIGOS (config.yml > rasgos): Veloz, Vampírico, Explosivo, Invocador, Escudado,
+Venenoso, Gélido, Ígneo, Errante, Espinoso, Furioso, Gigante, Sombrío, Regenerador, Saltarín, Magnético.
+Los ÉLITES (★) tienen nombre propio, 2-3 rasgos y mejor botín.   Probar: /eclipse elite 3
+
+FASES DE JEFE (config.yml > jefes-fases): al 66 % y 33 % de vida, el jefe se cubre con cristales
+(rómpelos), marca zonas en el suelo que estallan y en la fase 3 golpea el suelo (¡salta!).
+En mobs.yml:  fases: {mensaje-2: "...", mensaje-3: "...", cristales: 3}   ·   fases: false
+
+EVENTOS DEL MUNDO (config.yml > eventos-mundo): caravana atacada, lluvia de estrellas, grieta del Velo,
+cofre maldito y cazador errante. Se ven de lejos por una columna de luz.  Probar: /eclipse evento caravana
+
+MAZMORRAS: cada vez que entras hay una maldición distinta (Frenesí, Horda, Campeones, Mutación,
+Oscuridad, Avaricia) y las salas pueden ser de trampas (flechas 10 s) o de un campeón ★.

@@ -55,6 +55,21 @@ public final class Txt {
     }
 
     /** "ZOMBIE_VILLAGER" -> "Zombie villager" */
+    /** Texto sin formato de un componente. */
+    public static String plain(Component c) {
+        return c == null ? "" : net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(c);
+    }
+
+    /** Componente → texto MiniMessage (para añadirle cosas y volver a ponerlo). */
+    public static String toMini(Component c) {
+        return c == null ? "" : net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().serialize(c);
+    }
+
+    /** Mensaje en la barra de acción. */
+    public static void actionbar(Player p, String msg) {
+        p.sendActionBar(mm(msg));
+    }
+
     public static String pretty(String enumName) {
         String s = enumName.toLowerCase(Locale.ROOT).replace('_', ' ');
         return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);

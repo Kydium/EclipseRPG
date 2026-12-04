@@ -114,6 +114,24 @@ public final class SmokeTest {
                         && "ESTRUCTURA".equals(ms.get(0).objectives.get(0).type) && ms.get(0).objectives.get(0).targets.contains("ciudad_puerto")
                         && "sur".equals(rsc.doc().cities.get("puerto").direction),
                 "ETAPA, CONVERSA y CIUDAD se leen bien");
+        // misiones que se juegan: escolta, persecución, sigilo, santuario, investigación y carrera
+        var rpl = new pe.kydium.eclipserpg.story.StoryParser(st.dictionary(), st.catalog()).parse(List.of(
+                "HISTORIA: Jugables", "NPC a", "  nombre: Ana", "NPC b", "  nombre: Beto",
+                "MISIÓN Juegos", "  npc: a", "  objetivo: escolta al leñador Tobías | Escolta a Tobías",
+                "  objetivo: persigue al ladrón de trigo", "  objetivo: infíltrate en el campamento | Roba sin que te vean",
+                "  objetivo: resuelve el mecanismo del santuario", "  objetivo: investiga quién robó el pan",
+                "  sospechosos: Ana, Beto, el panadero", "  culpable: Beto", "  pistas: Harina en las botas / Una nota",
+                "  objetivo: carrera de 5 puntos", "  objetivo: entrega 3 pan", "  objetivo: entrega 2 pan"));
+        for (var pr : rpl.problems()) plugin.getLogger().info("[PRUEBA] jugables: " + pr);
+        var jo = rpl.doc().missions.isEmpty() ? List.<pe.kydium.eclipserpg.story.StoryDoc.Objective>of() : rpl.doc().missions.get(0).objectives;
+        StringBuilder jt = new StringBuilder();
+        for (var o : jo) jt.append(o.type).append(' ');
+        var jm = rpl.doc().missions.isEmpty() ? null : rpl.doc().missions.get(0);
+        check(rpl.errors() == 0 && jt.toString().startsWith("ESCOLTA PERSEGUIR SIGILO SECUENCIA INVESTIGAR CARRERA ENTREGAR ENTREGAR")
+                        && jo.get(5).amount == 5 && jm.suspects.size() == 3 && "b".equals(jm.culprit) && jm.clues.size() == 2
+                        && "leñador_tobías".replace("ñ", "n").replace("í", "i").equals(jo.get(0).targets.get(0)),
+                "las misiones nuevas se leen (escolta, persigue, sigilo, santuario, investiga, carrera): " + jt.toString().trim()
+                        + (jo.isEmpty() ? "" : " · " + jo.get(0).targets));
         // la plantilla de /historia nueva
         try (var in = plugin.getResource("motor/plantilla.txt")) {
             var lines = java.util.Arrays.asList(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\\R"));
@@ -1276,6 +1294,41 @@ public final class SmokeTest {
         } catch (Exception ex) {
             fail("historias extraíbles: " + ex);
         }
+        var wt = plugin.getServer().getWorlds().get(0);
+        Location tl = wt.getSpawnLocation().clone().add(40, 0, 40);
+        tl.setY(wt.getHighestBlockYAt(tl) + 1);
+        // rasgos de enemigos
+        var tz = (org.bukkit.entity.LivingEntity) wt.spawnEntity(tl, org.bukkit.entity.EntityType.ZOMBIE);
+        var tz2 = (org.bukkit.entity.LivingEntity) wt.spawnEntity(tl, org.bukkit.entity.EntityType.ZOMBIE);
+        plugin.traits().give(tz, List.of(pe.kydium.eclipserpg.mobs.Traits.Trait.ESCUDADO, pe.kydium.eclipserpg.mobs.Traits.Trait.VELOZ));
+        double hp0 = tz.getHealth();
+        tz.damage(8, tz2);
+        String tzName = pe.kydium.eclipserpg.util.Txt.plain(tz.customName());
+        check(plugin.traits().of(tz).size() == 2 && tzName.contains("Veloz") && tzName.contains("Escudado") && tz.getHealth() > hp0 - 4,
+                "los enemigos tienen rasgos (" + tzName + ", el escudo aguanta: " + (int) (hp0 - tz.getHealth()) + " de 8)");
+        plugin.traits().makeElite(tz2, 3);
+        check(tz2.getScoreboardTags().contains("eclipse_elite") && plugin.traits().of(tz2).size() >= 3
+                && tz2.isCustomNameVisible() && pe.kydium.eclipserpg.util.Txt.plain(tz2.customName()).contains(" ("), "sale un élite con nombre propio y 3 rasgos: "
+                + pe.kydium.eclipserpg.util.Txt.plain(tz2.customName()) + " [tag " + tz2.getScoreboardTags().contains("eclipse_elite") + ", rasgos " + plugin.traits().of(tz2) + "]");
+        tz.remove();
+        tz2.remove();
+        // fases de jefe
+        String bossId = null;
+        for (String id : plugin.mobs().ids()) {
+            var dd = plugin.mobs().def(id);
+            if (dd != null && dd.boss && dd.type == org.bukkit.entity.EntityType.ZOMBIE) { bossId = id; break; }
+        }
+        if (bossId == null) for (String id : plugin.mobs().ids()) if (plugin.mobs().def(id).boss) { bossId = id; break; }
+        var bossE = bossId == null ? null : plugin.mobs().spawn(bossId, tl);
+        if (bossE != null) {
+            plugin.bossPhases().forcePhase(bossE, 2);
+            int crystals = 0;
+            for (var en : bossE.getNearbyEntities(16, 10, 16)) if (en.getScoreboardTags().contains("eclipse_cristal")) crystals++;
+            check(plugin.bossPhases().phase(bossE) == 2 && plugin.bossPhases().shielded(bossE) && crystals >= 3,
+                    "los jefes cambian de fase y se cubren con cristales (" + crystals + ")");
+            for (var en : bossE.getNearbyEntities(16, 10, 16)) if (en.getScoreboardTags().contains("eclipse_cristal")) en.remove();
+            bossE.remove();
+        } else fail("no hay jefe para probar las fases");
         var w0 = plugin.getServer().getWorlds().get(0);
         check("norte".equals(pe.kydium.eclipserpg.mobs.Raids.direction(new Location(w0, 0, 64, 0), new Location(w0, 0, 64, -40)))
                 && "este".equals(pe.kydium.eclipserpg.mobs.Raids.direction(new Location(w0, 0, 64, 0), new Location(w0, 40, 64, 0)))

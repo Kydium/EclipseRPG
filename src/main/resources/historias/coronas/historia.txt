@@ -571,9 +571,10 @@ MISIÓN El camino al este
 MISIÓN Los que susurran
   npc: bram
   dice: Los lobos velados cazan en manada. Y no huyen del fuego.
-  dice: Esta noche atacan el aserradero. Si aguantamos, sabré a dónde vuelven.
-  responde: Al aserradero.
-  objetivo: resiste 2 minutos | Defiende el aserradero
+  dice: Tobías, mi mejor leñador, tiene que llegar al aserradero nuevo. Solo no llega: los lobos lo huelen.
+  dice: Acompáñalo. Si llega, sabré a dónde vuelven los lobos.
+  responde: Lo acompaño.
+  objetivo: escolta al leñador Tobías | Escolta a Tobías hasta el aserradero nuevo (no dejes que lo maten)
   oleadas: velado_lobo 3 cada 20
   objetivo: mata 10 velado_lobo | Mata 10 Lobos Velados
   premio: 700 xp, 100 soles, objeto lobo_negro_botas
@@ -588,11 +589,11 @@ MISIÓN Los que susurran
 MISIÓN Jabalíes en la cosecha
   npc: aurelia
   dice: Los jabalíes velados destrozan los campos. Si no cosechamos esta semana, no comemos en invierno.
-  dice: Caza los jabalíes y cosecha lo que quede. Rápido.
-  responde: Cazo y cosecho.
+  dice: Y encima alguien se lleva los sacos de trigo por la noche. ¡Lo vi correr hacia el bosque!
+  responde: Cazo y atrapo.
   objetivo: mata 8 velado_jabali | Caza 8 Jabalíes Velados
   aparecen: 4 velado_jabali
-  objetivo: entrega 32 trigo
+  objetivo: persigue al ladrón de trigo | Atrapa al ladrón de trigo (corre mucho, pero se cansa)
   tiempo: 15 min
   premio: 700 xp, 120 soles, objeto lobo_negro_grebas
   final: A tiempo. Los fresnos te dan las gracias. Yo también.
@@ -606,6 +607,8 @@ MISIÓN El druida perdido
   objetivo: encuentra la estructura cabana | Encuentra la cabaña del bosque
   objetivo: mata 4 velado_druida | Derrota 4 Druidas Velados
   aparecen: 4 velado_druida
+  objetivo: escolta al aprendiz Fenwick | Lleva al aprendiz de Aurelia a un lugar seguro
+  oleadas: velado_druida 2 cada 30, velado_lobo 2 cada 30
   premio: 800 xp, 120 soles, objeto lobo_negro_pechera
   elección: Llevarlos con Aurelia -> premio: 3 pociones de curacion; mensaje: Aurelia los cuida. Uno de ellos abre los ojos: son verdes otra vez.; marca: salvo_druidas
   elección: Dejarlos en el bosque -> premio: 8 esmeraldas; mensaje: El bosque se los queda. Aurelia no dice nada, pero no te mira igual.; marca: abandono_druidas
@@ -681,10 +684,11 @@ MISIÓN La subasta secreta
   acertijo: Tengo ciudades sin casas, ríos sin agua y bosques sin árboles. ¿Qué soy?
   correcta: Un mapa
   incorrecta: Un sueño / Un desierto / Un libro de cuentos
-  objetivo: ten 32 lingotes de cobre | Consigue 32 lingotes de cobre (para entrar como comprador)
-  responde: Tengo el cobre y la respuesta.
+  dice: Y otra cosa: el libro de cuentas de Orsino está en su campamento. Si lo robas sin que te vean, sabremos a quién le vendió.
+  objetivo: infíltrate en el campamento de Orsino | Roba el libro de cuentas de Orsino sin que te vean (agáchate y evita las linternas)
+  responde: Tengo la respuesta. Voy por el libro.
   premio: 800 xp, 150 soles
-  final: Entras como comprador. Cuando veas la corona, no compres: rompe.
+  final: Con este libro sabemos quién compró. Ahora entras como comprador. Cuando veas la corona, no compres: rompe.
 
 MISIÓN Defender la puerta de cobre
   npc: leona
@@ -751,14 +755,14 @@ MISIÓN El faro apagado
   premio: 1000 xp, 180 soles
   final: ¡Luz! Mira el agua… ¿ves esa sombra bajo las islas? Es ella. La Madre.
 
-MISIÓN Pesca en aguas veladas
+MISIÓN La Regata de las Boyas
   npc: nemo
-  dice: Para entender el mar hay que pescar en él. Los peces de las islas saben cosas.
-  dice: Pesca veinte veces antes de que suba la marea.
-  objetivo: pesca 20 veces
-  tiempo: 8 min
+  dice: En las islas, al que quiere respeto se le pide una cosa: ganar la Regata de las Boyas.
+  dice: Seis boyas de luz. Una tras otra. Si tardas, vuelves a empezar. Mejor ve en bote… o nada rápido.
+  responde: Acepto la regata.
+  objetivo: carrera de 6 puntos | Gana la Regata de las Boyas (6 anillos de luz)
   premio: 700 xp, 120 soles, 1 caña de pescar
-  final: Los peces nadan hacia el oeste, todos. Huyen de algo.
+  final: ¡Ja! Hacía años que nadie la ganaba. Ahora los marineros te escuchan: dicen que los peces huyen hacia el oeste.
 
 MISIÓN El galeón del cielo
   npc: marisa
@@ -839,7 +843,8 @@ MISIÓN Las palabras del monje
   acertijo: Soy agua pero no se me bebe, soy blanco pero no soy leche, me pisas y crujo. ¿Qué soy?
   correcta: La nieve
   incorrecta: La sal / La harina / Una nube
-  objetivo: entrega 16 bolas de nieve
+  dice: Ahora la segunda lección: las campanas del viejo santuario. Escucha el orden y repítelo. Tres veces.
+  objetivo: resuelve el mecanismo del santuario | Toca las campanas del santuario en el orden correcto (3 rondas)
   responde: Escucho, maestro.
   premio: 1500 xp, 200 soles, 2 pociones de resistencia al fuego
   final: Bien. El Rey Escarcha teme al fuego y a los que no tienen miedo. Lleva ambas cosas.
@@ -857,8 +862,11 @@ MISIÓN Avalancha
 
 MISIÓN Pieles para el invierno
   npc: ingrid
-  dice: Mis guerreros necesitan armaduras. Tráeme diamantes y te forjo la de escarcha.
-  objetivo: entrega 8 diamantes
+  dice: Mis guerreros necesitan armaduras… y un ladrón se llevó las pieles de oso que guardaba para forjarlas.
+  dice: Lo vieron bajando hacia el lago helado. Atrápalo antes de que las venda.
+  responde: Lo atrapo.
+  objetivo: persigue al ladrón de pieles | Atrapa al ladrón de pieles
+  objetivo: entrega 4 diamantes | Entrega 4 diamantes para el forjado
   premio: 2000 xp, 300 soles, objeto escarcha_pechera, objeto escarcha_grebas
   final: Hielo que no se derrite. Te va a hacer falta.
 
@@ -940,10 +948,9 @@ MISIÓN Caravana bajo el sol
   dice: Mi caravana tiene que cruzar el desierto antes de la tormenta de arena. Escórtala.
   dice: Los escorpiones de vidrio atacan en las dunas. Rápido, la tormenta llega en diez minutos.
   responde: Escolto la caravana.
-  objetivo: mata 10 velado_escorpion | Mata 10 Escorpiones de Vidrio
-  aparecen: 5 velado_escorpion
-  objetivo: entrega 32 arena | Entrega 32 arena para la caravana
-  tiempo: 10 min
+  objetivo: escolta al camellero de Farid | Escolta la caravana por las dunas (los escorpiones la atacan)
+  oleadas: velado_escorpion 3 cada 25
+  tiempo: 12 min
   premio: 2500 xp, 400 soles, objeto sol_dormido_grebas
   final: ¡Llegamos! Y la tormenta nos pasó por encima. Toma, un regalo del bazar.
 
@@ -1005,15 +1012,18 @@ MISIÓN El aquelarre del pantano
   premio: 3000 xp, 400 soles, objeto guja_venenosa
   final: Ritual roto. La Reina estará furiosa. Bien: los furiosos se equivocan.
 
-MISIÓN Ranas de la suerte
+MISIÓN El pozo envenenado
   npc: gus
-  dice: En el pantano hay ranas que dan suerte. Domestica dos gatos para que las espanten… no, espera, al revés.
-  dice: Ya no sé. Tráeme pescado, que tengo hambre.
-  objetivo: pesca 10 veces
-  objetivo: entrega 8 bacalao cocido
+  dice: ¡Alguien envenenó el pozo de Lodoscuro! Tres vecinos con fiebre y las ranas flotando panza arriba.
+  dice: Yo antes era rey de algo… creo que de esto: de averiguar cosas. Pero ya no me acuerdo cómo. Ayúdame.
+  dice: Busca pistas por el pueblo (brillan) y luego dime quién fue.
+  responde: Investigo.
+  objetivo: investiga quién envenenó el pozo | Encuentra las pistas y acusa al culpable
+  sospechosos: mirta, gus, el barquero Sim
+  culpable: el barquero Sim
+  pistas: Huellas de botas mojadas junto al pozo: alguien vino desde el río. / Un frasco vacío que huele a raíz amarga. Mirta usa frascos de barro, no de vidrio. / Tres vecinos juran que Gus estuvo pescando toda la noche en el muelle. / En la barca de Sim hay una caja de veneno para ratas… medio vacía.
   premio: 2000 xp, 300 soles, libro luck_of_the_sea 3
-  final: ¡Gracias! Antes era rey de algo. Creo que de un pantano. Pero mejor no.
-
+  final: ¡El barquero! Quería que compráramos su agua de río. Ya lo echaron del pueblo. Antes era rey de algo, ¿sabes? Ahora me acuerdo: de los acertijos.
 MISIÓN JEFE: La Reina Ciénaga
   npc: mirta
   nivel: 52
@@ -1076,8 +1086,8 @@ MISIÓN El laberinto de debajo
   dice: Para llegar al corazón del templo hay que cruzar el laberinto. Nadie sabe cuántas salas tiene.
   dice: Encuéntralo y sobrevive. Sin morir: el laberinto se reinicia si caes.
   estructura: laberinto
+  objetivo: resuelve el mecanismo de los pilares | Abre la puerta del laberinto: repite el orden de los pilares de colores
   objetivo: encuentra la estructura laberinto | Cruza el Laberinto de Jade
-  objetivo: mata 10 monstruos
   sin morir: sí
   premio: 4000 xp, 600 soles
   final: Saliste. Eso ya es más de lo que hicieron mis hermanos.
@@ -1186,8 +1196,10 @@ ACTO 10: La Hondura
 MISIÓN Silencio
   npc: ofelia
   dice: En la Hondura vive El Que Escucha. Cualquier ruido lo atrae.
-  dice: Antes de bajar, necesitas aprender a moverte sin ruido. Tráeme lana: alfombras para tus botas.
-  objetivo: entrega 32 lana
+  dice: Antes de bajar, necesitas aprender a moverte sin ruido. Practica: hay un campamento de saqueadores al este.
+  dice: Entra, abre su cofre y sal. Que ni uno solo te vea. Agáchate, y si puedes, ve de noche.
+  responde: Sin ruido.
+  objetivo: infíltrate sin ser visto en el campamento | Roba el cofre del campamento sin que te vean
   objetivo: encanta 3 objetos
   premio: 6000 xp, 1000 soles, libro swift_sneak 3
   final: Con esto tus pasos no suenan. Casi.

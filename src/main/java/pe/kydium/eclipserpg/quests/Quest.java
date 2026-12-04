@@ -10,7 +10,7 @@ import java.util.Locale;
 public final class Quest {
 
     public enum Type { MATAR, MOB, TENER, ENTREGAR, FUNDIR, MINAR, PESCAR, DOMESTICAR, ENCANTAR, DIMENSION, HABLAR, MAZMORRA, ESTRUCTURA,
-        SOBREVIVIR, TESORO, RESPONDER }
+        SOBREVIVIR, TESORO, RESPONDER, ESCOLTA, PERSEGUIR, SIGILO, SECUENCIA, INVESTIGAR, CARRERA }
 
     public static final class Objective {
         public Type type;
@@ -75,6 +75,9 @@ public final class Quest {
     public boolean auto;                       // la etapa se cierra sola al cumplir los objetivos
     public String city;                        // ciudad que se descubre al aceptar
     public final java.util.Map<String, List<String>> talks = new java.util.LinkedHashMap<>();
+    public final List<String> suspects = new ArrayList<>();    // investiga: sospechosos (ids de NPC o nombres)
+    public String culprit;                                     // investiga: el culpable
+    public final List<String> clues = new ArrayList<>();       // investiga: pistas que se encuentran
 
     public boolean isLastStage() {
         return stage >= stages;

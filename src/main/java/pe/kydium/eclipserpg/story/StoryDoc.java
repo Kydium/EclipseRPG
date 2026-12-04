@@ -102,5 +102,8 @@ public final class StoryDoc {
         public boolean returnTo;              // "vuelve: sí" → hay que volver a hablar con el NPC para cerrarla
         public String city;                   // ciudad que se descubre al aceptar (brújula + punto)
         public final Map<String, List<String>> talks = new LinkedHashMap<>(); // conversa: npc | texto
+        public final List<String> suspects = new ArrayList<>();  // sospechosos: a, b, c
+        public String culprit;                                   // culpable: b
+        public final List<String> clues = new ArrayList<>();    // pistas: texto / texto / texto
     }
 }

@@ -78,6 +78,10 @@ public final class NpcManager {
         return npcs.get(id.toLowerCase());
     }
 
+    public boolean exists(String id) {
+        return id != null && npcs.containsKey(id.toLowerCase());
+    }
+
     public String name(String id) {
         NpcDef n = def(id);
         return n == null ? id : n.name;

@@ -52,6 +52,7 @@ public final class DungeonManager implements Listener {
         boolean boss;
         boolean active;
         long clearedAt;
+        long trapUntil;                 // sala de trampas: flechas desde las paredes hasta este momento
         final Set<UUID> mobs = new HashSet<>();
     }
 
@@ -69,6 +70,25 @@ public final class DungeonManager implements Listener {
         boolean doorsClosed;
         boolean spawning;
         final Set<UUID> inside = new HashSet<>();
+        Mod mod;                        // maldición de esta visita (cambia cada vez que entras de nuevo)
+    }
+
+    /** Cada visita a una mazmorra trae una maldición distinta: nunca se juega igual. */
+    enum Mod {
+        NINGUNA("<gray>Sin maldición", "Hoy la mazmorra duerme…"),
+        FRENESI("<red>Frenesí", "Los enemigos corren más"),
+        HORDA("<dark_red>Horda", "Salen el doble de enemigos"),
+        ELITES("<gold>Campeones", "Cada sala trae un élite ★"),
+        RASGOS("<light_purple>Mutación", "Todos los enemigos tienen un rasgo"),
+        OSCURIDAD("<dark_gray>Oscuridad", "La luz se apaga a ratos (pero hay más botín)"),
+        TESORO("<yellow>Avaricia", "Las salas sueltan esmeraldas y oro");
+
+        final String name, desc;
+
+        Mod(String name, String desc) {
+            this.name = name;
+            this.desc = desc;
+        }
     }
 
     private static final String[] AMBIENT = {"ambient.cave", "entity.warden.heartbeat", "ambient.soul_sand_valley.mood",
@@ -566,10 +586,19 @@ public final class DungeonManager implements Listener {
             for (Player p : inside) plugin.quests().addProgress(p, Quest.Type.MAZMORRA, String.valueOf(d.act), 1, false);
             // ambiente: título al entrar, sonidos y susurros
             Set<UUID> now2 = new HashSet<>();
+            if (d.inside.isEmpty() && !inside.isEmpty()) {
+                Mod[] ms = Mod.values();
+                d.mod = ms[1 + ThreadLocalRandom.current().nextInt(ms.length - 1)];
+                if (ThreadLocalRandom.current().nextInt(6) == 0) d.mod = Mod.NINGUNA;
+            }
+            if (d.mod == Mod.OSCURIDAD && ThreadLocalRandom.current().nextInt(30) == 0)
+                for (Player p : inside) p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.DARKNESS, 120, 0, false, false));
             for (Player p : inside) {
                 now2.add(p.getUniqueId());
                 if (!d.inside.contains(p.getUniqueId())) {
-                    p.showTitle(Title.title(Txt.mm(name(d.act)), Txt.mm("<dark_gray><italic>" + WHISPERS[ThreadLocalRandom.current().nextInt(WHISPERS.length)]),
+                    Mod m = d.mod == null ? Mod.NINGUNA : d.mod;
+                    p.showTitle(Title.title(Txt.mm(name(d.act)), Txt.mm(m == Mod.NINGUNA ? "<dark_gray><italic>" + WHISPERS[ThreadLocalRandom.current().nextInt(WHISPERS.length)]
+                                    : "<gray>Maldición: " + m.name + " <dark_gray>— <gray>" + m.desc),
                             Title.Times.times(Duration.ofMillis(800), Duration.ofSeconds(3), Duration.ofMillis(1200))));
                     Txt.sound(p, "ambient.cave", 1f, 0.6f);
                 } else if (ThreadLocalRandom.current().nextDouble() < 0.02) {
@@ -593,16 +622,43 @@ public final class DungeonManager implements Listener {
                     tickBoss(d, r, w, inRoom, inside, now);
                     continue;
                 }
+                if (r.trapUntil > 0) {
+                    if (now < r.trapUntil) {
+                        traps(r, w, inRoom);
+                        continue;
+                    }
+                    r.trapUntil = 0;
+                }
                 if (r.active && r.mobs.isEmpty()) {
                     r.active = false;
                     r.clearedAt = now;
                     for (Player p : inRoom) p.sendActionBar(Txt.mm("<green>✔ Sala despejada"));
+                    if (d.mod == Mod.TESORO && !inRoom.isEmpty()) {
+                        Location c = new Location(w, (r.box.x1() + r.box.x2()) / 2.0 + 0.5, r.box.y1() + 1, (r.box.z1() + r.box.z2()) / 2.0 + 0.5);
+                        w.dropItemNaturally(c, new org.bukkit.inventory.ItemStack(org.bukkit.Material.EMERALD, 2 + ThreadLocalRandom.current().nextInt(4)));
+                        w.dropItemNaturally(c, new org.bukkit.inventory.ItemStack(org.bukkit.Material.GOLD_INGOT, 1 + ThreadLocalRandom.current().nextInt(3)));
+                    }
                 } else if (!r.active && !inRoom.isEmpty() && now - r.clearedAt > cooldownMs()) {
                     r.active = true;
+                    int roll = ThreadLocalRandom.current().nextInt(100);
+                    if (roll < 18) {
+                        // sala de trampas: aguanta 10 s de flechas desde las paredes
+                        r.trapUntil = now + 10_000L;
+                        for (Player p : inRoom) {
+                            p.sendActionBar(Txt.mm("<gold>⚠ ¡Trampa! Esquiva las flechas 10 segundos"));
+                            Txt.sound(p, "block.piston.extend", 1f, 0.5f);
+                        }
+                        continue;
+                    }
                     int count = cfg.getInt("general.enemigos-por-sala", 3) + d.act / 3 + (inRoom.size() - 1);
+                    if (d.mod == Mod.HORDA) count = (int) Math.ceil(count * 1.8);
+                    boolean eliteRoom = roll < 32 || d.mod == Mod.ELITES;
+                    if (roll < 32) count = Math.max(1, count / 3);
                     spawnWave(d, r, w, count);
+                    if (eliteRoom && !r.mobs.isEmpty() && plugin.traits() != null && Bukkit.getEntity(r.mobs.iterator().next()) instanceof LivingEntity le)
+                        plugin.traits().makeElite(le, roll < 32 ? 3 : 2);
                     for (Player p : inRoom) {
-                        p.sendActionBar(Txt.mm("<red>⚠ ¡Emboscada de Corrompidos!"));
+                        p.sendActionBar(Txt.mm(roll < 32 ? "<gold>★ Un campeón guarda esta sala" : "<red>⚠ ¡Emboscada!"));
                         Txt.sound(p, "entity.illusioner.cast_spell", 1f, 0.7f);
                     }
                 }
@@ -699,6 +755,29 @@ public final class DungeonManager implements Listener {
             if (le == null) continue;
             le.getPersistentDataContainer().set(Keys.DUNGEON, PersistentDataType.INTEGER, d.act);
             r.mobs.add(le.getUniqueId());
+            if (d.mod == Mod.FRENESI) le.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.SPEED, org.bukkit.potion.PotionEffect.INFINITE_DURATION, 1, false, false));
+            if (d.mod == Mod.RASGOS && plugin.traits() != null && plugin.traits().of(le).isEmpty())
+                plugin.traits().give(le, java.util.List.of(pe.kydium.eclipserpg.mobs.Traits.Trait.values()[rnd.nextInt(pe.kydium.eclipserpg.mobs.Traits.Trait.values().length)]));
+        }
+    }
+
+    /** Flechas que salen de las paredes hacia los jugadores de la sala. */
+    private void traps(Room r, World w, List<Player> inRoom) {
+        ThreadLocalRandom rnd = ThreadLocalRandom.current();
+        for (Player p : inRoom) {
+            for (int k = 0; k < 2; k++) {
+                boolean xWall = rnd.nextBoolean();
+                double x = xWall ? (rnd.nextBoolean() ? r.box.x1() + 0.6 : r.box.x2() + 0.4) : rnd.nextDouble(r.box.x1() + 1, r.box.x2());
+                double z = xWall ? rnd.nextDouble(r.box.z1() + 1, r.box.z2()) : (rnd.nextBoolean() ? r.box.z1() + 0.6 : r.box.z2() + 0.4);
+                Location from = new Location(w, x, p.getLocation().getY() + 1.2, z);
+                org.bukkit.util.Vector dir = p.getLocation().add(0, 1, 0).toVector().subtract(from.toVector());
+                if (dir.lengthSquared() < 1) continue;
+                w.spawnParticle(org.bukkit.Particle.SMOKE, from, 4, 0.05, 0.05, 0.05, 0.01);
+                org.bukkit.entity.Arrow a = w.spawnArrow(from, dir.normalize(), 1.1f, 6f);
+                a.setPickupStatus(org.bukkit.entity.AbstractArrow.PickupStatus.DISALLOWED);
+                a.setDamage(3);
+                a.setTicksLived(1100);   // desaparecen rápido
+            }
         }
     }
 

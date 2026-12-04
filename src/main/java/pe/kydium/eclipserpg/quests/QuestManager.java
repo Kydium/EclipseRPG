@@ -51,6 +51,9 @@ public final class QuestManager implements Listener {
     private final Set<UUID> talking = new HashSet<>();
     private final DialogUI ui;
     private final QuestExtras extras;
+    private QuestActivities activities;
+
+    public QuestActivities activities() { return activities; }
 
     public QuestExtras extras() {
         return extras;
@@ -60,6 +63,8 @@ public final class QuestManager implements Listener {
         this.plugin = plugin;
         this.ui = new DialogUI(plugin);
         this.extras = new QuestExtras(plugin, this);
+        this.activities = new QuestActivities(plugin, this);
+        plugin.getServer().getPluginManager().registerEvents(activities, plugin);
         org.bukkit.Bukkit.getPluginManager().registerEvents(extras, plugin);
         org.bukkit.Bukkit.getScheduler().runTaskTimer(plugin, this::structureSpawnTick, 80L, 20L);
     }
@@ -172,6 +177,9 @@ public final class QuestManager implements Listener {
                 String[] parts = sp.split(":");
                 q.waves.add(new Quest.Spawn(parts[0].trim(), parts.length > 1 ? intOf(parts[1].trim(), 1) : 1));
             }
+            q.suspects.addAll(m.suspects);
+            q.culprit = m.culprit;
+            q.clues.addAll(m.clues);
             q.riddle = m.riddle;
             q.answer = m.answer;
             q.wrong.addAll(m.wrong);
@@ -621,6 +629,18 @@ public final class QuestManager implements Listener {
     }
 
     // ---------- Progreso ----------
+
+    /** Vuelve a poner en 0 (o en n) el avance de un tipo de objetivo (carrera fallida, escolta muerta…). */
+    public void setProgress(Player p, Quest.Type type, int value) {
+        Quest q = current(p);
+        PlayerData d = plugin.data().get(p);
+        if (q == null || !d.questAccepted) return;
+        for (int i = 0; i < q.objectives.size() && i < d.questProgress.length; i++) {
+            if (q.objectives.get(i).type == type) d.questProgress[i] = Math.max(0, Math.min(q.objectives.get(i).amount, value));
+        }
+        d.dirty = true;
+        if (plugin.hud() != null && plugin.hud().panel().on(p)) plugin.hud().panel().update(p);
+    }
 
     public void addProgress(Player p, Quest.Type type, String id, int amount, boolean corrupted) {
         Quest q = current(p);

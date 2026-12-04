@@ -91,6 +91,7 @@ public final class QuestExtras implements Listener {
         BossBar b = bars.remove(p.getUniqueId());
         if (b != null) p.hideBossBar(b);
         waveClock.remove(p.getUniqueId());
+        if (qm.activities() != null) qm.activities().clear(p);
     }
 
     public String timeLeft(Player p, Quest q) {
