@@ -1310,6 +1310,22 @@ public final class SmokeTest {
         check(tz2.getScoreboardTags().contains("eclipse_elite") && plugin.traits().of(tz2).size() >= 3
                 && tz2.isCustomNameVisible() && pe.kydium.eclipserpg.util.Txt.plain(tz2.customName()).contains(" ("), "sale un élite con nombre propio y 3 rasgos: "
                 + pe.kydium.eclipserpg.util.Txt.plain(tz2.customName()) + " [tag " + tz2.getScoreboardTags().contains("eclipse_elite") + ", rasgos " + plugin.traits().of(tz2) + "]");
+        // dos espinosos pegándose no se rebotan el daño para siempre (antes congelaba el servidor con guardianes)
+        var ta = (org.bukkit.entity.LivingEntity) wt.spawnEntity(tl, org.bukkit.entity.EntityType.ZOMBIE);
+        var tb = (org.bukkit.entity.LivingEntity) wt.spawnEntity(tl, org.bukkit.entity.EntityType.GUARDIAN);
+        plugin.traits().give(ta, List.of(pe.kydium.eclipserpg.mobs.Traits.Trait.ESPINOSO));
+        plugin.traits().give(tb, List.of(pe.kydium.eclipserpg.mobs.Traits.Trait.ESPINOSO));
+        long t0 = System.nanoTime();
+        try {
+            ta.damage(6, tb);
+            tb.damage(6, ta);
+            check((System.nanoTime() - t0) / 1_000_000 < 200 && !pe.kydium.eclipserpg.items.Powers.reflecting,
+                    "las espinas no rebotan sin fin (guardianes, espinosos)");
+        } catch (Throwable th) {
+            fail("las espinas rebotan sin fin: " + th);
+        }
+        ta.remove();
+        tb.remove();
         tz.remove();
         tz2.remove();
         // fases de jefe

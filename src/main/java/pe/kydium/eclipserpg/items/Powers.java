@@ -439,6 +439,8 @@ public final class Powers implements Listener {
         }
         // armadura de quien recibe
         if (target instanceof Player victim) armor(e, victim);
+        // el daño extra de un poder (rebote, rayo, golpe doble, sangrado…) no vuelve a activar poderes
+        if (isReflected(e)) return;
         Player p;
         List<Power> ps;
         if (e.getDamager() instanceof Player pl) {
@@ -512,7 +514,7 @@ public final class Powers implements Listener {
                     Bukkit.getScheduler().runTaskLater(plugin, () -> {
                         if (target.isValid() && !target.isDead()) {
                             target.setNoDamageTicks(0);
-                            target.damage(again, p);
+                            secondary(() -> target.damage(again, p));
                             target.getWorld().spawnParticle(Particle.SWEEP_ATTACK, at, 1, 0, 0, 0, 0);
                         }
                     }, 4L);
@@ -520,7 +522,7 @@ public final class Powers implements Listener {
                 case "rayo" -> {
                     if (!ready(p, "rayo", 1500)) break;
                     target.getWorld().strikeLightningEffect(target.getLocation());
-                    Bukkit.getScheduler().runTask(plugin, () -> { if (target.isValid()) target.damage(v * mag, p); });
+                    Bukkit.getScheduler().runTask(plugin, () -> { if (target.isValid()) secondary(() -> target.damage(v * mag, p)); });
                 }
                 case "explosion" -> {
                     if (!ready(p, "explosion", 2000)) break;
@@ -542,7 +544,7 @@ public final class Powers implements Listener {
                             from.add(step);
                             le.getWorld().spawnParticle(Particle.DUST, from, 2, 0, 0, 0, 0, new Particle.DustOptions(Color.fromRGB(120, 180, 255), 1.2f));
                         }
-                        Bukkit.getScheduler().runTask(plugin, () -> { if (le.isValid()) le.damage(part, p); });
+                        Bukkit.getScheduler().runTask(plugin, () -> { if (le.isValid()) secondary(() -> le.damage(part, p)); });
                     }
                 }
                 default -> { }
@@ -565,14 +567,34 @@ public final class Powers implements Listener {
                 task.cancel();
                 return;
             }
-            target.damage(perSecond, from);
+            secondary(() -> target.damage(perSecond, from));
             target.setNoDamageTicks(0);
             target.getWorld().spawnParticle(Particle.BLOCK, target.getLocation().add(0, 1, 0), 12, 0.25, 0.4, 0.25,
                     org.bukkit.Material.REDSTONE_BLOCK.createBlockData());
         }, 20L, 20L);
     }
 
+    /** true mientras se devuelve daño de espinas: ese daño no vuelve a rebotar (evita bucles con guardianes y otras espinas). */
+    public static boolean reflecting;
+
+    /** Hace daño "de poder": no activa más poderes ni espinas. */
+    public static void secondary(Runnable r) {
+        boolean was = reflecting;
+        reflecting = true;
+        try {
+            r.run();
+        } finally {
+            reflecting = was;
+        }
+    }
+
+    /** ¿Este golpe es un rebote de espinas (nuestras o las de Minecraft)? */
+    public static boolean isReflected(org.bukkit.event.entity.EntityDamageEvent e) {
+        return reflecting || e.getCause() == org.bukkit.event.entity.EntityDamageEvent.DamageCause.THORNS;
+    }
+
     private void armor(EntityDamageByEntityEvent e, Player victim) {
+        double thorns = 0;
         for (ItemStack it : victim.getInventory().getArmorContents()) {
             for (Power pw : of(it)) {
                 if (!roll(pw)) continue;
@@ -585,15 +607,25 @@ public final class Powers implements Listener {
                     }
                     case "resistencia" -> e.setDamage(e.getDamage() * Math.max(0, 1 - pw.value() / 100.0));
                     case "regenerar" -> victim.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, (int) (pw.value() * 20), 1, false, true));
-                    case "espinas" -> {
-                        Entity src = e.getDamager() instanceof Projectile pr && pr.getShooter() instanceof Entity sh ? sh : e.getDamager();
-                        if (src instanceof LivingEntity le && le != victim) {
-                            double back = e.getDamage() * pw.value() / 100.0;
-                            Bukkit.getScheduler().runTask(plugin, () -> { if (le.isValid()) le.damage(back, victim); });
-                        }
-                    }
+                    case "espinas" -> thorns += pw.value();
                     default -> { }
                 }
+            }
+        }
+        // espinas: un solo rebote por golpe (sumando todas las piezas) y nunca de un rebote
+        if (thorns > 0 && !isReflected(e)) {
+            Entity src = e.getDamager() instanceof Projectile pr && pr.getShooter() instanceof Entity sh ? sh : e.getDamager();
+            if (src instanceof LivingEntity le && le != victim) {
+                double back = Math.min(e.getDamage() * Math.min(thorns, 100) / 100.0, 40);
+                Bukkit.getScheduler().runTask(plugin, () -> {
+                    if (!le.isValid() || le.isDead() || !victim.isOnline()) return;
+                    reflecting = true;
+                    try {
+                        le.damage(back, victim);
+                    } finally {
+                        reflecting = false;
+                    }
+                });
             }
         }
     }

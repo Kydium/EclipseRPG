@@ -314,8 +314,15 @@ public final class Traits implements Listener {
                 } else me.getWorld().playSound(me.getLocation(), Sound.ITEM_SHIELD_BLOCK, 0.7f, 1.2f);
             }
         }
-        if (ts.contains(Trait.ESPINOSO) && atk != null && e.getDamager() instanceof LivingEntity && !(atk.equals(me))) {
-            atk.damage(Math.min(8, e.getDamage() * 0.25), me);
+        if (ts.contains(Trait.ESPINOSO) && atk != null && e.getDamager() instanceof LivingEntity && !(atk.equals(me))
+                && !pe.kydium.eclipserpg.items.Powers.isReflected(e)) {
+            double back = Math.min(8, e.getDamage() * 0.25);
+            pe.kydium.eclipserpg.items.Powers.reflecting = true;
+            try {
+                atk.damage(back, me);
+            } finally {
+                pe.kydium.eclipserpg.items.Powers.reflecting = false;
+            }
         }
         if (ts.contains(Trait.FURIOSO) && !me.getScoreboardTags().contains("eclipse_furia")) {
             Bukkit.getScheduler().runTask(plugin, () -> {
