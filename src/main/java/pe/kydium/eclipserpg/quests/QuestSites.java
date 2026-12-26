@@ -186,6 +186,8 @@ public final class QuestSites implements Listener {
      * Un sitio seco y parejo en la superficie, entre min y max bloques de un punto, fuera de pueblos y estructuras.
      * Los chunks se cargan en otro hilo: no congela el servidor. Da null si no encontró.
      */
+    private int dodged;   // puntos en el agua seguidos (siempre en el hilo del servidor)
+
     public void find(Location center, int min, int max, Location awayFrom, int tries, Consumer<Location> done) {
         if (tries >= 40) {
             done.accept(null);
@@ -200,6 +202,14 @@ public final class QuestSites implements Listener {
             find(center, min, max, awayFrom, tries + 1, done);
             return;
         }
+        // mar o río: se descarta sin generar el terreno (en costas y océanos ahorra muchísimo)
+        String biome = w.getComputedBiome(x, w.getSeaLevel(), z).getKey().getKey();
+        if (w.getEnvironment() == World.Environment.NORMAL && dodged < 60 && (biome.contains("ocean") || biome.contains("river"))) {
+            dodged++;
+            find(center, min, max, awayFrom, tries, done);
+            return;
+        }
+        dodged = 0;
         AsyncChunks.load(w, AsyncChunks.area(x - 4, z - 4, x + 4, z + 4)).whenComplete((v, err) -> {
             Runnable next = () -> {
                 Location l = err != null ? null : surface(w, x, z);

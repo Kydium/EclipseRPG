@@ -375,7 +375,7 @@ public final class AuraPack {
         return any;
     }
 
-    /** Borde de la pieza: una línea entera y otra salteada por dentro, para que se desvanezca. */
+    /** Borde de la pieza: una línea fina, para que se siga viendo la armadura. */
     private byte[] rim(String tex, int rgb) throws IOException {
         BufferedImage im = source.texture(tex);
         JsonObject s = vanilla.getAsJsonObject("siluetas");
@@ -388,9 +388,9 @@ public final class AuraPack {
         BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
         for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
             if (!on[y][x]) continue;
-            int near = 3 * u;
+            int near = u + 1;
             for (int k = 1; k < near; k++) if (off(on, x + k, y) || off(on, x - k, y) || off(on, x, y + k) || off(on, x, y - k)) near = k;
-            if (near <= u || near <= 2 * u && (x / u + y / u) % 2 == 0) out.setRGB(x, y, 0xFF000000 | rgb);
+            if (near <= u) out.setRGB(x, y, 0xFF000000 | rgb);
         }
         return png(out);
     }
