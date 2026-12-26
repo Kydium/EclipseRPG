@@ -232,18 +232,23 @@ public final class QuestSites implements Listener {
         return l;
     }
 
+    /** Aire, hierba, nieve fina… algo que se puede quitar. */
+    private static boolean clear(Block b) {
+        return b.isReplaceable() && !b.isLiquid();
+    }
+
     /** Señales de que algo vive ahí: fogata de almas, huesos y telarañas. */
     void decorate(Location l) {
         World w = l.getWorld();
         ThreadLocalRandom r = ThreadLocalRandom.current();
-        if (l.getBlock().getType().isAir()) l.getBlock().setType(Material.SOUL_CAMPFIRE, false);
+        if (clear(l.getBlock())) l.getBlock().setType(Material.SOUL_CAMPFIRE, false);
         Material[] things = {Material.BONE_BLOCK, Material.COBWEB, Material.BONE_BLOCK, Material.SKELETON_SKULL, Material.COBWEB, Material.BONE_BLOCK, Material.SKELETON_SKULL};
         for (Material m : things) {
             double a = r.nextDouble() * Math.PI * 2, d = 2.5 + r.nextDouble() * 3.5;
             int x = l.getBlockX() + (int) Math.round(Math.cos(a) * d), z = l.getBlockZ() + (int) Math.round(Math.sin(a) * d);
             int y = w.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
             Block b = w.getBlockAt(x, y + 1, z);
-            if (Math.abs(y + 1 - l.getBlockY()) <= 3 && w.getBlockAt(x, y, z).getType().isSolid() && b.getType().isAir()) b.setType(m, false);
+            if (Math.abs(y + 1 - l.getBlockY()) <= 3 && w.getBlockAt(x, y, z).getType().isSolid() && clear(b)) b.setType(m, false);
         }
     }
 
