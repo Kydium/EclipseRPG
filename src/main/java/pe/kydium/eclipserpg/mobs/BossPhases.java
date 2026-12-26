@@ -146,6 +146,7 @@ public final class BossPhases implements Listener {
                     Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(2200), Duration.ofMillis(500))));
             Txt.sound(p, phase == 3 ? "entity.wither.spawn" : "entity.ender_dragon.growl", 0.8f, phase == 3 ? 0.8f : 1.1f);
         }
+        if (plugin.bossModels() != null) plugin.bossModels().phase(boss, d);
         World w = boss.getWorld();
         w.spawnParticle(Particle.EXPLOSION_EMITTER, boss.getLocation().add(0, 1, 0), 1);
         // empuja a todos un poco: momento de respirar

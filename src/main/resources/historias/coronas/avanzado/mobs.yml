@@ -9,6 +9,7 @@
 #  esbirros: al bajar a la mitad de vida invoca "cantidad-esbirros" refuerzos
 #  armadura / dureza / resistencia-empuje (0 a 1): defensa del mob
 #  furia: al 30% de vida gana Fuerza II y Velocidad, y usa habilidades el doble de rápido
+#  modelo: archivo de modelos/ sin .bbmodel (se ve en 3D si el servidor tiene BetterModel)
 #  aura: partícula alrededor del jefe (FLAME, SMOKE, PORTAL, WITCH, SOUL_FIRE_FLAME...)
 #  habilidades: tipo ONDA | SALTO | TELEPORTE | INVOCAR | FLECHAS | FUEGO | RAYO | ATRAER | EFECTO
 #             | EMBESTIDA | CLONES | METEOROS | ESCUDO (invulnerable mientras vivan sus esbirros) | CADENAS
@@ -164,6 +165,7 @@ mobs:
     dureza: 6
     resistencia-empuje: 1
     escala: 1.6
+    modelo: golem_bronce
     vida-inicial: 0.7
     aura: WAX_ON
     xp: 3000

@@ -76,7 +76,34 @@ public final class ExtraPacks {
         return equipment.size();
     }
 
+    /** Paquete que arma BetterModel con los modelos 3D (null = no hay). Va aparte: no trae estilos de objetos. */
+    private Pack modelPack;
+
+    public Pack modelPack() {
+        return modelPack;
+    }
+
+    /** Todo lo que se manda a los jugadores antes del paquete del plugin. */
+    public List<Pack> served() {
+        List<Pack> all = new ArrayList<>();
+        if (modelPack != null) all.add(modelPack);
+        all.addAll(packs);
+        return all;
+    }
+
+    public void scanModels() {
+        modelPack = null;
+        File f = plugin.bossModels() == null ? null : plugin.bossModels().pack();
+        if (f == null) return;
+        try {
+            modelPack = new Pack(f, sha1(f), f.length());
+        } catch (Exception e) {
+            plugin.getLogger().warning("Modelos 3D: no se pudo leer " + f.getName() + ": " + e.getMessage());
+        }
+    }
+
     public void scan() {
+        scanModels();
         packs.clear();
         byName.clear();
         equipment.clear();

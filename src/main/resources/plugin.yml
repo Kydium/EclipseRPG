@@ -2,6 +2,7 @@ name: AventuraMaker
 version: '${version}'
 main: pe.kydium.eclipserpg.EclipseRPG
 api-version: '1.21'
+softdepend: [BetterModel]
 author: Kydium
 description: Aventura Maker — crea historias RPG para Minecraft (editor visual, misiones, NPCs, jefes) y juégalas con tus amigos
 

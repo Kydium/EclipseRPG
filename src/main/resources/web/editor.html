@@ -803,7 +803,8 @@ function mobForm(id,d){
       h("div",{class:"row"},field("Rol de combate",sel(d,"rol",ROLES,()=>{if(!d.rol)delete d.rol;ch()},"— lo normal de esa criatura —"),"enemigo, neutral, pacífico o guardián (aliado)"))),
     h("div",{class:"card"},h("h3",null,"Estadísticas"),
       h("div",{class:"row"},n("vida","Vida","20 = zombi normal"),n("regeneracion","Regeneración","vida por segundo"),n("danio","Daño","reemplaza el normal"),n("danio-extra","Daño extra","se suma al normal")),
-      h("div",{class:"row"},n("velocidad","Velocidad extra","0.2 = +20%"),n("escala","Tamaño","1 = normal"),n("armadura","Armadura","0 a 30"),n("dureza","Dureza de armadura"),n("resistencia-empuje","Resistencia al empuje","0 a 1"))),
+      h("div",{class:"row"},n("velocidad","Velocidad extra","0.2 = +20%"),n("escala","Tamaño","1 = normal"),n("armadura","Armadura","0 a 30"),n("dureza","Dureza de armadura"),n("resistencia-empuje","Resistencia al empuje","0 a 1")),
+      h("div",{class:"row"},field("Modelo 3D",inp(d,"modelo",ch,{ph:"golem_bronce"}),"archivo de la carpeta modelos/ sin .bbmodel · necesita el plugin BetterModel"))),
     h("div",{class:"card"},h("h3",null,"Habilidades"),habBox),
     h("div",{class:"card"},h("h3",null,"Equipo ",h("span",{class:"hint"},"material (IRON_SWORD) o custom:id")),eq),
     h("div",{class:"card"},h("h3",null,"Efectos permanentes"),efBox),
@@ -1448,6 +1449,7 @@ function blocksToData(blocks,R,W){
           case "rol":d.rol=norm(v);break;
           case "cuerpo":d.cuerpo=bl(v);break;
           case "aura":d.aura=v.toUpperCase().replace(/ /g,"_");break;
+          case "modelo":d.modelo=norm(v.replace(/\.bbmodel$/i,"")).replace(/ /g,"_");break;
           case "furia":d.furia=bl(v);break;
           case "efecto":case "efectos":d.efectos=(d.efectos||[]).concat(csv(f).map(e=>{const p=norm(e).split(" ");let lv=nb(p[p.length-1]);if(lv!=null)p.pop();else lv=1;return R.eff(p.join(" "),b,f)+":"+Math.max(0,lv-1)}));break;
           case "esbirros":case "esbirro":d.esbirros=(d.esbirros||[]).concat(csv(f).map(slug));break;

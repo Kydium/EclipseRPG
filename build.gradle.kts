@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "pe.kydium"
-version = "7.18.1"
+version = "7.19.0"
 
 repositories {
     mavenCentral()
@@ -16,6 +16,8 @@ val paperVersion = (findProperty("paperVersion") as String?) ?: "26.2.build.+"
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:$paperVersion")
+    // modelos 3D de jefes: opcional en el servidor (softdepend), no se mete en el jar
+    compileOnly("io.github.toxicity188:bettermodel-bukkit-api:3.8.0")
 }
 
 java {

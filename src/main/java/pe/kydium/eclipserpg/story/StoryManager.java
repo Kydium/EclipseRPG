@@ -26,14 +26,14 @@ import java.util.TreeSet;
 
 /**
  * Historias: cada una vive en plugins/AventuraMaker/historias/&lt;id&gt;/ con un historia.txt en español
- * sencillo, una carpeta skins/ opcional y una carpeta avanzado/ opcional (objetos, mobs, tiendas,
+ * sencillo, una carpeta skins/ opcional, una carpeta modelos/ opcional (.bbmodel para BetterModel) y una carpeta avanzado/ opcional (objetos, mobs, tiendas,
  * contratos y mazmorras en YAML). El motor no cambia entre historias.
  */
 public final class StoryManager {
 
     /** Archivos de la historia de ejemplo que trae el plugin. */
     private static final String[] CORONAS = {"historia.txt", "avanzado/objetos.yml", "avanzado/mobs.yml", "avanzado/tiendas.yml",
-            "avanzado/mazmorras.yml", "avanzado/mundo.yml", "skins/LEEME.txt"};
+            "avanzado/mazmorras.yml", "avanzado/mundo.yml", "skins/LEEME.txt", "modelos/golem_bronce.bbmodel"};
 
     private static final String[] BUNDLED = {"historia.txt", "avanzado/objetos.yml", "avanzado/mobs.yml",
             "avanzado/tiendas.yml", "avanzado/contratos.yml", "avanzado/mazmorras.yml", "avanzado/mundo.yml", "avanzado/estructuras.yml", "avanzado/bloques.yml", "skins/LEEME.txt"};

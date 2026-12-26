@@ -359,6 +359,7 @@ public final class SmokeTest {
                 }
                 case 2 -> {
                     checkPack();
+                    checkModelsBegin();
                     checkReload();
                     checkBlockNames();
                     checkWalking();
@@ -390,6 +391,7 @@ public final class SmokeTest {
                 }
                 case 5 -> {
                     if ((generatedDone < 6 || !structureDone || cityInst == null) && genWait++ < 120) return;
+                    checkModelsEnd();
                     checkWorldEnd();
                     checkCitiesEnd();
                     checkStructuresEnd();
@@ -403,6 +405,77 @@ public final class SmokeTest {
             t.printStackTrace();
             finish();
         }
+    }
+
+    // ---------------------------------------------------------------- modelos 3D (BetterModel)
+
+    private void checkModelsBegin() {
+        var bm = plugin.bossModels();
+        if (!bm.active()) {
+            if (Boolean.getBoolean("eclipse.prueba.modelos")) fail("BetterModel está instalado pero el plugin no se conectó");
+            return;
+        }
+        java.io.File f = new java.io.File(plugin.story().folder(), "modelos/golem_bronce.bbmodel");
+        try (var in = plugin.getResource("historias/coronas/modelos/golem_bronce.bbmodel")) {
+            java.nio.file.Files.createDirectories(f.getParentFile().toPath());
+            java.nio.file.Files.copy(in, f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } catch (Exception ex) {
+            fail("no se pudo copiar el modelo de prueba: " + ex);
+        }
+        check(bm.sync(), "el modelo del gólem se copia a BetterModel");
+    }
+
+    private void checkModelsEnd() throws Exception {
+        var bm = plugin.bossModels();
+        if (!bm.active()) return;
+        var en = bm.engine();
+        check(en.has("golem_bronce"), "BetterModel leyó el modelo golem_bronce");
+        StringBuilder an = new StringBuilder();
+        int n = 0;
+        for (String a : new String[]{"idle", "walk", "attack", "salto", "onda", "atraer", "escudo", "sobrecarga", "spawn", "death"}) {
+            double l = en.length("golem_bronce", a);
+            an.append(a).append(' ').append(l).append(' ');
+            if (l > 0) n++;
+        }
+        check(n == 10, "el gólem trae sus 10 animaciones (" + an.toString().trim() + ")");
+        // el paquete de BetterModel se sirve igual que los demás
+        var mp = plugin.resourcePack().extras().modelPack();
+        check(mp != null, "hay paquete de modelos para mandar a los jugadores");
+        if (mp != null) {
+            byte[] got;
+            try (var in = java.net.URI.create("http://127.0.0.1:" + plugin.resourcePack().port() + mp.path()).toURL().openStream()) {
+                got = in.readAllBytes();
+            }
+            String sha = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-1").digest(got));
+            int models = 0;
+            try (var z = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(got))) {
+                for (var e = z.getNextEntry(); e != null; e = z.getNextEntry()) if (e.getName().contains("/models/")) models++;
+            }
+            check(sha.equals(mp.sha1()) && models >= 20, "el paquete de modelos se descarga bien (" + got.length / 1024 + " KB, " + models + " piezas)");
+        }
+        String bossId = null;
+        for (String id : plugin.mobs().ids()) if (plugin.mobs().def(id).boss) { bossId = id; break; }
+        var d = plugin.mobs().def(bossId);
+        String old = d.model;
+        d.model = "golem_bronce";
+        var w = plugin.getServer().getWorlds().get(0);
+        Location at = w.getSpawnLocation().clone().add(20, 0, 20);
+        at.setY(w.getHighestBlockYAt(at) + 1);
+        var boss = plugin.mobs().spawn(bossId, at);
+        check(boss != null && en.play(boss, "golem_bronce", "idle", 1f), "un jefe con modelo: aparece con su modelo 3D puesto");
+        if (boss != null) {
+            int wait = bm.cast(boss, d, "ONDA");
+            var sp = boss.getAttribute(org.bukkit.attribute.Attribute.MOVEMENT_SPEED);
+            check(wait == 16 && sp != null && sp.getValue() == 0, "la onda espera al golpe (" + wait + " ticks) y el jefe no camina mientras");
+            check(bm.cast(boss, d, "SALTO") == 0 && bm.cast(boss, d, "FUEGO") == 0, "las habilidades sin espera o sin animación salen al instante");
+            boss.remove();
+        }
+        d.model = old;
+        var cy = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(
+                plugin.getResource("historias/coronas/avanzado/mobs.yml"), java.nio.charset.StandardCharsets.UTF_8));
+        check("golem_bronce".equals(cy.getString("mobs.golem_bronce.modelo")), "el Gólem de Bronce de Las Siete Coronas usa su modelo");
+        java.nio.file.Files.deleteIfExists(new java.io.File(plugin.story().folder(), "modelos/golem_bronce.bbmodel").toPath());
+        check(bm.sync(), "al quitar el modelo de la historia también se quita de BetterModel");
     }
 
     private void checkVillage() {

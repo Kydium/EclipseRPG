@@ -90,6 +90,7 @@ public final class MobManager implements Listener {
         public final List<Ability> abilities = new ArrayList<>();
         public boolean phasesOff;                         // fases: {desactivar: true}
         public String phaseMsg2, phaseMsg3;               // lo que grita al cambiar de fase
+        public String model;                               // modelo: archivo .bbmodel de historias/<historia>/modelos/ (necesita BetterModel)
         public int phaseCrystals;                         // cristales al cambiar de fase (0 = automático)
     }
 
@@ -208,6 +209,9 @@ public final class MobManager implements Listener {
                     d.phaseCrystals = fs.getInt("cristales", 0);
                 } else if (s.isBoolean("fases")) d.phasesOff = !s.getBoolean("fases");
                 d.aura = s.getString("aura");
+                String model = s.getString("modelo", "").trim().toLowerCase(Locale.ROOT);
+                if (model.endsWith(".bbmodel")) model = model.substring(0, model.length() - 8);
+                d.model = model.isEmpty() || model.equals("no") || model.equals("false") ? null : model;
                 d.startHealth = Math.max(0.05, Math.min(1.0, s.getDouble("vida-inicial", 1.0)));
                 for (Map<?, ?> m : s.getMapList("habilidades")) {
                     Object t = m.get("tipo");
@@ -362,6 +366,7 @@ public final class MobManager implements Listener {
 
         PersistentDataContainer pdc = le.getPersistentDataContainer();
         pdc.set(Keys.MOB, PersistentDataType.STRING, d.id);
+        if (d.model != null && plugin.bossModels() != null) plugin.bossModels().attach(le, d);
         if (hpMult != 1.0) pdc.set(Keys.BOSS_HP, PersistentDataType.DOUBLE, hpMult);
         if (d.boss || forceBar) createBar(le, name, d.barColor);
         else if (plugin.traits() != null && !"guardian".equals(d.role) && !"pacifico".equals(d.role) && !"neutral".equals(d.role)) plugin.traits().roll(le, true);

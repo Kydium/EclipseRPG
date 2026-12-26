@@ -120,7 +120,7 @@ public final class BossAbilities {
                 MobManager.Ability a = d.abilities.get(i);
                 cd[i] = a.every();
                 try {
-                    run(boss, d, a, target);
+                    cast(boss, d, a, target);
                 } catch (Exception ex) {
                     plugin.getLogger().warning("Habilidad " + a.type() + " de " + d.id + " falló: " + ex.getMessage());
                 }
@@ -173,6 +173,27 @@ public final class BossAbilities {
         } catch (IllegalArgumentException ignored) {
             // partícula que necesita datos o no existe
         }
+    }
+
+    /** Usa la habilidad. Si el jefe tiene modelo 3D, primero se ve la animación y el efecto llega con el golpe. */
+    private void cast(LivingEntity boss, MobManager.MobDef d, MobManager.Ability a, Player target) {
+        BossModels bm = plugin.bossModels();
+        boolean useless = a.type().equals("ESCUDO") && shields.containsKey(boss.getUniqueId());
+        int wait = bm == null || useless ? 0 : bm.cast(boss, d, a.type());
+        if (wait <= 0) {
+            run(boss, d, a, target);
+            return;
+        }
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (boss.isDead() || !boss.isValid()) return;
+            Player t = target.isOnline() && !target.isDead() && target.getWorld() == boss.getWorld() ? target : nearestTarget(boss, 32);
+            if (t == null) return;
+            try {
+                run(boss, d, a, t);
+            } catch (Exception ex) {
+                plugin.getLogger().warning("Habilidad " + a.type() + " de " + d.id + " falló: " + ex.getMessage());
+            }
+        }, wait);
     }
 
     private void run(LivingEntity boss, MobManager.MobDef d, MobManager.Ability a, Player target) {
@@ -315,6 +336,7 @@ public final class BossAbilities {
                     cl.setPersistent(false);
                     cl.addScoreboardTag("eclipse_clon");
                     clones.add(cl.getUniqueId());
+                    if (d.model != null && plugin.bossModels() != null) plugin.bossModels().attach(cl, d);   // si no, se notaría cuál es el falso
                     w.spawnParticle(Particle.LARGE_SMOKE, sp.clone().add(0, 1, 0), 25, 0.4, 0.8, 0.4, 0.02);
                     Bukkit.getScheduler().runTaskLater(plugin, () -> {
                         clones.remove(cl.getUniqueId());

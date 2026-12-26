@@ -798,3 +798,17 @@ cofre maldito y cazador errante. Se ven de lejos por una columna de luz.  Probar
 
 MAZMORRAS: cada vez que entras hay una maldición distinta (Frenesí, Horda, Campeones, Mutación,
 Oscuridad, Avaricia) y las salas pueden ser de trampas (flechas 10 s) o de un campeón ★.
+
+MODELOS 3D PARA JEFES Y ENEMIGOS (opcional, con el plugin gratuito BetterModel)
+1. Pon BetterModel en la carpeta plugins/ (modrinth.com/plugin/bettermodel) y reinicia.
+2. Guarda tu modelo de Blockbench en  historias/<tu historia>/modelos/mi_jefe.bbmodel
+3. En mobs.yml (o en el editor, «Modelo 3D»):   modelo: mi_jefe
+4. /historia recargar   ·   verlo: /eclipse spawn <enemigo> <jugador>
+El modelo sigue a "escala:" y el paquete de texturas se manda solo a los jugadores.
+Sin BetterModel no pasa nada malo: el enemigo se ve como el mob normal de su "tipo".
+Animaciones que se usan si el modelo las trae, por su nombre:
+  idle (quieto) · walk (caminar) · spawn (aparecer) · death (morir) · attack (golpe normal)
+  sobrecarga (cambio de fase) · y una por habilidad: salto, onda, atraer, escudo, embestida, fuego…
+Tiempos: en "onda" el golpe debe verse a los 0,8 s y en "atraer" el tirón a los 1,25 s; en "salto" cae a 1,1 s.
+Mientras dura la animación de una habilidad el jefe no camina (menos en salto, embestida, teleporte y clones).
+Ejemplo incluido: el Gólem de Bronce de Las Siete Coronas.

@@ -141,6 +141,9 @@ public final class EclipseRPG extends JavaPlugin {
         pm.registerEvents(structures, this);
         pe.kydium.eclipserpg.util.Icons.enabled = getConfig().getBoolean("paquete-recursos.activo", true)
                 && getConfig().getBoolean("paquete-recursos.iconos", true);
+        bossModels = new pe.kydium.eclipserpg.mobs.BossModels(this);
+        bossModels.start();   // antes del paquete: así ya se sabe si hay modelos que mandar
+        pm.registerEvents(bossModels, this);
         resourcePack = new pe.kydium.eclipserpg.npc.ResourcePack(this);
         resourcePack.start();
         pm.registerEvents(resourcePack, this);
@@ -358,6 +361,7 @@ public final class EclipseRPG extends JavaPlugin {
         npcEntities.placeStoryNpcs();
         saveConfig();
         logStory(r);
+        if (bossModels != null) bossModels.sync();   // los modelos de esta historia
         if (resourcePack != null) {
             String before = resourcePack.sha1() + resourcePack.extras().packs();
             resourcePack.extras().scan();   // cada historia puede traer sus propios paquetes (paquetes/<historia>/)
@@ -404,6 +408,11 @@ public final class EclipseRPG extends JavaPlugin {
     public pe.kydium.eclipserpg.world.WorldEvents worldEvents() { return worldEvents; }
 
     public pe.kydium.eclipserpg.mobs.BossPhases bossPhases() { return bossPhases; }
+
+    private pe.kydium.eclipserpg.mobs.BossModels bossModels;
+
+    /** Modelos 3D de los enemigos (con BetterModel, opcional). */
+    public pe.kydium.eclipserpg.mobs.BossModels bossModels() { return bossModels; }
 
     public pe.kydium.eclipserpg.mobs.Traits traits() { return traits; }
 

@@ -225,7 +225,7 @@ public final class ResourcePack implements Listener {
             server.createContext("/", ex -> {
                 byte[] body = zip;
                 String path = ex.getRequestURI().getPath();
-                for (ExtraPacks.Pack xp : extras.packs()) {
+                for (ExtraPacks.Pack xp : extras.served()) {
                     if (!path.equals(xp.path())) continue;
                     ex.getResponseHeaders().add("Content-Type", "application/zip");
                     ex.sendResponseHeaders(200, xp.file().length());
@@ -311,7 +311,7 @@ public final class ResourcePack implements Listener {
         java.util.List<ResourcePackInfo> all = new java.util.ArrayList<>();
         // primero los paquetes extra (abajo), al final el del plugin (arriba: gana)
         String base = url.startsWith("http://") && url.contains("/eclipse-") ? url.substring(0, url.indexOf("/eclipse-")) : null;
-        if (base != null) for (ExtraPacks.Pack xp : extras.packs())
+        if (base != null) for (ExtraPacks.Pack xp : extras.served())
             all.add(ResourcePackInfo.resourcePackInfo(UUID.nameUUIDFromBytes(("eclipse-extra-" + xp.file().getName()).getBytes(StandardCharsets.UTF_8)),
                     URI.create(base + xp.path()), xp.sha1()));
         all.add(info);
