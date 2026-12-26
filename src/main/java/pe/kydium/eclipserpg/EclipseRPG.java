@@ -304,7 +304,7 @@ public final class EclipseRPG extends JavaPlugin {
             boolean changed = false;
             for (String k : keys) {
                 java.util.List<String> fl = new java.util.ArrayList<>(y.getStringList(k));
-                if (!fl.removeIf(x -> x.startsWith("tesoro:") || x.startsWith("lugar:") || x.startsWith("plazo:"))) continue;
+                if (!fl.removeIf(x -> x.startsWith("tesoro:") || x.startsWith("lugar:") || x.startsWith("plazo:") || x.startsWith("campamento:"))) continue;
                 y.set(k, fl);
                 changed = true;
             }

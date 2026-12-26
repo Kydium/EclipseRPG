@@ -530,7 +530,19 @@ public final class EditorApi {
         }
     }
 
+    /** Descarga con reintentos: un corte o una página ocupada un momento no debe dar error. */
     private byte[] download(String url) throws Exception {
+        for (int i = 0; ; i++) {
+            try {
+                return fetch(url);
+            } catch (java.io.IOException | IllegalStateException e) {
+                if (i >= 2) throw e;
+                Thread.sleep(700L * (i + 1));
+            }
+        }
+    }
+
+    private byte[] fetch(String url) throws Exception {
         if (!url.startsWith("http://") && !url.startsWith("https://")) throw new IllegalArgumentException("El link debe empezar con http:// o https://");
         HttpClient c = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(10)).build();
         HttpResponse<byte[]> r = c.send(HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(20))

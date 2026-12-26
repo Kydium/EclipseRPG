@@ -833,7 +833,7 @@ public final class SmokeTest {
                     java.nio.charset.StandardCharsets.UTF_8))).header("X-Token", tok).POST(java.net.http.HttpRequest.BodyPublishers.noBody()).build(),
                     java.net.http.HttpResponse.BodyHandlers.ofString());
             boolean has = Bukkit.getScheduler().callSyncMethod(plugin, () -> plugin.story().skins().containsKey("prueba_link")).get();
-            check(sk.statusCode() == 200 && has, "subir una skin desde un link funciona (" + sk.statusCode() + ")");
+            check(sk.statusCode() == 200 && has, "subir una skin desde un link funciona (" + sk.statusCode() + (sk.statusCode() == 200 ? "" : " " + sk.body()) + ")");
         } catch (Exception e) {
             fail("la API del editor falló: " + e);
             e.printStackTrace();
