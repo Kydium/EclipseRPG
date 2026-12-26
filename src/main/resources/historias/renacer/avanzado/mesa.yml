@@ -46,3 +46,25 @@ recetas:
   badajo_bastian:
     ingredientes: ["custom:trozo_campana", iron_block, iron_block, stick, "custom:esencia_corrupta"]
     pista: "Lo que queda de una campana, mucho hierro y un mango"
+  # --- con materiales del Nether ---
+  unguento_salamandra:
+    cantidad: 2
+    ingredientes: [glass_bottle, "custom:ceniza_viva", magma_cream]
+    pista: "Un frasco, lo que respira en la ceniza y baba que no se quema"
+  bomba_ignea:
+    cantidad: 3
+    ingredientes: ["custom:ceniza_viva", gunpowder, "coal|charcoal", paper]
+    pista: "La prima enfadada de la bomba de luz"
+  brasa_retorno:
+    cantidad: 2
+    ingredientes: ["custom:ceniza_viva", "custom:cristal_igneo", ender_pearl]
+    pista: "Ceniza que recuerda, cristal que brilla y una perla que salta"
+  colmillo_ceniza:
+    ingredientes: ["custom:nucleo_brasa", "custom:ceniza_viva", "custom:ceniza_viva", gold_block, blaze_rod]
+    pista: "El corazón de un capitán, oro macizo y una vara que arde"
+  pico_igneo:
+    ingredientes: ["custom:nucleo_brasa", "custom:cristal_igneo", "custom:cristal_igneo", gold_block, stick]
+    pista: "El corazón de un capitán, dos cristales, oro macizo y un mango"
+  fragmento_mejora_superior:
+    ingredientes: ["custom:nucleo_brasa", "custom:cristal_igneo", "custom:fragmento_mejora", "custom:fragmento_mejora"]
+    pista: "Dos fragmentos pequeños y el calor para unirlos"

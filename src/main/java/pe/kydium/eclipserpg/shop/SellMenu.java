@@ -83,7 +83,7 @@ public final class SellMenu extends Menu {
                 int left = stock.computeIfAbsent(o.key == null ? o.item : o.key, k -> plugin.shops().stockLeft(o));
                 int bundles = Math.min(n / Math.max(1, o.amount), left);
                 stock.put(o.key == null ? o.item : o.key, left - bundles);
-                total += bundles * (double) plugin.shops().priceOf(shop, o);
+                total += bundles * (double) plugin.shops().life().price(player, shop, o);
                 sold[i] = bundles * Math.max(1, o.amount);
                 n -= sold[i];
             }
@@ -140,7 +140,7 @@ public final class SellMenu extends Menu {
                 if (k++ >= 10) break;
                 int left = plugin.shops().stockLeft(o);
                 info.add("<dark_gray>• <white>" + plugin.shops().specName(o.item) + " <dark_gray>x" + o.amount + " <gray>→ <yellow>"
-                        + plugin.shops().priceText(plugin.shops().priceOf(shop, o)) + (o.stock > 0 ? " <dark_gray>(" + left + " más)" : ""));
+                        + plugin.shops().priceText(plugin.shops().life().price(player, shop, o)) + (o == plugin.shops().life().wanted(shop) ? " <red>🔥 se busca" : "") + (o.stock > 0 ? " <dark_gray>(" + left + " más)" : ""));
             }
         }
         info.add("");

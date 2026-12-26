@@ -34,7 +34,7 @@ import java.util.UUID;
  */
 public final class Usables {
     private static final Map<UUID, Map<String, Long>> READY = new HashMap<>();
-    public static final List<String> KNOWN = List.of("curar", "efecto", "impulso", "revelar", "luz_sagrada", "criar", "crecer", "atraer");
+    public static final List<String> KNOWN = List.of("curar", "efecto", "impulso", "revelar", "luz_sagrada", "criar", "crecer", "atraer", "saciar", "llamarada", "volver");
 
     private Usables() {}
 
@@ -174,6 +174,35 @@ public final class Usables {
                 }
                 if (n > 0) w.playSound(l, Sound.ENTITY_ENDERMAN_TELEPORT, 0.5f, 1.6f);
                 return n > 0;
+            }
+            case "saciar" -> {
+                p.setFoodLevel(Math.min(20, p.getFoodLevel() + (int) num(a, 1, 6)));
+                p.setSaturation(Math.min(p.getFoodLevel(), p.getSaturation() + (float) num(a, 1, 6)));
+                w.playSound(l, Sound.ENTITY_GENERIC_EAT, 0.9f, 1f);
+                return true;
+            }
+            case "llamarada" -> {
+                double r = num(a, 1, 7), dmg = num(a, 2, 14);
+                for (Entity e : p.getNearbyEntities(r, r, r)) {
+                    if (!(e instanceof LivingEntity le) || !plugin.npcEntities().combat().hostile(e)) continue;
+                    // a lo que vive en el fuego le duele el golpe, no las llamas
+                    le.damage(dmg, p);
+                    le.setFireTicks(Math.max(le.getFireTicks(), 100));
+                    le.setVelocity(le.getLocation().toVector().subtract(l.toVector()).setY(0).add(new Vector(0.001, 0, 0)).normalize().multiply(0.6).setY(0.3));
+                }
+                w.spawnParticle(Particle.FLAME, l.add(0, 0.6, 0), 220, r / 3, 0.5, r / 3, 0.12);
+                w.playSound(l, Sound.ENTITY_BLAZE_SHOOT, 1f, 0.7f);
+                return true;
+            }
+            case "volver" -> {
+                Location v = plugin.village().center();
+                if (v == null) return false;
+                Location to = plugin.mobs().spawnSpot(v, 4);
+                w.spawnParticle(Particle.PORTAL, l, 80, 0.4, 0.8, 0.4, 0.5);
+                p.teleport(to);
+                p.setFallDistance(0);
+                to.getWorld().playSound(to, Sound.ENTITY_ENDERMAN_TELEPORT, 0.8f, 1.2f);
+                return true;
             }
             default -> { return false; }
         }

@@ -3,17 +3,118 @@
 #  Tiendas de los NPCs. Se abren con: /eclipse tienda <id> <jugador>
 #  tipo: comprar | vender | mejora
 #  item: material:X | custom:id | pocion:tipo | pocion-arrojadiza:tipo | libro:encantamiento:nivel
-#  nivel: nivel RPG mínimo para comprar
+#  nivel: nivel RPG mínimo para comprar · frases: lo que dice el vendedor
+#  Ofertas, "se busca" y cliente frecuente salen solos (config.yml > tiendas)
 #  El último hueco del menú muestra los Soles del jugador.
 # =========================================================
 tiendas:
 
   general:                          # Pip el Mercader
+    frases: ["¡Recién llegado! Bueno, recién encontrado.", "Si no lo ves, es que lo tengo debajo.", "Dos por uno. Casi. No es verdad.", "Mi madre decía: quien vende con pena, come con pena."]
     titulo: "<dark_gray>Pip · Tienda general"
     boton: "🛒 Provisiones y útiles"
     descripcion: "Comida, antorchas, camas y lo básico para sobrevivir"
     filas: 6
     objetos:
+      - {tipo: comprar, slot: 186, item: "material:STRING", cantidad: 8, precio: 34, categoria: especiales}
+      - {tipo: comprar, slot: 187, item: "material:GUNPOWDER", cantidad: 4, precio: 44, categoria: especiales}
+      - {tipo: comprar, slot: 188, item: "material:COPPER_INGOT", cantidad: 8, precio: 36, categoria: especiales}
+      - {tipo: comprar, slot: 189, item: "material:REDSTONE", cantidad: 16, precio: 44, categoria: especiales}
+      - {tipo: comprar, slot: 190, item: "material:LAPIS_LAZULI", cantidad: 8, precio: 34, categoria: especiales}
+      - {tipo: comprar, slot: 191, item: "material:GOLD_NUGGET", cantidad: 9, precio: 40, categoria: especiales}
+      - {tipo: comprar, slot: 192, item: "material:WHEAT", cantidad: 16, precio: 26, categoria: especiales}
+      - {tipo: comprar, slot: 193, item: "material:STICK", cantidad: 16, precio: 10, categoria: especiales}
+      - {tipo: comprar, slot: 194, item: "material:COAL", cantidad: 16, precio: 40, categoria: especiales}
+      - {tipo: comprar, slot: 195, item: "material:IRON_INGOT", cantidad: 4, precio: 90, categoria: especiales}
+      - {tipo: comprar, slot: 196, item: "material:GOLD_INGOT", cantidad: 2, precio: 60, categoria: especiales}
+      - {tipo: comprar, slot: 197, item: "material:SLIME_BALL", cantidad: 4, precio: 36, categoria: especiales}
+      - {tipo: comprar, slot: 198, item: "material:CLAY_BALL", cantidad: 16, precio: 30, categoria: especiales}
+      - {tipo: comprar, slot: 170, item: "material:FLINT_AND_STEEL", precio: 24, categoria: herramientas}
+      - {tipo: comprar, slot: 171, item: "material:SHEARS", precio: 20, categoria: herramientas}
+      - {tipo: comprar, slot: 172, item: "material:FISHING_ROD", precio: 24, categoria: herramientas}
+      - {tipo: comprar, slot: 173, item: "material:LEAD", cantidad: 2, precio: 30, categoria: herramientas}
+      - {tipo: comprar, slot: 174, item: "material:NAME_TAG", precio: 110, categoria: herramientas}
+      - {tipo: comprar, slot: 175, item: "material:COMPASS", precio: 40, categoria: herramientas}
+      - {tipo: comprar, slot: 176, item: "material:CLOCK", precio: 45, categoria: herramientas}
+      - {tipo: comprar, slot: 177, item: "material:SPYGLASS", precio: 55, categoria: herramientas}
+      - {tipo: comprar, slot: 178, item: "material:BUCKET", precio: 45, categoria: herramientas}
+      - {tipo: comprar, slot: 179, item: "material:LAVA_BUCKET", precio: 60, categoria: herramientas}
+      - {tipo: comprar, slot: 180, item: "material:MILK_BUCKET", precio: 50, categoria: herramientas}
+      - {tipo: comprar, slot: 181, item: "material:OAK_BOAT", precio: 12, categoria: herramientas}
+      - {tipo: comprar, slot: 182, item: "material:SADDLE", precio: 120, categoria: herramientas}
+      - {tipo: comprar, slot: 183, item: "material:BRUSH", precio: 30, categoria: herramientas}
+      - {tipo: comprar, slot: 184, item: "material:ENDER_CHEST", precio: 350, nivel: 8, categoria: herramientas}
+      - {tipo: comprar, slot: 185, item: "material:SHULKER_BOX", precio: 1800, nivel: 20, capitulo: 3, categoria: herramientas}
+      - {tipo: comprar, slot: 154, item: "material:WHEAT_SEEDS", cantidad: 16, precio: 8, categoria: granja}
+      - {tipo: comprar, slot: 155, item: "material:CARROT", cantidad: 8, precio: 18, categoria: granja}
+      - {tipo: comprar, slot: 156, item: "material:POTATO", cantidad: 8, precio: 18, categoria: granja}
+      - {tipo: comprar, slot: 157, item: "material:BEETROOT_SEEDS", cantidad: 16, precio: 10, categoria: granja}
+      - {tipo: comprar, slot: 158, item: "material:PUMPKIN_SEEDS", cantidad: 4, precio: 20, categoria: granja}
+      - {tipo: comprar, slot: 159, item: "material:MELON_SEEDS", cantidad: 4, precio: 20, categoria: granja}
+      - {tipo: comprar, slot: 160, item: "material:SUGAR_CANE", cantidad: 4, precio: 20, categoria: granja}
+      - {tipo: comprar, slot: 161, item: "material:COCOA_BEANS", cantidad: 4, precio: 22, categoria: granja}
+      - {tipo: comprar, slot: 162, item: "material:OAK_SAPLING", cantidad: 4, precio: 12, categoria: granja}
+      - {tipo: comprar, slot: 163, item: "material:CHERRY_SAPLING", cantidad: 2, precio: 30, categoria: granja}
+      - {tipo: comprar, slot: 164, item: "material:BONE_MEAL", cantidad: 16, precio: 36, categoria: granja}
+      - {tipo: comprar, slot: 165, item: "material:EGG", cantidad: 8, precio: 20, categoria: granja}
+      - {tipo: comprar, slot: 166, item: "material:HAY_BLOCK", cantidad: 4, precio: 26, categoria: granja}
+      - {tipo: comprar, slot: 167, item: "material:BEEHIVE", precio: 60, categoria: granja}
+      - {tipo: comprar, slot: 168, item: "material:SUNFLOWER", cantidad: 4, precio: 14, categoria: granja}
+      - {tipo: comprar, slot: 169, item: "material:SPORE_BLOSSOM", precio: 40, categoria: granja}
+      - {tipo: comprar, slot: 117, item: "material:LANTERN", cantidad: 8, precio: 40, categoria: bloques}
+      - {tipo: comprar, slot: 118, item: "material:SOUL_LANTERN", cantidad: 8, precio: 48, categoria: bloques}
+      - {tipo: comprar, slot: 119, item: "material:WHITE_CANDLE", cantidad: 4, precio: 20, categoria: bloques}
+      - {tipo: comprar, slot: 120, item: "material:RED_CANDLE", cantidad: 4, precio: 20, categoria: bloques}
+      - {tipo: comprar, slot: 121, item: "material:CAMPFIRE", precio: 18, categoria: bloques}
+      - {tipo: comprar, slot: 122, item: "material:GLASS", cantidad: 32, precio: 40, categoria: bloques}
+      - {tipo: comprar, slot: 123, item: "material:SPRUCE_LOG", cantidad: 32, precio: 28, categoria: bloques}
+      - {tipo: comprar, slot: 124, item: "material:BIRCH_LOG", cantidad: 32, precio: 28, categoria: bloques}
+      - {tipo: comprar, slot: 125, item: "material:DARK_OAK_LOG", cantidad: 32, precio: 30, categoria: bloques}
+      - {tipo: comprar, slot: 126, item: "material:CHERRY_LOG", cantidad: 32, precio: 45, categoria: bloques}
+      - {tipo: comprar, slot: 127, item: "material:MANGROVE_LOG", cantidad: 32, precio: 45, categoria: bloques}
+      - {tipo: comprar, slot: 128, item: "material:PALE_OAK_LOG", cantidad: 32, precio: 45, categoria: bloques}
+      - {tipo: comprar, slot: 129, item: "material:BAMBOO", cantidad: 32, precio: 16, categoria: bloques}
+      - {tipo: comprar, slot: 130, item: "material:STONE_BRICKS", cantidad: 64, precio: 34, categoria: bloques}
+      - {tipo: comprar, slot: 131, item: "material:BRICKS", cantidad: 32, precio: 48, categoria: bloques}
+      - {tipo: comprar, slot: 132, item: "material:DEEPSLATE_BRICKS", cantidad: 64, precio: 40, categoria: bloques}
+      - {tipo: comprar, slot: 133, item: "material:WHITE_WOOL", cantidad: 16, precio: 60, categoria: bloques}
+      - {tipo: comprar, slot: 134, item: "material:RED_WOOL", cantidad: 16, precio: 60, categoria: bloques}
+      - {tipo: comprar, slot: 135, item: "material:BLUE_WOOL", cantidad: 16, precio: 60, categoria: bloques}
+      - {tipo: comprar, slot: 136, item: "material:LADDER", cantidad: 16, precio: 14, categoria: bloques}
+      - {tipo: comprar, slot: 137, item: "material:SCAFFOLDING", cantidad: 16, precio: 30, categoria: bloques}
+      - {tipo: comprar, slot: 138, item: "material:CHEST", cantidad: 2, precio: 18, categoria: bloques}
+      - {tipo: comprar, slot: 139, item: "material:BARREL", cantidad: 2, precio: 18, categoria: bloques}
+      - {tipo: comprar, slot: 140, item: "material:OAK_DOOR", cantidad: 3, precio: 12, categoria: bloques}
+      - {tipo: comprar, slot: 141, item: "material:BOOKSHELF", cantidad: 2, precio: 60, categoria: bloques}
+      - {tipo: comprar, slot: 142, item: "material:FLOWER_POT", cantidad: 4, precio: 14, categoria: bloques}
+      - {tipo: comprar, slot: 143, item: "material:ITEM_FRAME", cantidad: 4, precio: 24, categoria: bloques}
+      - {tipo: comprar, slot: 144, item: "material:GLOW_ITEM_FRAME", cantidad: 2, precio: 34, categoria: bloques}
+      - {tipo: comprar, slot: 145, item: "material:PAINTING", cantidad: 2, precio: 16, categoria: bloques}
+      - {tipo: comprar, slot: 146, item: "material:TERRACOTTA", cantidad: 32, precio: 34, categoria: bloques}
+      - {tipo: comprar, slot: 147, item: "material:WHITE_CONCRETE", cantidad: 32, precio: 40, categoria: bloques}
+      - {tipo: comprar, slot: 148, item: "material:MOSS_BLOCK", cantidad: 8, precio: 26, categoria: bloques}
+      - {tipo: comprar, slot: 149, item: "material:SAND", cantidad: 64, precio: 16, categoria: bloques}
+      - {tipo: comprar, slot: 150, item: "material:GRAVEL", cantidad: 64, precio: 16, categoria: bloques}
+      - {tipo: comprar, slot: 151, item: "material:CLAY", cantidad: 16, precio: 34, categoria: bloques}
+      - {tipo: comprar, slot: 152, item: "material:RED_CARPET", cantidad: 16, precio: 24, categoria: bloques}
+      - {tipo: comprar, slot: 153, item: "material:OBSIDIAN", cantidad: 4, precio: 70, nivel: 5, categoria: bloques}
+      - {tipo: comprar, slot: 100, item: "material:BAKED_POTATO", cantidad: 8, precio: 18, categoria: comida}
+      - {tipo: comprar, slot: 101, item: "material:COOKED_CHICKEN", cantidad: 8, precio: 32, categoria: comida}
+      - {tipo: comprar, slot: 102, item: "material:COOKED_PORKCHOP", cantidad: 8, precio: 40, categoria: comida}
+      - {tipo: comprar, slot: 103, item: "material:COOKED_MUTTON", cantidad: 8, precio: 34, categoria: comida}
+      - {tipo: comprar, slot: 104, item: "material:COOKED_SALMON", cantidad: 8, precio: 34, categoria: comida}
+      - {tipo: comprar, slot: 105, item: "material:COOKED_COD", cantidad: 8, precio: 28, categoria: comida}
+      - {tipo: comprar, slot: 106, item: "material:PUMPKIN_PIE", cantidad: 4, precio: 24, categoria: comida}
+      - {tipo: comprar, slot: 107, item: "material:HONEY_BOTTLE", cantidad: 2, precio: 24, categoria: comida}
+      - {tipo: comprar, slot: 108, item: "material:COOKIE", cantidad: 16, precio: 20, categoria: comida}
+      - {tipo: comprar, slot: 109, item: "material:APPLE", cantidad: 8, precio: 16, categoria: comida}
+      - {tipo: comprar, slot: 110, item: "material:MELON_SLICE", cantidad: 16, precio: 16, categoria: comida}
+      - {tipo: comprar, slot: 111, item: "material:SWEET_BERRIES", cantidad: 16, precio: 14, categoria: comida}
+      - {tipo: comprar, slot: 112, item: "material:CAKE", precio: 35, categoria: comida}
+      - {tipo: comprar, slot: 113, item: "material:DRIED_KELP", cantidad: 16, precio: 10, categoria: comida}
+      - {tipo: comprar, slot: 114, item: "material:GOLDEN_APPLE", precio: 160, nivel: 5, categoria: comida}
+      - {tipo: comprar, slot: 115, item: "material:MUSHROOM_STEW", precio: 8, categoria: comida}
+      - {tipo: comprar, slot: 116, item: "material:RABBIT_STEW", precio: 16, categoria: comida}
       - {tipo: comprar, slot: 60, item: "material:HONEYCOMB", cantidad: 2, precio: 18, categoria: especiales}
       - {tipo: comprar, slot: 61, item: "material:GLASS_BOTTLE", cantidad: 4, precio: 8, categoria: especiales}
       - {tipo: comprar, slot: 62, item: "material:SUGAR", cantidad: 8, precio: 10, categoria: especiales}
@@ -57,11 +158,65 @@ tiendas:
       - {tipo: vender, slot: 44, item: "custom:esencia_corrupta", cantidad: 8, precio: 40}
 
   herreria:                         # Bruno el Herrero
+    frases: ["Hmpf. Mira, no toques.", "El hierro no miente. Los clientes, a veces.", "Si se rompe, es que lo usaste. Bien.", "Hoy el fuego está de buen humor."]
     titulo: "<dark_gray>Bruno · Herrería"
     boton: "⚔ Armas y armaduras"
     descripcion: "Armas y armaduras de Bruno; también te compra minerales"
     filas: 6
     objetos:
+      - {tipo: comprar, slot: 152, item: "custom:fragmento_mejora", precio: 650, nivel: 5, stock: 2, reabastece: 120, categoria: mejoras}
+      - {tipo: comprar, slot: 141, item: "material:IRON_PICKAXE", precio: 140, nivel: 3, encantamientos: {efficiency: 2}, categoria: herramientas}
+      - {tipo: comprar, slot: 142, item: "material:IRON_PICKAXE", precio: 320, nivel: 6, encantamientos: {efficiency: 2, fortune: 1}, categoria: herramientas}
+      - {tipo: comprar, slot: 143, item: "material:IRON_PICKAXE", precio: 360, nivel: 7, encantamientos: {efficiency: 2, silk_touch: 1}, categoria: herramientas}
+      - {tipo: comprar, slot: 144, item: "material:IRON_SHOVEL", precio: 90, nivel: 3, encantamientos: {efficiency: 3}, categoria: herramientas}
+      - {tipo: comprar, slot: 145, item: "material:IRON_AXE", precio: 130, nivel: 3, encantamientos: {efficiency: 3}, categoria: herramientas}
+      - {tipo: comprar, slot: 146, item: "material:ANVIL", precio: 260, categoria: herramientas}
+      - {tipo: comprar, slot: 147, item: "material:SMITHING_TABLE", precio: 30, categoria: herramientas}
+      - {tipo: comprar, slot: 148, item: "material:GRINDSTONE", precio: 30, categoria: herramientas}
+      - {tipo: comprar, slot: 149, item: "material:BLAST_FURNACE", precio: 80, categoria: herramientas}
+      - {tipo: comprar, slot: 150, item: "material:STONECUTTER", precio: 30, categoria: herramientas}
+      - {tipo: comprar, slot: 151, item: "material:CAULDRON", precio: 95, categoria: herramientas}
+      - {tipo: comprar, slot: 123, item: "material:COPPER_HELMET", precio: 28}
+      - {tipo: comprar, slot: 124, item: "material:COPPER_CHESTPLATE", precio: 45}
+      - {tipo: comprar, slot: 125, item: "material:COPPER_LEGGINGS", precio: 40}
+      - {tipo: comprar, slot: 126, item: "material:COPPER_BOOTS", precio: 26}
+      - {tipo: comprar, slot: 127, item: "material:CHAINMAIL_HELMET", precio: 40}
+      - {tipo: comprar, slot: 128, item: "material:CHAINMAIL_CHESTPLATE", precio: 65}
+      - {tipo: comprar, slot: 129, item: "material:CHAINMAIL_LEGGINGS", precio: 58}
+      - {tipo: comprar, slot: 130, item: "material:CHAINMAIL_BOOTS", precio: 36}
+      - {tipo: comprar, slot: 131, item: "material:IRON_HELMET", precio: 130, nivel: 4, encantamientos: {protection: 2}}
+      - {tipo: comprar, slot: 132, item: "material:IRON_CHESTPLATE", precio: 200, nivel: 4, encantamientos: {protection: 2}}
+      - {tipo: comprar, slot: 133, item: "material:IRON_LEGGINGS", precio: 180, nivel: 4, encantamientos: {protection: 2}}
+      - {tipo: comprar, slot: 134, item: "material:IRON_BOOTS", precio: 130, nivel: 4, encantamientos: {protection: 1, feather_falling: 2}}
+      - {tipo: comprar, slot: 135, item: "material:IRON_HELMET", precio: 260, nivel: 8, encantamientos: {protection: 3, unbreaking: 2}}
+      - {tipo: comprar, slot: 136, item: "material:IRON_CHESTPLATE", precio: 420, nivel: 8, encantamientos: {protection: 3, unbreaking: 2}}
+      - {tipo: comprar, slot: 137, item: "material:IRON_LEGGINGS", precio: 380, nivel: 8, encantamientos: {protection: 3, unbreaking: 2}}
+      - {tipo: comprar, slot: 138, item: "material:IRON_BOOTS", precio: 280, nivel: 8, encantamientos: {protection: 3, feather_falling: 3}}
+      - {tipo: comprar, slot: 139, item: "material:LEATHER_HORSE_ARMOR", precio: 40}
+      - {tipo: comprar, slot: 140, item: "material:IRON_HORSE_ARMOR", precio: 160}
+      - {tipo: comprar, slot: 100, item: "material:IRON_PICKAXE", precio: 70}
+      - {tipo: comprar, slot: 101, item: "material:IRON_AXE", precio: 75}
+      - {tipo: comprar, slot: 102, item: "material:IRON_SHOVEL", precio: 40}
+      - {tipo: comprar, slot: 103, item: "material:IRON_HOE", precio: 45}
+      - {tipo: comprar, slot: 104, item: "material:IRON_SPEAR", precio: 70}
+      - {tipo: comprar, slot: 105, item: "material:COPPER_SWORD", precio: 35}
+      - {tipo: comprar, slot: 106, item: "material:COPPER_SPEAR", precio: 35}
+      - {tipo: comprar, slot: 107, item: "material:COPPER_AXE", precio: 38}
+      - {tipo: comprar, slot: 108, item: "material:COPPER_PICKAXE", precio: 38}
+      - {tipo: comprar, slot: 109, item: "material:GOLDEN_SWORD", precio: 60}
+      - {tipo: comprar, slot: 110, item: "material:IRON_SWORD", precio: 130, nivel: 3, encantamientos: {sharpness: 1}}
+      - {tipo: comprar, slot: 111, item: "material:IRON_SWORD", precio: 280, nivel: 6, encantamientos: {sharpness: 3, knockback: 1}}
+      - {tipo: comprar, slot: 112, item: "material:IRON_SWORD", precio: 300, nivel: 6, encantamientos: {smite: 4}}
+      - {tipo: comprar, slot: 113, item: "material:IRON_SWORD", precio: 340, nivel: 8, encantamientos: {sharpness: 2, fire_aspect: 1}}
+      - {tipo: comprar, slot: 114, item: "material:IRON_AXE", precio: 180, nivel: 4, encantamientos: {sharpness: 2}}
+      - {tipo: comprar, slot: 115, item: "material:IRON_SPEAR", precio: 190, nivel: 5, encantamientos: {sharpness: 2}}
+      - {tipo: comprar, slot: 116, item: "material:BOW", precio: 70}
+      - {tipo: comprar, slot: 117, item: "material:BOW", precio: 120, nivel: 3, encantamientos: {power: 1, unbreaking: 1}}
+      - {tipo: comprar, slot: 118, item: "material:BOW", precio: 320, nivel: 8, encantamientos: {power: 3, punch: 1, flame: 1}}
+      - {tipo: comprar, slot: 119, item: "material:CROSSBOW", precio: 70}
+      - {tipo: comprar, slot: 120, item: "material:CROSSBOW", precio: 280, nivel: 8, encantamientos: {multishot: 1, quick_charge: 1}}
+      - {tipo: comprar, slot: 121, item: "material:ARROW", cantidad: 32, precio: 32}
+      - {tipo: comprar, slot: 122, item: "material:SPECTRAL_ARROW", cantidad: 8, precio: 48, nivel: 5}
       - {tipo: comprar, slot: 33, item: "custom:fragmento_mejora_superior", precio: 3, paga-con: "custom:fragmento_mejora", categoria: mejoras, capitulo: 3}
       - {tipo: comprar, slot: 34, item: "custom:fragmento_mejora_ancestral", precio: 3, paga-con: "custom:fragmento_mejora_superior", categoria: mejoras, capitulo: 7}
       # --- lo que compra (tú le vendes) ---
@@ -70,8 +225,6 @@ tiendas:
       - {tipo: vender, slot: 39, item: "material:RAW_COPPER", cantidad: 32, precio: 14}
       - {tipo: vender, slot: 40, item: "material:DIAMOND", cantidad: 1, precio: 60}
       - {tipo: vender, slot: 41, item: "material:EMERALD", cantidad: 4, precio: 40}
-      - {tipo: vender, slot: 42, item: "material:IRON_SWORD", cantidad: 1, precio: 12}
-      - {tipo: vender, slot: 43, item: "material:IRON_CHESTPLATE", cantidad: 1, precio: 25}
       - {tipo: comprar, slot: 10, item: "material:IRON_SWORD", precio: 60}
       - {tipo: comprar, slot: 11, item: "material:IRON_HELMET", precio: 50}
       - {tipo: comprar, slot: 12, item: "material:IRON_CHESTPLATE", precio: 80}
@@ -79,13 +232,13 @@ tiendas:
       - {tipo: comprar, slot: 14, item: "material:IRON_BOOTS", precio: 45}
       - {tipo: comprar, slot: 15, item: "material:SHIELD", precio: 40}
       - {tipo: comprar, slot: 16, item: "material:BOW", precio: 180, encantamientos: {power: 3}}
-      - {tipo: comprar, slot: 19, item: "material:DIAMOND_SWORD", precio: 250, encantamientos: {sharpness: 2}, capitulo: 3}
+      - {tipo: comprar, slot: 19, item: "material:DIAMOND_SWORD", precio: 250, encantamientos: {sharpness: 2}, capitulo: 2, nivel: 10}
       - {tipo: comprar, slot: 20, item: "material:DIAMOND_PICKAXE", precio: 250, encantamientos: {efficiency: 3}, capitulo: 2}
-      - {tipo: comprar, slot: 21, item: "material:DIAMOND_HELMET", precio: 220, capitulo: 3}
-      - {tipo: comprar, slot: 22, item: "material:DIAMOND_CHESTPLATE", precio: 400, capitulo: 3}
-      - {tipo: comprar, slot: 23, item: "material:DIAMOND_LEGGINGS", precio: 350, capitulo: 3}
-      - {tipo: comprar, slot: 24, item: "material:DIAMOND_BOOTS", precio: 200, capitulo: 3}
-      - {tipo: comprar, slot: 25, item: "material:CROSSBOW", precio: 120, encantamientos: {quick_charge: 2}, capitulo: 2}
+      - {tipo: comprar, slot: 21, item: "material:DIAMOND_HELMET", precio: 220, capitulo: 2, nivel: 10}
+      - {tipo: comprar, slot: 22, item: "material:DIAMOND_CHESTPLATE", precio: 400, capitulo: 2, nivel: 10}
+      - {tipo: comprar, slot: 23, item: "material:DIAMOND_LEGGINGS", precio: 350, capitulo: 2, nivel: 10}
+      - {tipo: comprar, slot: 24, item: "material:DIAMOND_BOOTS", precio: 200, capitulo: 2, nivel: 10}
+      - {tipo: comprar, slot: 25, item: "material:CROSSBOW", precio: 120, encantamientos: {quick_charge: 2}}
       - {tipo: comprar, slot: 28, item: "material:NETHERITE_UPGRADE_SMITHING_TEMPLATE", precio: 800, capitulo: 6}
       - {tipo: comprar, slot: 29, item: "material:NETHERITE_INGOT", precio: 1200, capitulo: 7}
       - {tipo: comprar, slot: 30, item: "material:SPECTRAL_ARROW", cantidad: 32, precio: 90, capitulo: 2}
@@ -94,27 +247,85 @@ tiendas:
       - {tipo: mejora, slot: 49, precio: 300}
 
   alquimia:                         # Fray Odón
+    frases: ["El verde cura. El otro verde, no.", "Lee la etiqueta. Sí, la tercera vez también.", "Un libro ardió anoche. Este no fue."]
     titulo: "<dark_gray>Fray Odón · Alquimia"
     boton: "⚗ Pociones y alquimia"
     descripcion: "Pociones y libros; también te compra huesos, pólvora y más"
     filas: 6
     objetos:
+      - {tipo: comprar, slot: 122, item: "libro:protection:1", precio: 90, nivel: 1, categoria: magia}
+      - {tipo: comprar, slot: 123, item: "libro:protection:2", precio: 190, nivel: 5, categoria: magia}
+      - {tipo: comprar, slot: 124, item: "libro:sharpness:1", precio: 90, nivel: 1, categoria: magia}
+      - {tipo: comprar, slot: 125, item: "libro:sharpness:2", precio: 190, nivel: 5, categoria: magia}
+      - {tipo: comprar, slot: 126, item: "libro:sharpness:3", precio: 320, nivel: 9, categoria: magia}
+      - {tipo: comprar, slot: 127, item: "libro:smite:3", precio: 200, nivel: 5, categoria: magia}
+      - {tipo: comprar, slot: 128, item: "libro:bane_of_arthropods:3", precio: 150, nivel: 4, categoria: magia}
+      - {tipo: comprar, slot: 129, item: "libro:power:1", precio: 80, nivel: 1, categoria: magia}
+      - {tipo: comprar, slot: 130, item: "libro:power:2", precio: 170, nivel: 5, categoria: magia}
+      - {tipo: comprar, slot: 131, item: "libro:punch:1", precio: 150, nivel: 5, categoria: magia}
+      - {tipo: comprar, slot: 132, item: "libro:flame:1", precio: 240, nivel: 7, categoria: magia}
+      - {tipo: comprar, slot: 133, item: "libro:infinity:1", precio: 520, nivel: 9, categoria: magia}
+      - {tipo: comprar, slot: 134, item: "libro:unbreaking:1", precio: 100, nivel: 2, categoria: magia}
+      - {tipo: comprar, slot: 135, item: "libro:unbreaking:2", precio: 220, nivel: 6, categoria: magia}
+      - {tipo: comprar, slot: 136, item: "libro:efficiency:1", precio: 80, nivel: 1, categoria: magia}
+      - {tipo: comprar, slot: 137, item: "libro:efficiency:2", precio: 170, nivel: 5, categoria: magia}
+      - {tipo: comprar, slot: 138, item: "libro:fortune:1", precio: 280, nivel: 6, categoria: magia}
+      - {tipo: comprar, slot: 139, item: "libro:looting:1", precio: 280, nivel: 6, categoria: magia}
+      - {tipo: comprar, slot: 140, item: "libro:silk_touch:1", precio: 420, nivel: 8, categoria: magia}
+      - {tipo: comprar, slot: 141, item: "libro:fire_aspect:1", precio: 240, nivel: 7, categoria: magia}
+      - {tipo: comprar, slot: 142, item: "libro:knockback:1", precio: 90, nivel: 3, categoria: magia}
+      - {tipo: comprar, slot: 143, item: "libro:sweeping_edge:2", precio: 180, nivel: 5, categoria: magia}
+      - {tipo: comprar, slot: 144, item: "libro:feather_falling:2", precio: 120, nivel: 3, categoria: magia}
+      - {tipo: comprar, slot: 145, item: "libro:respiration:2", precio: 140, nivel: 4, categoria: magia}
+      - {tipo: comprar, slot: 146, item: "libro:aqua_affinity:1", precio: 110, nivel: 4, categoria: magia}
+      - {tipo: comprar, slot: 147, item: "libro:depth_strider:1", precio: 130, nivel: 4, categoria: magia}
+      - {tipo: comprar, slot: 148, item: "libro:thorns:1", precio: 160, nivel: 6, categoria: magia}
+      - {tipo: comprar, slot: 149, item: "libro:fire_protection:2", precio: 150, nivel: 5, categoria: magia}
+      - {tipo: comprar, slot: 150, item: "libro:blast_protection:2", precio: 150, nivel: 5, categoria: magia}
+      - {tipo: comprar, slot: 151, item: "libro:projectile_protection:2", precio: 150, nivel: 5, categoria: magia}
+      - {tipo: comprar, slot: 152, item: "libro:lure:2", precio: 150, nivel: 4, categoria: magia}
+      - {tipo: comprar, slot: 153, item: "libro:luck_of_the_sea:2", precio: 160, nivel: 4, categoria: magia}
+      - {tipo: comprar, slot: 154, item: "libro:quick_charge:1", precio: 120, nivel: 4, categoria: magia}
+      - {tipo: comprar, slot: 155, item: "libro:piercing:2", precio: 160, nivel: 5, categoria: magia}
+      - {tipo: comprar, slot: 156, item: "libro:soul_speed:1", precio: 260, nivel: 8, categoria: magia}
+      - {tipo: comprar, slot: 100, item: "pocion:leaping", precio: 35, categoria: magia}
+      - {tipo: comprar, slot: 101, item: "pocion:long_night_vision", precio: 60, categoria: magia}
+      - {tipo: comprar, slot: 102, item: "pocion:long_swiftness", precio: 80, nivel: 5, categoria: magia}
+      - {tipo: comprar, slot: 103, item: "pocion:turtle_master", precio: 110, nivel: 8, categoria: magia}
+      - {tipo: comprar, slot: 104, item: "pocion:luck", precio: 120, nivel: 6, categoria: magia}
+      - {tipo: comprar, slot: 105, item: "pocion-arrojadiza:regeneration", precio: 70, categoria: magia}
+      - {tipo: comprar, slot: 106, item: "pocion-arrojadiza:swiftness", precio: 55, categoria: magia}
+      - {tipo: comprar, slot: 107, item: "pocion-arrojadiza:poison", precio: 45, categoria: magia}
+      - {tipo: comprar, slot: 108, item: "pocion-arrojadiza:weakness", precio: 40, categoria: magia}
+      - {tipo: comprar, slot: 109, item: "pocion-arrojadiza:harming", precio: 60, categoria: magia}
+      - {tipo: comprar, slot: 110, item: "pocion-arrojadiza:slowness", precio: 40, categoria: magia}
+      - {tipo: comprar, slot: 111, item: "custom:frasco_rocio", precio: 40, categoria: magia}
+      - {tipo: comprar, slot: 112, item: "custom:te_vigia", precio: 45, categoria: magia}
+      - {tipo: comprar, slot: 113, item: "custom:bomba_luz", precio: 38, categoria: magia}
+      - {tipo: comprar, slot: 114, item: "material:EXPERIENCE_BOTTLE", cantidad: 4, precio: 60, categoria: magia}
+      - {tipo: comprar, slot: 115, item: "material:BREWING_STAND", precio: 110, categoria: magia}
+      - {tipo: comprar, slot: 116, item: "material:FERMENTED_SPIDER_EYE", cantidad: 2, precio: 40, categoria: magia}
+      - {tipo: comprar, slot: 117, item: "material:GLISTERING_MELON_SLICE", cantidad: 2, precio: 40, categoria: magia}
+      - {tipo: comprar, slot: 118, item: "material:GOLDEN_CARROT", cantidad: 4, precio: 40, categoria: magia}
+      - {tipo: comprar, slot: 119, item: "material:NETHER_WART", cantidad: 4, precio: 60, nivel: 5, categoria: magia}
+      - {tipo: comprar, slot: 120, item: "material:BLAZE_POWDER", cantidad: 2, precio: 90, nivel: 8, categoria: magia}
+      - {tipo: comprar, slot: 121, item: "material:GLASS_BOTTLE", cantidad: 8, precio: 18, categoria: magia}
       # --- lo que compra (tú le vendes) ---
       - {tipo: vender, slot: 37, item: "material:BONE", cantidad: 16, precio: 10}
       - {tipo: vender, slot: 38, item: "material:STRING", cantidad: 16, precio: 12}
       - {tipo: vender, slot: 39, item: "material:GUNPOWDER", cantidad: 8, precio: 18}
       - {tipo: vender, slot: 41, item: "material:SPIDER_EYE", cantidad: 8, precio: 14}
       - {tipo: vender, slot: 42, item: "material:BLAZE_ROD", cantidad: 4, precio: 40}
-      - {tipo: vender, slot: 43, item: "material:ENDER_PEARL", cantidad: 4, precio: 45}
+      - {tipo: vender, slot: 43, item: "material:ENDER_PEARL", cantidad: 4, precio: 36}
       - {tipo: comprar, slot: 10, item: "pocion:healing", precio: 25}
-      - {tipo: comprar, slot: 11, item: "pocion:strong_healing", precio: 60, capitulo: 3}
+      - {tipo: comprar, slot: 11, item: "pocion:strong_healing", precio: 60, nivel: 8}
       - {tipo: comprar, slot: 12, item: "pocion:regeneration", precio: 50}
       - {tipo: comprar, slot: 13, item: "pocion:fire_resistance", precio: 60, capitulo: 6}
       - {tipo: comprar, slot: 14, item: "pocion:water_breathing", precio: 50, capitulo: 4}
       - {tipo: comprar, slot: 15, item: "pocion:night_vision", precio: 40}
       - {tipo: comprar, slot: 16, item: "pocion:swiftness", precio: 45}
-      - {tipo: comprar, slot: 19, item: "pocion:strength", precio: 70, capitulo: 3}
-      - {tipo: comprar, slot: 20, item: "pocion:invisibility", precio: 80, capitulo: 3}
+      - {tipo: comprar, slot: 19, item: "pocion:strength", precio: 70, nivel: 8}
+      - {tipo: comprar, slot: 20, item: "pocion:invisibility", precio: 80, nivel: 8}
       - {tipo: comprar, slot: 21, item: "pocion-arrojadiza:healing", precio: 40}
       - {tipo: comprar, slot: 22, item: "pocion:slow_falling", precio: 50, capitulo: 7}
       - {tipo: comprar, slot: 23, item: "material:GOLDEN_APPLE", precio: 150}
@@ -130,29 +341,83 @@ tiendas:
       - {tipo: comprar, slot: 40, item: "libro:mending:1", precio: 1500, capitulo: 5}
 
   mercado:                          # El Errante — 3 objetos que cambian cada día
+    frases: ["No preguntes de dónde salió.", "Mañana no estará. Quizás yo tampoco.", "Todo tiene precio. Esto, uno bajo."]
     titulo: "<dark_gray>El Errante · Mercado oscuro"
     boton: "☾ Mercado oscuro"
     descripcion: "Cosas raras que nadie más vende… a buen precio"
     filas: 3
     rotativa: true
-    mostrar: 3
-    slots-rotativos: [11, 13, 15]
+    mostrar: 10
+    slots-rotativos: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21]
     objetos:
-      - {tipo: comprar, item: "custom:amuleto_vida", precio: 5000, nivel: 40, capitulo: 5}
-      - {tipo: comprar, item: "custom:pata_suerte", precio: 4000, nivel: 40, capitulo: 5}
-      - {tipo: comprar, item: "custom:arco_cazador", precio: 4500, nivel: 40, capitulo: 5}
-      - {tipo: comprar, item: "custom:pico_terremoto", precio: 6000, nivel: 40, capitulo: 5}
-      - {tipo: comprar, item: "custom:botas_saltarinas", precio: 5500, nivel: 40, capitulo: 5}
-      - {tipo: comprar, item: "custom:fragmento_mejora", cantidad: 2, precio: 2500, nivel: 40, capitulo: 5}
-      - {tipo: comprar, item: "material:ENCHANTED_GOLDEN_APPLE", precio: 3000, capitulo: 5}
-      - {tipo: comprar, item: "material:TOTEM_OF_UNDYING", precio: 3500, capitulo: 3}
+      - {tipo: comprar, slot: 100, item: "runa:azar", precio: 700}
+      - {tipo: comprar, slot: 101, item: "runa:replantar", precio: 480}
+      - {tipo: comprar, slot: 102, item: "runa:empuje:2", precio: 520}
+      - {tipo: comprar, slot: 103, item: "runa:fuego:4:0.3", precio: 680}
+      - {tipo: comprar, slot: 104, item: "runa:vision", precio: 800}
+      - {tipo: comprar, slot: 105, item: "custom:gancho_viento", precio: 420}
+      - {tipo: comprar, slot: 106, item: "custom:varilla_zahori", precio: 480}
+      - {tipo: comprar, slot: 107, item: "custom:talisman_brasa", precio: 620}
+      - {tipo: comprar, slot: 108, item: "custom:piedra_iman", precio: 380}
+      - {tipo: comprar, slot: 109, item: "custom:polvo_astral", cantidad: 6, precio: 140}
+      - {tipo: comprar, slot: 110, item: "custom:esencia_corrupta", cantidad: 8, precio: 200}
+      - {tipo: comprar, slot: 111, item: "custom:fragmento_mejora", precio: 520}
+      - {tipo: comprar, slot: 112, item: "material:ENDER_PEARL", cantidad: 4, precio: 150}
+      - {tipo: comprar, slot: 113, item: "material:GOLDEN_APPLE", cantidad: 2, precio: 260}
+      - {tipo: comprar, slot: 114, item: "material:EXPERIENCE_BOTTLE", cantidad: 16, precio: 190}
+      - {tipo: comprar, slot: 115, item: "material:MUSIC_DISC_MELLOHI", precio: 120}
+      - {tipo: comprar, slot: 116, item: "material:MUSIC_DISC_STAL", precio: 120}
+      - {tipo: comprar, slot: 117, item: "material:GOAT_HORN", precio: 140}
+      - {tipo: comprar, slot: 118, item: "material:AXOLOTL_BUCKET", precio: 180}
+      - {tipo: comprar, slot: 119, item: "material:SNIFFER_EGG", precio: 600}
+      - {tipo: comprar, slot: 120, item: "material:TURTLE_EGG", cantidad: 2, precio: 160}
+      - {tipo: comprar, slot: 121, item: "material:WIND_CHARGE", cantidad: 8, precio: 160}
+      - {tipo: comprar, slot: 122, item: "material:COBWEB", cantidad: 8, precio: 90}
+      - {tipo: comprar, slot: 123, item: "material:SPECTRAL_ARROW", cantidad: 16, precio: 90}
+      - {tipo: comprar, slot: 124, item: "material:TOTEM_OF_UNDYING", precio: 2600, nivel: 10}
+      - {tipo: comprar, slot: 125, item: "material:ELYTRA", precio: 30000, nivel: 45, capitulo: 7}
+      - {tipo: comprar, slot: 126, item: "material:TRIAL_KEY", precio: 220, nivel: 8}
+      - {tipo: comprar, slot: 127, item: "material:OMINOUS_BOTTLE", precio: 260, nivel: 10}
+      - {tipo: comprar, slot: 128, item: "material:CONDUIT", precio: 3200, nivel: 25, capitulo: 4}
+      - {tipo: comprar, slot: 129, item: "material:BEACON", precio: 18000, nivel: 40, capitulo: 6}
+      - {tipo: comprar, item: "custom:amuleto_vida", precio: 5000, nivel: 40, capitulo: 3}
+      - {tipo: comprar, item: "custom:pata_suerte", precio: 4000, nivel: 40, capitulo: 3}
+      - {tipo: comprar, item: "custom:arco_cazador", precio: 4500, nivel: 40, capitulo: 3}
+      - {tipo: comprar, item: "custom:pico_terremoto", precio: 6000, nivel: 40, capitulo: 3}
+      - {tipo: comprar, item: "custom:botas_saltarinas", precio: 5500, nivel: 40, capitulo: 3}
+      - {tipo: comprar, item: "custom:fragmento_mejora", cantidad: 2, precio: 2500, nivel: 40, capitulo: 3}
+      - {tipo: comprar, item: "material:ENCHANTED_GOLDEN_APPLE", precio: 3000}
+      - {tipo: comprar, item: "material:TOTEM_OF_UNDYING", precio: 3500}
 
   trueque:                          # Sabina la Coleccionista — se paga con lo que sueltan los Corrompidos
+    frases: ["Oh, traes de lo bueno. Se oye latir.", "Los soles no me sirven. No brillan por dentro.", "¿Un corazón? Siéntate, siéntate."]
     titulo: "<dark_purple>Sabina · Trueque de Corrompidos"
     boton: "<light_purple>💎 Trueque (esencias y corazones)"
     descripcion: "Cambia Esencias y Corazones Corruptos por objetos raros"
     filas: 4
     objetos:
+      - {tipo: comprar, slot: 100, item: "custom:cebo_dorado", cantidad: 4, precio: 3, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 101, item: "custom:abono_lunar", cantidad: 4, precio: 3, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 102, item: "custom:frasco_rocio", cantidad: 2, precio: 3, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 103, item: "custom:bomba_luz", cantidad: 3, precio: 4, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 104, item: "custom:te_vigia", cantidad: 2, precio: 3, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 105, item: "custom:gancho_viento", precio: 14, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 106, item: "custom:piedra_iman", precio: 12, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 107, item: "custom:varilla_zahori", precio: 16, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 108, item: "custom:talisman_brasa", precio: 20, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 109, item: "runa:azar", precio: 14, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 110, item: "material:AMETHYST_SHARD", cantidad: 8, precio: 3, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 111, item: "material:NAME_TAG", precio: 5, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 112, item: "material:SLIME_BALL", cantidad: 8, precio: 3, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 113, item: "material:INK_SAC", cantidad: 8, precio: 2, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 114, item: "material:GLOW_INK_SAC", cantidad: 4, precio: 3, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 115, item: "material:ENDER_PEARL", cantidad: 2, precio: 6, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 116, item: "material:PHANTOM_MEMBRANE", cantidad: 2, precio: 5, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 117, item: "material:SADDLE", precio: 5, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 118, item: "material:MUSIC_DISC_CAT", precio: 10, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 119, item: "material:MUSIC_DISC_BLOCKS", precio: 10, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 120, item: "material:JUKEBOX", precio: 8, paga-con: "custom:esencia_corrupta"}
+      - {tipo: comprar, slot: 121, item: "material:ARMOR_STAND", cantidad: 2, precio: 3, paga-con: "custom:esencia_corrupta"}
       - {tipo: comprar, slot: 60, item: "custom:polvo_astral", cantidad: 3, paga-con: "custom:esencia_corrupta", precio: 4}
       # --- con Esencia Corrupta ---
       - {tipo: comprar, slot: 10, item: "material:GOLDEN_APPLE", cantidad: 2, paga-con: "custom:esencia_corrupta", precio: 8}
@@ -171,6 +436,7 @@ tiendas:
       - {tipo: comprar, slot: 25, item: "material:ENCHANTED_GOLDEN_APPLE", paga-con: "custom:corazon_corrupto", precio: 15, capitulo: 5}
 
   legendaria:                       # El Errante — Armería legendaria (armas con poderes)
+    frases: ["Mírala. No la merece cualquiera.", "Cada una tuvo un dueño. Uno solo."]
     titulo: "<gold><bold>Armería Legendaria"
     boton: "<gold>⚔ Armería legendaria"
     descripcion: "Armas y armaduras únicas con poderes (y armas contra jefes)"
@@ -180,14 +446,14 @@ tiendas:
       - {tipo: comprar, slot: 11, item: "custom:hoja_escarcha", precio: 6000, nivel: 25, stock: 1, capitulo: 3}
       - {tipo: comprar, slot: 12, item: "custom:colmillo_vampirico", precio: 12000, nivel: 40, stock: 1, capitulo: 5}
       - {tipo: comprar, slot: 13, item: "custom:arco_fenix", precio: 11000, nivel: 40, stock: 1, capitulo: 5}
-      - {tipo: comprar, slot: 14, item: "custom:tridente_abismo", precio: 12000, nivel: 45, stock: 1, capitulo: 6}
+      - {tipo: comprar, slot: 14, item: "custom:tridente_abismo", precio: 12000, nivel: 45, stock: 1, capitulo: 5}
       - {tipo: comprar, slot: 15, item: "custom:peto_espinas", precio: 14000, nivel: 50, stock: 1, capitulo: 6}
-      - {tipo: comprar, slot: 16, item: "custom:martillo_tormenta", precio: 25000, nivel: 60, stock: 1, capitulo: 7}
+      - {tipo: comprar, slot: 16, item: "custom:martillo_tormenta", precio: 25000, nivel: 60, stock: 1, capitulo: 6}
       - {tipo: comprar, slot: 22, item: "custom:guadana_almas", precio: 30000, nivel: 70, stock: 1, capitulo: 8}
       - {tipo: comprar, slot: 24, item: "custom:mochila_del_viajero", precio: 20000, nivel: 40, stock: 1, capitulo: 5}
       - {tipo: comprar, slot: 25, item: "custom:rompeyelmos", precio: 15000, nivel: 35, stock: 1, capitulo: 4}
       - {tipo: comprar, slot: 26, item: "custom:verdugo", precio: 40000, nivel: 65, stock: 1, capitulo: 8}
-      - {tipo: comprar, slot: 27, item: "custom:cazadora_de_reyes", precio: 55000, nivel: 75, stock: 1, capitulo: 9}
+      - {tipo: comprar, slot: 27, item: "custom:cazadora_de_reyes", precio: 55000, nivel: 75, stock: 1, capitulo: 8}
       - {tipo: comprar, slot: 28, item: "custom:paladin_solar_casco", precio: 9000, nivel: 50, capitulo: 6}
       - {tipo: comprar, slot: 29, item: "custom:paladin_solar_pechera", precio: 14000, nivel: 50, capitulo: 6}
       - {tipo: comprar, slot: 30, item: "custom:paladin_solar_grebas", precio: 12000, nivel: 50, capitulo: 6}
@@ -198,19 +464,20 @@ tiendas:
       - {tipo: comprar, slot: 35, item: "custom:caminante_sombras_botas", precio: 16000, nivel: 65, capitulo: 8}
 
   herramientas_magicas:             # Bruno el Herrero — herramientas con poderes
+    frases: ["Esa pica sola. Casi. Tú también sudas.", "Con esto cavas más y te quejas menos."]
     titulo: "<gold><bold>Herramientas Mágicas"
     boton: "<gold>⛏ Herramientas, menas y máquinas"
     descripcion: "Picos 3x3, hacha taladora, menas que se regeneran y máquinas que fabrican solas"
     filas: 3
     objetos:
-      - {tipo: comprar, slot: 10, item: "custom:azada_cosechadora", precio: 2000, nivel: 10, stock: 1, capitulo: 2}
-      - {tipo: comprar, slot: 11, item: "custom:pala_excavadora", precio: 4500, nivel: 18, stock: 1, capitulo: 3}
+      - {tipo: comprar, slot: 10, item: "custom:azada_cosechadora", precio: 2000, nivel: 10, stock: 1}
+      - {tipo: comprar, slot: 11, item: "custom:pala_excavadora", precio: 4500, nivel: 18, stock: 1, capitulo: 2}
       - {tipo: comprar, slot: 12, item: "custom:pico_buscador", precio: 6000, nivel: 22, stock: 1, capitulo: 3}
       - {tipo: comprar, slot: 13, item: "custom:hacha_lenador", precio: 8000, nivel: 28, stock: 1, capitulo: 4}
       - {tipo: comprar, slot: 14, item: "custom:cana_afortunada", precio: 7000, nivel: 25, stock: 1, capitulo: 3}
       - {tipo: comprar, slot: 16, item: "custom:pico_titan", precio: 22000, nivel: 50, stock: 1, capitulo: 6}
       # bloques especiales: minerales que se regeneran, experiencia y máquinas
-      - {tipo: comprar, slot: 19, item: "bloque:granja_de_trigo", precio: 2500, nivel: 10, capitulo: 2}
+      - {tipo: comprar, slot: 19, item: "bloque:granja_de_trigo", precio: 2500, nivel: 10}
       - {tipo: comprar, slot: 20, item: "bloque:mena_hierro_eterna", precio: 5000, nivel: 15, capitulo: 2}
       - {tipo: comprar, slot: 21, item: "bloque:generador_de_hierro", precio: 6000, nivel: 20, capitulo: 3}
       - {tipo: comprar, slot: 22, item: "bloque:piedra_de_experiencia", precio: 8000, nivel: 25, capitulo: 3}
@@ -218,46 +485,47 @@ tiendas:
       - {tipo: comprar, slot: 24, item: "bloque:mena_diamante_eterna", precio: 30000, nivel: 50, stock: 1, capitulo: 6}
 
   runas:                            # Bruno el Herrero — Runas para forjar poderes en tus armas
+    frases: ["Una runa mal puesta es un arañazo caro.", "Escoge una. Vuelve por otra. Siempre vuelven."]
     titulo: "<light_purple><bold>Runas de Forja"
     boton: "<light_purple>✦ Runas de forja"
     descripcion: "Runas para darle poderes a tus armas, armaduras y herramientas"
     filas: 6
     objetos:
-      - {tipo: comprar, slot: 10, item: "runa:robo_de_vida:5", precio: 900, nivel: 10, capitulo: 3}
+      - {tipo: comprar, slot: 10, item: "runa:robo_de_vida:5", precio: 900, nivel: 10}
       - {tipo: comprar, slot: 11, item: "runa:critico:40:0.15", precio: 700, nivel: 8}
       - {tipo: comprar, slot: 12, item: "runa:fuego:3:0.25", precio: 500, nivel: 5}
-      - {tipo: comprar, slot: 13, item: "runa:congelar:2:0.25", precio: 600, nivel: 8, capitulo: 2}
-      - {tipo: comprar, slot: 14, item: "runa:veneno:3:0.25", precio: 600, nivel: 8, capitulo: 2}
-      - {tipo: comprar, slot: 15, item: "runa:sangrado:1:0.3", precio: 800, nivel: 12, capitulo: 3}
+      - {tipo: comprar, slot: 13, item: "runa:congelar:2:0.25", precio: 600, nivel: 8}
+      - {tipo: comprar, slot: 14, item: "runa:veneno:3:0.25", precio: 600, nivel: 8}
+      - {tipo: comprar, slot: 15, item: "runa:sangrado:1:0.3", precio: 800, nivel: 12}
       - {tipo: comprar, slot: 16, item: "runa:empuje:1", precio: 400, nivel: 3}
-      - {tipo: comprar, slot: 19, item: "runa:al_matar_curar:2", precio: 650, nivel: 10, capitulo: 2}
-      - {tipo: comprar, slot: 20, item: "runa:al_matar_soles:3", precio: 1200, nivel: 15, capitulo: 4}
-      - {tipo: comprar, slot: 21, item: "runa:al_matar_xp:8", precio: 1200, nivel: 15, capitulo: 4}
-      - {tipo: comprar, slot: 22, item: "runa:rayo:4:0.1", precio: 2500, nivel: 25, capitulo: 6}
-      - {tipo: comprar, slot: 23, item: "runa:cadena:30:0.2", precio: 2200, nivel: 25, capitulo: 6}
-      - {tipo: comprar, slot: 24, item: "runa:golpe_doble:0:0.1", precio: 3000, nivel: 30, capitulo: 8}
-      - {tipo: comprar, slot: 25, item: "runa:ejecutar:15", precio: 3500, nivel: 35, capitulo: 8}
-      - {tipo: comprar, slot: 28, item: "runa:espinas:15", precio: 900, nivel: 10, capitulo: 2}
-      - {tipo: comprar, slot: 29, item: "runa:resistencia:8", precio: 1500, nivel: 15, capitulo: 4}
-      - {tipo: comprar, slot: 30, item: "runa:regenerar:2:0.2", precio: 1400, nivel: 15, capitulo: 4}
-      - {tipo: comprar, slot: 31, item: "runa:esquivar:0:0.06", precio: 2500, nivel: 25, capitulo: 6}
-      - {tipo: comprar, slot: 32, item: "runa:penetracion:10", precio: 1500, nivel: 10, capitulo: 3}
-      - {tipo: comprar, slot: 33, item: "runa:penetracion:20", precio: 4500, nivel: 30, capitulo: 8}
-      - {tipo: comprar, slot: 34, item: "runa:cazajefes:15", precio: 3500, nivel: 20, capitulo: 5}
-      - {tipo: comprar, slot: 37, item: "runa:area:1", precio: 3500, nivel: 20, capitulo: 5}
-      - {tipo: comprar, slot: 38, item: "runa:vetas:16", precio: 2500, nivel: 15, capitulo: 4}
-      - {tipo: comprar, slot: 39, item: "runa:talador:64", precio: 2000, nivel: 10, capitulo: 2}
-      - {tipo: comprar, slot: 40, item: "runa:fundir", precio: 1800, nivel: 12, capitulo: 3}
-      - {tipo: comprar, slot: 41, item: "runa:iman", precio: 1500, nivel: 10, capitulo: 3}
-      - {tipo: comprar, slot: 42, item: "runa:botin_extra:0:0.15", precio: 3000, nivel: 20, capitulo: 5}
-      - {tipo: comprar, slot: 43, item: "runa:prisa:1", precio: 1200, nivel: 8, capitulo: 2}
-      - {tipo: comprar, slot: 46, item: "runa:replantar", precio: 600, nivel: 3, capitulo: 2}
-      - {tipo: comprar, slot: 47, item: "runa:cosecha_area:1", precio: 900, nivel: 5, capitulo: 2}
-      - {tipo: comprar, slot: 48, item: "runa:durabilidad:0:0.3", precio: 1500, nivel: 10, capitulo: 3}
-      - {tipo: comprar, slot: 49, item: "runa:azar", precio: 1000, nivel: 10, capitulo: 3}
-      - {tipo: comprar, slot: 50, item: "runa:reparar:1:0.3", precio: 2000, nivel: 15, capitulo: 4}
-      - {tipo: comprar, slot: 51, item: "runa:pesca_tesoro:0:0.08", precio: 2500, nivel: 15, capitulo: 4}
-      - {tipo: comprar, slot: 52, item: "runa:vision", precio: 1000, nivel: 8, capitulo: 2}
+      - {tipo: comprar, slot: 19, item: "runa:al_matar_curar:2", precio: 650, nivel: 10}
+      - {tipo: comprar, slot: 20, item: "runa:al_matar_soles:3", precio: 1200, nivel: 15, capitulo: 2}
+      - {tipo: comprar, slot: 21, item: "runa:al_matar_xp:8", precio: 1200, nivel: 15, capitulo: 2}
+      - {tipo: comprar, slot: 22, item: "runa:rayo:4:0.1", precio: 2500, nivel: 25, capitulo: 3}
+      - {tipo: comprar, slot: 23, item: "runa:cadena:30:0.2", precio: 2200, nivel: 25, capitulo: 3}
+      - {tipo: comprar, slot: 24, item: "runa:golpe_doble:0:0.1", precio: 3000, nivel: 30, capitulo: 4}
+      - {tipo: comprar, slot: 25, item: "runa:ejecutar:15", precio: 3500, nivel: 35, capitulo: 4}
+      - {tipo: comprar, slot: 28, item: "runa:espinas:15", precio: 900, nivel: 10}
+      - {tipo: comprar, slot: 29, item: "runa:resistencia:8", precio: 1500, nivel: 15, capitulo: 2}
+      - {tipo: comprar, slot: 30, item: "runa:regenerar:2:0.2", precio: 1400, nivel: 15, capitulo: 2}
+      - {tipo: comprar, slot: 31, item: "runa:esquivar:0:0.06", precio: 2500, nivel: 25, capitulo: 3}
+      - {tipo: comprar, slot: 32, item: "runa:penetracion:10", precio: 1500, nivel: 10}
+      - {tipo: comprar, slot: 33, item: "runa:penetracion:20", precio: 4500, nivel: 30, capitulo: 4}
+      - {tipo: comprar, slot: 34, item: "runa:cazajefes:15", precio: 3500, nivel: 20, capitulo: 3}
+      - {tipo: comprar, slot: 37, item: "runa:area:1", precio: 3500, nivel: 20, capitulo: 3}
+      - {tipo: comprar, slot: 38, item: "runa:vetas:16", precio: 2500, nivel: 15, capitulo: 2}
+      - {tipo: comprar, slot: 39, item: "runa:talador:64", precio: 2000, nivel: 10}
+      - {tipo: comprar, slot: 40, item: "runa:fundir", precio: 1800, nivel: 12}
+      - {tipo: comprar, slot: 41, item: "runa:iman", precio: 1500, nivel: 10}
+      - {tipo: comprar, slot: 42, item: "runa:botin_extra:0:0.15", precio: 3000, nivel: 20, capitulo: 3}
+      - {tipo: comprar, slot: 43, item: "runa:prisa:1", precio: 1200, nivel: 8}
+      - {tipo: comprar, slot: 46, item: "runa:replantar", precio: 600, nivel: 3}
+      - {tipo: comprar, slot: 47, item: "runa:cosecha_area:1", precio: 900, nivel: 5}
+      - {tipo: comprar, slot: 48, item: "runa:durabilidad:0:0.3", precio: 1500, nivel: 10}
+      - {tipo: comprar, slot: 49, item: "runa:azar", precio: 1000, nivel: 10}
+      - {tipo: comprar, slot: 50, item: "runa:reparar:1:0.3", precio: 2000, nivel: 15, capitulo: 2}
+      - {tipo: comprar, slot: 51, item: "runa:pesca_tesoro:0:0.08", precio: 2500, nivel: 15, capitulo: 2}
+      - {tipo: comprar, slot: 52, item: "runa:vision", precio: 1000, nivel: 8}
 
   armeria_real:                     # Sir Aldric (Altavela) — equipo de la Guardia Blanca
     titulo: "<blue><bold>Armería Real de Altavela"
@@ -281,3 +549,107 @@ tiendas:
       - {tipo: vender, slot: 41, item: "diamond", cantidad: 1, precio: 45}
       - {tipo: mejora, slot: 49, precio: 300}
 
+  cocina:                           # Abuela Tula — platos que duran más que el hambre
+    frases: ["¡Siéntate, estás en los huesos!", "Nadie salva el mundo con el estómago vacío.", "La receta es secreta. Es ajo."]
+    titulo: "<gold>La cocina de Tula"
+    boton: "🍲 Cocina de Tula"
+    descripcion: "Platos con efecto: fuerza, prisa, respirar bajo el agua…"
+    filas: 6
+    objetos:
+      - {tipo: vender, slot: 80, item: "material:WHEAT", cantidad: 32, precio: 14}
+      - {tipo: vender, slot: 81, item: "material:CARROT", cantidad: 32, precio: 14}
+      - {tipo: vender, slot: 82, item: "material:POTATO", cantidad: 32, precio: 14}
+      - {tipo: vender, slot: 83, item: "material:BEEF", cantidad: 16, precio: 14}
+      - {tipo: vender, slot: 84, item: "material:EGG", cantidad: 16, precio: 8}
+      - {tipo: vender, slot: 85, item: "material:PUMPKIN", cantidad: 16, precio: 12}
+      - {tipo: vender, slot: 86, item: "material:BROWN_MUSHROOM", cantidad: 8, precio: 8}
+      - {tipo: comprar, slot: 115, item: "material:SMOKER", precio: 40, categoria: bloques}
+      - {tipo: comprar, slot: 116, item: "material:CAMPFIRE", cantidad: 2, precio: 30, categoria: bloques}
+      - {tipo: comprar, slot: 117, item: "material:BOWL", cantidad: 8, precio: 8, categoria: bloques}
+      - {tipo: comprar, slot: 118, item: "material:CAULDRON", precio: 95, categoria: bloques}
+      - {tipo: comprar, slot: 119, item: "material:BEEHIVE", precio: 58, categoria: bloques}
+      - {tipo: comprar, slot: 108, item: "material:CAKE", precio: 30, categoria: comida}
+      - {tipo: comprar, slot: 109, item: "material:PUMPKIN_PIE", cantidad: 8, precio: 40, categoria: comida}
+      - {tipo: comprar, slot: 110, item: "material:COOKIE", cantidad: 32, precio: 34, categoria: comida}
+      - {tipo: comprar, slot: 111, item: "material:RABBIT_STEW", cantidad: 2, precio: 28, categoria: comida}
+      - {tipo: comprar, slot: 112, item: "material:BEETROOT_SOUP", precio: 8, categoria: comida}
+      - {tipo: comprar, slot: 113, item: "material:HONEY_BOTTLE", cantidad: 4, precio: 42, categoria: comida}
+      - {tipo: comprar, slot: 114, item: "material:GOLDEN_CARROT", cantidad: 8, precio: 64, categoria: comida}
+      - {tipo: comprar, slot: 100, item: "custom:sopa_tula", cantidad: 2, precio: 30, nivel: 1, categoria: comida}
+      - {tipo: comprar, slot: 101, item: "custom:pan_miel", cantidad: 3, precio: 30, nivel: 1, categoria: comida}
+      - {tipo: comprar, slot: 102, item: "custom:guiso_minero", precio: 45, nivel: 2, categoria: comida}
+      - {tipo: comprar, slot: 103, item: "custom:estofado_guardia", precio: 60, nivel: 3, categoria: comida}
+      - {tipo: comprar, slot: 104, item: "custom:caldo_marino", precio: 45, nivel: 2, categoria: comida}
+      - {tipo: comprar, slot: 105, item: "custom:tarta_liebre", precio: 40, nivel: 2, categoria: comida}
+      - {tipo: comprar, slot: 106, item: "custom:chocolate_vela", precio: 45, nivel: 1, categoria: comida}
+      - {tipo: comprar, slot: 107, item: "custom:banquete", precio: 220, nivel: 6, categoria: comida}
+
+  expedicion:                       # Lía — todo para salir lejos y volver
+    frases: ["Si vas al Nether, ve con vuelta.", "Este mapa tiene un error. El otro tiene dos.", "Regla uno: siempre lleva una cuerda."]
+    titulo: "<aqua>Lía · Equipo de expedición"
+    boton: "🧭 Equipo de expedición"
+    descripcion: "Mapas, barcas, cuerdas, tiendas de campaña y lo que hace falta para el Nether"
+    filas: 6
+    objetos:
+      - {tipo: comprar, slot: 118, item: "material:OBSIDIAN", cantidad: 10, precio: 170, nivel: 5, categoria: nether}
+      - {tipo: comprar, slot: 119, item: "material:FLINT_AND_STEEL", precio: 24, categoria: nether}
+      - {tipo: comprar, slot: 120, item: "pocion:fire_resistance", precio: 60, categoria: nether}
+      - {tipo: comprar, slot: 121, item: "pocion:long_fire_resistance", precio: 130, nivel: 8, categoria: nether}
+      - {tipo: comprar, slot: 122, item: "material:GOLDEN_BOOTS", precio: 70, categoria: nether}
+      - {tipo: comprar, slot: 123, item: "material:GOLDEN_HELMET", precio: 80, categoria: nether}
+      - {tipo: comprar, slot: 124, item: "material:GOLD_INGOT", cantidad: 8, precio: 230, categoria: nether}
+      - {tipo: comprar, slot: 125, item: "material:COBBLESTONE", cantidad: 64, precio: 12, categoria: nether}
+      - {tipo: comprar, slot: 126, item: "custom:brasa_retorno", precio: 260, nivel: 5, categoria: nether}
+      - {tipo: comprar, slot: 127, item: "material:SNOWBALL", cantidad: 16, precio: 14, categoria: nether}
+      - {tipo: comprar, slot: 128, item: "material:SADDLE", precio: 115, categoria: nether}
+      - {tipo: comprar, slot: 129, item: "material:WARPED_FUNGUS_ON_A_STICK", precio: 60, categoria: nether}
+      - {tipo: comprar, slot: 100, item: "minimapa:aventurero", precio: 120, categoria: especiales}
+      - {tipo: comprar, slot: 101, item: "material:MAP", cantidad: 2, precio: 20, categoria: especiales}
+      - {tipo: comprar, slot: 102, item: "material:COMPASS", precio: 38, categoria: especiales}
+      - {tipo: comprar, slot: 103, item: "material:RECOVERY_COMPASS", precio: 260, nivel: 6, categoria: especiales}
+      - {tipo: comprar, slot: 104, item: "material:SPYGLASS", precio: 50, categoria: especiales}
+      - {tipo: comprar, slot: 105, item: "material:CLOCK", precio: 42, categoria: especiales}
+      - {tipo: comprar, slot: 106, item: "material:OAK_CHEST_BOAT", precio: 30, categoria: especiales}
+      - {tipo: comprar, slot: 107, item: "material:LEAD", cantidad: 4, precio: 50, categoria: especiales}
+      - {tipo: comprar, slot: 108, item: "custom:pergamino_campamento", precio: 50, categoria: especiales}
+      - {tipo: comprar, slot: 109, item: "custom:gancho_viento", precio: 520, nivel: 5, categoria: especiales}
+      - {tipo: comprar, slot: 110, item: "custom:mochila_pequena", precio: 150, categoria: especiales}
+      - {tipo: comprar, slot: 111, item: "material:FIREWORK_ROCKET", cantidad: 16, precio: 90, nivel: 5, categoria: especiales}
+      - {tipo: comprar, slot: 112, item: "material:SCAFFOLDING", cantidad: 32, precio: 54, categoria: especiales}
+      - {tipo: comprar, slot: 113, item: "material:LADDER", cantidad: 32, precio: 26, categoria: especiales}
+      - {tipo: comprar, slot: 114, item: "material:WHITE_BED", precio: 30, categoria: especiales}
+      - {tipo: comprar, slot: 115, item: "material:TORCH", cantidad: 64, precio: 34, categoria: especiales}
+      - {tipo: comprar, slot: 116, item: "material:GOAT_HORN", precio: 160, categoria: especiales}
+      - {tipo: comprar, slot: 117, item: "material:ENDER_EYE", cantidad: 2, precio: 320, nivel: 20, capitulo: 5, categoria: especiales}
+
+  brasero:                          # Sabina — se paga con lo que solo hay en el Nether
+    frases: ["Quema, ¿verdad? Eso es que está fresca.", "Lo que sale del Nether vuelve… si lo dejas."]
+    titulo: "<red>Sabina · El Brasero"
+    boton: "<red>🔥 El Brasero (cosas del Nether)"
+    descripcion: "Cambia ceniza viva, cristal ígneo y núcleos de brasa por objetos que no se compran con soles"
+    filas: 6
+    objetos:
+      - {tipo: comprar, slot: 100, item: "custom:unguento_salamandra", cantidad: 2, precio: 3, paga-con: "custom:ceniza_viva"}
+      - {tipo: comprar, slot: 101, item: "custom:bomba_ignea", cantidad: 3, precio: 4, paga-con: "custom:ceniza_viva"}
+      - {tipo: comprar, slot: 102, item: "custom:brasa_retorno", precio: 4, paga-con: "custom:ceniza_viva"}
+      - {tipo: comprar, slot: 103, item: "material:BLAZE_POWDER", cantidad: 4, precio: 4, paga-con: "custom:ceniza_viva"}
+      - {tipo: comprar, slot: 104, item: "material:NETHER_WART", cantidad: 8, precio: 3, paga-con: "custom:ceniza_viva"}
+      - {tipo: comprar, slot: 105, item: "material:MAGMA_CREAM", cantidad: 4, precio: 3, paga-con: "custom:ceniza_viva"}
+      - {tipo: comprar, slot: 106, item: "material:SOUL_LANTERN", cantidad: 8, precio: 2, paga-con: "custom:ceniza_viva"}
+      - {tipo: comprar, slot: 107, item: "material:GOLDEN_APPLE", cantidad: 2, precio: 8, paga-con: "custom:ceniza_viva"}
+      - {tipo: comprar, slot: 108, item: "material:EXPERIENCE_BOTTLE", cantidad: 16, precio: 7, paga-con: "custom:ceniza_viva"}
+      - {tipo: comprar, slot: 109, item: "material:GHAST_TEAR", precio: 6, paga-con: "custom:ceniza_viva"}
+      - {tipo: comprar, slot: 110, item: "runa:fuego:4:0.35", precio: 8, paga-con: "custom:cristal_igneo"}
+      - {tipo: comprar, slot: 111, item: "runa:fundir", precio: 10, paga-con: "custom:cristal_igneo"}
+      - {tipo: comprar, slot: 112, item: "libro:fire_protection:4", precio: 8, paga-con: "custom:cristal_igneo"}
+      - {tipo: comprar, slot: 113, item: "libro:fire_aspect:2", precio: 10, paga-con: "custom:cristal_igneo"}
+      - {tipo: comprar, slot: 114, item: "libro:flame:1", precio: 7, paga-con: "custom:cristal_igneo"}
+      - {tipo: comprar, slot: 115, item: "custom:fragmento_mejora", cantidad: 2, precio: 6, paga-con: "custom:cristal_igneo"}
+      - {tipo: comprar, slot: 116, item: "material:NETHERITE_SCRAP", precio: 12, paga-con: "custom:cristal_igneo", stock: 2, reabastece: 240}
+      - {tipo: comprar, slot: 117, item: "material:MUSIC_DISC_PIGSTEP", precio: 9, paga-con: "custom:cristal_igneo"}
+      - {tipo: comprar, slot: 118, item: "material:RESPAWN_ANCHOR", precio: 10, paga-con: "custom:cristal_igneo"}
+      - {tipo: comprar, slot: 119, item: "custom:fragmento_mejora_superior", precio: 3, paga-con: "custom:nucleo_brasa", stock: 2, reabastece: 120}
+      - {tipo: comprar, slot: 120, item: "custom:colmillo_ceniza", precio: 6, paga-con: "custom:nucleo_brasa", stock: 1, reabastece: 240}
+      - {tipo: comprar, slot: 121, item: "material:TOTEM_OF_UNDYING", precio: 3, paga-con: "custom:nucleo_brasa", stock: 1, reabastece: 240}
+      - {tipo: comprar, slot: 122, item: "runa:azar", cantidad: 2, precio: 2, paga-con: "custom:nucleo_brasa"}
+      - {tipo: comprar, slot: 123, item: "material:NETHERITE_UPGRADE_SMITHING_TEMPLATE", precio: 5, paga-con: "custom:nucleo_brasa", stock: 1, reabastece: 240}

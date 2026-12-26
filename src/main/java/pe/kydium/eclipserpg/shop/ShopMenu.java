@@ -37,6 +37,9 @@ public final class ShopMenu extends Menu {
 
     /** Categorías en el orden de las pestañas. */
     enum Cat {
+        OFERTAS("ofertas", "<red><bold>🔥 Ofertas", Material.BLAZE_POWDER, "Rebajas que duran unos minutos"),
+        GRANJA("granja", "<green>🌱 Semillas y granja", Material.WHEAT_SEEDS, "Para plantar y criar"),
+        NETHER("nether", "<red>🔥 Para el Nether", Material.NETHERRACK, "Lo que hace falta para ir y volver"),
         COMIDA("comida", "<gold>🍖 Comida", Material.BREAD, "Comida para el camino"),
         BLOQUES("bloques", "<white>🧱 Bloques y luz", Material.LANTERN, "Bloques, luces y decoración"),
         HERRAMIENTAS("herramientas", "<yellow>⛏ Herramientas", Material.IRON_PICKAXE, "Picos, hachas, palas y útiles"),
@@ -100,13 +103,18 @@ public final class ShopMenu extends Menu {
                 default -> byCat.computeIfAbsent(category(plugin, e), k -> new ArrayList<>()).add(e);
             }
         }
+        // lo que ya puedes comprar va primero; lo de más adelante, al final
+        for (List<ShopManager.Entry> l : byCat.values())
+            l.sort(java.util.Comparator.comparingInt(e -> ShopLife.open(plugin, player, e) ? 0 : 1));
+        List<ShopManager.Entry> hot = plugin.shops().life().offers(player, shop);
+        if (!hot.isEmpty()) byCat.put(Cat.OFERTAS, new ArrayList<>(hot));
         this.sells = !orders.isEmpty() || plugin.shops().buysAnything(shop);
         // pestañas en el orden del enum; si hay más de 8, las sobrantes van a "Especiales"
         Map<Cat, List<ShopManager.Entry>> sorted = new LinkedHashMap<>();
         for (Cat c : Cat.values()) if (byCat.containsKey(c)) sorted.put(c, byCat.get(c));
         while (sorted.size() > TABS) {
             Cat extra = null;
-            for (Cat c : sorted.keySet()) if (c != Cat.ESPECIAL) extra = c;
+            for (Cat c : sorted.keySet()) if (c != Cat.ESPECIAL && c != Cat.OFERTAS) extra = c;
             if (extra == null) break;
             List<ShopManager.Entry> moved = sorted.remove(extra);
             sorted.computeIfAbsent(Cat.ESPECIAL, k -> new ArrayList<>()).addAll(moved);
@@ -203,7 +211,7 @@ public final class ShopMenu extends Menu {
                         break;
                     }
                     l.add("<dark_gray>• <white>" + plugin.shops().specName(o.item) + " <dark_gray>x" + o.amount + " <gray>→ <yellow>"
-                            + plugin.shops().priceText(plugin.shops().priceOf(shop, o)));
+                            + plugin.shops().priceText(plugin.shops().life().price(player, shop, o)) + (o == plugin.shops().life().wanted(shop) ? " <red>🔥 se busca" : ""));
                 }
             }
             if (!plugin.shops().buysAnything(shop)) {
@@ -211,6 +219,24 @@ public final class ShopMenu extends Menu {
                 l.add("<dark_gray>Solo compra lo de la lista.");
             }
             inventory.setItem(SELL_TAB, Ui.button(Material.GOLD_INGOT, "<green><bold>💰 Vender", l, "Clic: abrir la venta"));
+        }
+        // el vendedor: lo que dice, tu trato con él y cuándo cambian las ofertas
+        if (tabs.size() < TABS) {
+            ShopLife life = plugin.shops().life();
+            long spent = life.spent(player, shop);
+            int rank = ShopLife.rank(spent);
+            List<String> l = new ArrayList<>();
+            String ph = ShopLife.phrase(shop);
+            if (ph != null) {
+                l.add("<white><i>«" + ph + "»");
+                l.add("");
+            }
+            l.add("<gray>Te trata como: <gold>" + ShopLife.RANK[rank] + (rank > 0 ? " <green>(-" + ShopLife.off(rank) + " %)" : ""));
+            if (rank < ShopLife.SPENT.length) l.add("<gray>Gasta <yellow>" + Txt.num(ShopLife.SPENT[rank] - spent) + " ☀ <gray>más aquí: <green>-" + ShopLife.off(rank + 1) + " %");
+            var w = life.wanted(shop);
+            if (w != null) l.add("<red>🔥 Se busca: <white>" + plugin.shops().specName(w.item) + " <gray>(paga 50 % más)");
+            if (byCat.containsKey(Cat.OFERTAS)) l.add("<gray>Ofertas nuevas en <white>" + life.minutesLeft() + " min");
+            inventory.setItem(7, Ui.button(Material.WRITABLE_BOOK, "<yellow>" + Ui.plain(shop.title), l));
         }
         // objetos
         for (Map.Entry<Integer, ShopManager.Entry> en : bySlot.entrySet()) {
@@ -345,9 +371,9 @@ public final class ShopMenu extends Menu {
     private String priceText(ShopManager.Entry e) {
         ShopManager sm = plugin.shops();
         if (e.payWith != null) return e.price + " × " + sm.specName(e.payWith);
-        long today = sm.priceOf(shop, e);
+        long today = sm.life().price(player, shop, e);
         String t = sm.priceText(today);
-        if (today < e.price) t += " <green>▼ oferta";
+        if (today < e.price) t = "<dark_gray><st>" + e.price + "</st> <green>" + t + " ▼ -" + Math.round(100 - 100.0 * today / e.price) + " %";
         else if (today > e.price) t += " <red>▲";
         return t;
     }
@@ -372,7 +398,7 @@ public final class ShopMenu extends Menu {
         int bought = 0;
         ShopManager sm = plugin.shops();
         boolean soldOut = false;
-        long price = sm.priceOf(shop, entry);
+        long price = sm.life().price(player, shop, entry);
         for (int i = 0; i < times; i++) {
             if (sm.stockLeft(entry) <= 0) {
                 soldOut = true;
@@ -387,6 +413,11 @@ public final class ShopMenu extends Menu {
             plugin.items().give(player, it);
             sm.useStock(entry);
             bought++;
+        }
+        int up = bought > 0 && entry.payWith == null ? sm.life().spend(player, shop, price * bought) : -1;
+        if (up > 0) {
+            Txt.send(player, "<gold>★ " + Ui.plain(shop.title) + ": ahora te trata como <yellow>" + ShopLife.RANK[up] + " <gray>(todo -" + ShopLife.off(up) + " %)");
+            Txt.sound(player, "entity.player.levelup", 0.8f, 1.4f);
         }
         if (bought == 0 && soldOut) {
             Txt.send(player, entry.daily != null ? "<red>Alguien ya compró esa pieza. Mañana habrá otras." : "<red>Agotado. Vuelve en " + sm.restockMinutes(entry) + " min.");

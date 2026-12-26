@@ -33,6 +33,8 @@ public final class EclipseRPG extends JavaPlugin {
     private MobManager mobs;
     private ShopManager shops;
     private pe.kydium.eclipserpg.items.MesaManager mesa;
+    private pe.kydium.eclipserpg.world.NetherPosts netherPosts;
+    private pe.kydium.eclipserpg.shop.Counter counter;
     private ContractManager contracts;
     private RiftManager rifts;
     private QuestManager quests;
@@ -91,6 +93,9 @@ public final class EclipseRPG extends JavaPlugin {
         mobs = new MobManager(this);
         shops = new ShopManager(this);
         mesa = new pe.kydium.eclipserpg.items.MesaManager(this);
+        netherPosts = new pe.kydium.eclipserpg.world.NetherPosts(this);
+        getServer().getPluginManager().registerEvents(netherPosts, this);
+        counter = new pe.kydium.eclipserpg.shop.Counter(this);
         contracts = new ContractManager(this);
         rifts = new RiftManager(this);
         quests = new QuestManager(this);
@@ -257,6 +262,7 @@ public final class EclipseRPG extends JavaPlugin {
         if (ruins != null) ruins.save();
         if (npcEntities != null) npcEntities.cleanup();
         if (resourcePack != null) resourcePack.stop();
+        if (counter != null) counter.clear();
         if (hud != null) hud.cleanup();
         if (backpacks != null) backpacks.closeAll();
         if (specialBlocks != null) specialBlocks.savePlaced();
@@ -279,7 +285,7 @@ public final class EclipseRPG extends JavaPlugin {
                 getConfig().set(k, null);
             }
             getConfig().set("aldea.generada", false);
-            for (String f : new String[]{"datos-mazmorras.yml", "datos-ruinas.yml", "datos-estructuras.yml", "datos-aldea.json", "datos-viajes.yml", "datos-bloques.yml"}) {
+            for (String f : new String[]{"datos-mazmorras.yml", "datos-ruinas.yml", "datos-estructuras.yml", "datos-aldea.json", "datos-viajes.yml", "datos-bloques.yml", "datos-nether.yml"}) {
                 File file = new File(getDataFolder(), f);
                 if (file.exists() && !file.delete()) getLogger().warning("No se pudo borrar " + f);
             }
@@ -415,6 +421,7 @@ public final class EclipseRPG extends JavaPlugin {
     public MobManager mobs() { return mobs; }
     public ShopManager shops() { return shops; }
     public pe.kydium.eclipserpg.items.MesaManager mesa() { return mesa; }
+    public pe.kydium.eclipserpg.world.NetherPosts netherPosts() { return netherPosts; }
     public ContractManager contracts() { return contracts; }
     public RiftManager rifts() { return rifts; }
     public QuestManager quests() { return quests; }

@@ -3,6 +3,7 @@
 #  usar: lo que hace con clic derecho. Una o varias acciones:
 #    curar <vida> · efecto <id> <segundos> <nivel> · impulso <fuerza> · revelar <radio>
 #    luz_sagrada <radio> <daño> · criar <radio> · crecer <radio> · atraer <radio>
+#    saciar <puntos> · llamarada <radio> <daño> · volver (a la aldea)
 #  espera: segundos entre usos · se-gasta: false = no se consume
 # =========================================================
 items:
@@ -130,3 +131,126 @@ items:
     lore: ["<gray>Clic derecho en un huerto: maduran de golpe", "<gray>los cultivos a 4 bloques."]
     brillo: true
     usar: ["crecer 4"]
+
+  # --- La cocina de Tula ---
+
+  sopa_tula:
+    material: MUSHROOM_STEW
+    nombre: "<gold>Sopa de Tula"
+    lore: ["<gray>Clic derecho: te llena y te cura poco a poco."]
+    usar: ["saciar 10", "efecto regeneration 12 1"]
+
+  pan_miel:
+    material: BREAD
+    nombre: "<yellow>Pan con miel"
+    lore: ["<gray>Clic derecho: te llena y caminas rápido 2 min."]
+    usar: ["saciar 6", "efecto speed 120 1"]
+
+  guiso_minero:
+    material: RABBIT_STEW
+    nombre: "<gold>Guiso del Minero"
+    lore: ["<gray>Clic derecho: te llena, y durante 4 min", "<gray>picas más rápido."]
+    usar: ["saciar 10", "efecto haste 240 1"]
+
+  estofado_guardia:
+    material: COOKED_BEEF
+    nombre: "<red>Estofado de la Guardia"
+    lore: ["<gray>Clic derecho: te llena, y durante 2 min", "<gray>pegas más fuerte."]
+    usar: ["saciar 12", "efecto strength 120 1"]
+    espera: 30
+
+  caldo_marino:
+    material: SUSPICIOUS_STEW
+    nombre: "<aqua>Caldo Marino"
+    lore: ["<gray>Clic derecho: te llena y respiras", "<gray>bajo el agua 4 min."]
+    usar: ["saciar 8", "efecto water_breathing 240 1"]
+
+  tarta_liebre:
+    material: PUMPKIN_PIE
+    nombre: "<green>Tarta de Liebre"
+    lore: ["<gray>Clic derecho: te llena y saltas más 3 min."]
+    usar: ["saciar 8", "efecto jump_boost 180 2"]
+
+  chocolate_vela:
+    material: COOKIE
+    nombre: "<light_purple>Chocolate de Vela"
+    lore: ["<gray>Clic derecho: ves en la oscuridad 5 min."]
+    usar: ["saciar 4", "efecto night_vision 300 1"]
+
+  banquete:
+    material: CAKE
+    nombre: "<gold><bold>Banquete del Alba"
+    lore: ["<gray>Clic derecho: corazones extra, fuerza", "<gray>y resistencia 5 min.", "<dark_gray>Espera 5 min"]
+    brillo: true
+    usar: ["saciar 20", "efecto absorption 300 2", "efecto strength 300 1", "efecto resistance 300 1"]
+    espera: 300
+
+  # --- Lo que solo hay en el Nether ---
+
+  ceniza_viva:
+    material: GUNPOWDER
+    nombre: "<red>Ceniza Viva"
+    lore: ["<gray>La sueltan los monstruos del Nether.", "<gray>Sopla despacio: todavía respira."]
+    brillo: true
+
+  cristal_igneo:
+    material: QUARTZ
+    nombre: "<gold>Cristal Ígneo"
+    lore: ["<gray>Sale a veces al picar cuarzo u oro", "<gray>en el Nether (sin toque de seda)."]
+    brillo: true
+
+  nucleo_brasa:
+    material: MAGMA_CREAM
+    nombre: "<red><bold>Núcleo de Brasa"
+    lore: ["<gray>Lo lleva el capitán de cada", "<gray>puesto de ceniza del Nether."]
+    brillo: true
+
+  unguento_salamandra:
+    material: HONEY_BOTTLE
+    nombre: "<gold>Ungüento de Salamandra"
+    lore: ["<gray>Clic derecho: el fuego y la lava", "<gray>no te queman 5 min."]
+    brillo: true
+    usar: ["efecto fire_resistance 300 1"]
+
+  bomba_ignea:
+    material: FIRE_CHARGE
+    nombre: "<red>Bomba Ígnea"
+    lore: ["<gray>Clic derecho: una llamarada a tu alrededor.", "<gray>No rompe bloques ni quema a tus amigos."]
+    brillo: true
+    usar: ["llamarada 7 14"]
+    espera: 5
+
+  brasa_retorno:
+    material: ENDER_EYE
+    nombre: "<light_purple>Brasa del Retorno"
+    lore: ["<gray>Clic derecho: vuelves a la aldea,", "<gray>también desde el Nether. Se gasta.", "<dark_gray>Espera 60 s"]
+    brillo: true
+    usar: ["volver"]
+    espera: 60
+
+  colmillo_ceniza:
+    material: GOLDEN_SWORD
+    nombre: "<red><bold>Colmillo de Ceniza"
+    lore: ["<red><i>Nunca se enfría del todo."]
+    irrompible: true
+    mejorable: true
+    estilo-rpg: true
+    rareza: epico
+    atributos:
+      - {atributo: attack_damage, valor: 8, slot: mainhand}
+      - {atributo: attack_speed, valor: -2.4, slot: mainhand}
+    poderes:
+      - {tipo: fuego, valor: 4, probabilidad: 0.4}
+      - {tipo: al_matar_curar, valor: 2}
+
+  pico_igneo:
+    material: GOLDEN_PICKAXE
+    nombre: "<gold><bold>Pico Ígneo"
+    lore: ["<gray>Lo que pica sale ya fundido."]
+    irrompible: true
+    mejorable: true
+    estilo-rpg: true
+    rareza: epico
+    encantamientos: {efficiency: 3}
+    poderes:
+      - {tipo: fundir, valor: 0}

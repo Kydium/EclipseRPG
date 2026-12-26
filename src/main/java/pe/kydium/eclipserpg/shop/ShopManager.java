@@ -63,6 +63,7 @@ public final class ShopManager {
         public int quest;                  // misiones completadas necesarias para entrar
         public double variation;           // 0.2 = los precios cambian ±20% cada día
         public String button;              // texto del botón en el NPC ("⚔ Armas y armaduras")
+        public final List<String> phrases = new ArrayList<>();   // frases del vendedor
         public String hint;                // lo que se ve al pasar el mouse
     }
 
@@ -89,6 +90,12 @@ public final class ShopManager {
     private final EclipseRPG plugin;
     private final Map<String, Shop> shops = new LinkedHashMap<>();
     private final ItemValues values;
+    private final ShopLife life;
+
+    /** Ofertas, lo más buscado y cliente frecuente. */
+    public ShopLife life() {
+        return life;
+    }
 
     public ItemValues values() {
         return values;
@@ -104,7 +111,8 @@ public final class ShopManager {
     /** Qué novedades del día trae cada vendedor: tienda → ["tipo:cantidad", …] (config tiendas.novedades). */
     private List<String> dailyKinds(Shop s) {
         var sec = plugin.getConfig().getConfigurationSection("tiendas.novedades");
-        if (sec != null) return sec.getStringList(s.id);
+        // vacío ("novedades: {}") = como si no estuviera; para quitarlas de una tienda se pone  general: []
+        if (sec != null && !sec.getKeys(false).isEmpty()) return sec.getStringList(s.id);
         return switch (s.id) {
             case "general" -> List.of("armaduras:5", "curiosidades:3");
             case "herreria" -> List.of("armas:4", "herramientas:2");
@@ -151,6 +159,7 @@ public final class ShopManager {
     public ShopManager(EclipseRPG plugin) {
         this.plugin = plugin;
         this.values = new ItemValues(plugin);
+        this.life = new ShopLife(plugin);
     }
 
     public void load() {
@@ -167,6 +176,7 @@ public final class ShopManager {
             shop.title = s.getString("titulo", id);
             shop.button = s.getString("boton");
             shop.hint = s.getString("descripcion");
+            shop.phrases.addAll(s.getStringList("frases"));
             shop.rows = Math.max(1, Math.min(6, s.getInt("filas", 4)));
             shop.rotating = s.getBoolean("rotativa", false);
             shop.show = s.getInt("mostrar", 3);
@@ -211,6 +221,7 @@ public final class ShopManager {
             }
             shops.put(id, shop);
         }
+        life.reset(shops.values());
         plugin.getLogger().info("Tiendas cargadas: " + shops.size());
     }
 

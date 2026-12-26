@@ -862,3 +862,13 @@ AURA DE LAS MEJORAS (armas, armaduras y herramientas): lo mejorado brilla en tu 
 La armadura puesta se ve como siempre: su halo sale en el inventario, en la mano y en el suelo.
 El halo va en el paquete de recursos y calca la forma del arma, también con texturas de paquetes extra. Quien rechace
 el paquete no lo ve. Se quita en config.yml > mejoras > aura: false (y reiniciar).
+
+TIENDAS CON VIDA: cada 20 min cambian las ofertas (pestaña 🔥, hasta -35 %) y lo que cada vendedor "busca" (paga 50 % más).
+Cuanto más gastas con uno, mejor te trata (hasta -12 %). El libro de arriba a la derecha lo resume. Alrededor de su puesto
+se ven objetos de la tienda. En tiendas.yml:  frases: ["..."]   ·   categorías nuevas: granja, nether
+Todo se ajusta en config.yml > tiendas.
+
+EL NETHER (historia Renacer, config.yml > mundo > nether): en terreno nuevo salen puestos de ceniza (fragua, santuario, caravana)
+con enemigos, un capitán que suelta un Núcleo de Brasa y cofres. Los monstruos sueltan Ceniza Viva y al picar cuarzo u oro
+puede salir Cristal Ígneo. Con eso hay 6 recetas de la Mesa Astral, la tienda El Brasero (Sabina) y 8 encargos.
+Objetos con clic derecho, nuevos:  saciar <puntos> · llamarada <radio> <daño> · volver

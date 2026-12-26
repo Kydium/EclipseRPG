@@ -148,6 +148,10 @@ tiendas:
     herreria: [armas:4, herramientas:2]        # Bruno
     alquimia: [pociones:4, libros:2]           # Fray Odón
     trueque: [reliquias:2]                     # Sabina (se pagan con Corazones Corruptos)
+  ofertas: 5                    # rebajas a la vez en cada tienda (0 = ninguna)
+  ofertas-minutos: 20           # cada cuánto cambian las ofertas y lo que "se busca"
+  se-busca: true                # un objeto que cada vendedor paga 50 % más
+  muestrario: true              # objetos girando en el puesto de cada vendedor
   venta-general:
     multiplicador: 1.0          # cuánto se paga en "Vender lo que sea" (1.0 = normal)
 
@@ -218,6 +222,10 @@ editor:
 
 # Mundo vivo (reglas, apariciones y eventos se editan en historias/<id>/avanzado/mundo.yml o en el editor web)
 mundo:
+  nether:                       # puestos de ceniza y materiales del Nether (historia Renacer)
+    activo: true
+    puesto-cada-chunks: 45      # más bajo = más puestos (solo en terreno nuevo)
+    puesto-minutos: 45          # cuánto tardan en volver sus enemigos
   maximo-enemigos-cerca: 30     # tope de monstruos cerca de un jugador para las oleadas y los multiplicadores
 
 # Estructuras propias (se definen en historias/<id>/avanzado/estructuras.yml o en el editor web)

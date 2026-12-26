@@ -875,7 +875,7 @@ public final class SmokeTest {
         try {
             var r = plugin.reloadStory(false);
             for (var pr : r.problems()) plugin.getLogger().info("[PRUEBA] renacer: " + pr);
-            check(r.errors() == 0 && r.doc().missions.size() == 11 && r.doc().sides.size() == 8,
+            check(r.errors() == 0 && r.doc().missions.size() == 11 && r.doc().sides.size() == 16,
                     "la historia Renacer se lee (" + r.doc().missions.size() + " etapas, " + r.doc().sides.size() + " secundarias, " + r.errors() + " errores)");
             // ninguna mecánica principal se repite (recoger y vencer aparte: van dentro de otra etapa)
             var seen = new java.util.HashMap<String, String>();
@@ -886,7 +886,7 @@ public final class SmokeTest {
                 if (was != null) twice = o.type + " en " + was + " y " + m.name + "/" + m.stage;
             }
             check(twice == null, "ninguna mecánica principal se repite" + (twice == null ? " (" + seen.keySet() + ")" : ": " + twice));
-            check(plugin.quests().sides().count() == 8 && plugin.quests().total() == 11, "secundarias y principales van por separado");
+            check(plugin.quests().sides().count() == 16 && plugin.quests().total() == 11, "secundarias y principales van por separado");
             // mesa astral
             var ms = plugin.mesa();
             boolean items = true;
@@ -903,7 +903,7 @@ public final class SmokeTest {
                     plugin.getLogger().info("[PRUEBA] la receta " + rc.id + " choca con otra");
                 }
             }
-            check(items && ms.all().size() == 12, "las 12 recetas de la Mesa Astral son distintas y sus ingredientes existen (" + ms.all().size() + ")");
+            check(items && ms.all().size() == 18, "las 18 recetas de la Mesa Astral son distintas y sus ingredientes existen (" + ms.all().size() + ")");
             check(pe.kydium.eclipserpg.items.MesaManager.overlap(List.of("string", "string", "feather"), List.of("string", "feather", "stone")) == 2
                     && ms.exact(new ArrayList<>(ms.all()), List.of("string", "feather", "iron_ingot")) == null, "la mesa cuenta bien los ingredientes que encajan");
             boolean uses = true;
@@ -918,9 +918,34 @@ public final class SmokeTest {
             check(e1 == null, "el incendio arde, se extiende con el viento y se apaga" + (e1 == null ? "" : ": " + e1));
             check(e2 == null, "la forja puntúa el ritmo" + (e2 == null ? "" : ": " + e2));
             check(e3 == null, "el rastro llega a la cripta y los falsos se apartan" + (e3 == null ? "" : ": " + e3));
+            // tiendas: surtido, todo se puede armar, ofertas estables y sin negocio redondo
+            int goods = 0, broken = 0;
+            StringBuilder thin = new StringBuilder();
+            for (String s : plugin.shops().ids()) {
+                int now = 0;
+                for (var en : plugin.shops().shop(s).entries) {
+                    if (en.kind != pe.kydium.eclipserpg.shop.ShopManager.Kind.COMPRAR) continue;
+                    goods++;
+                    if (en.chapter <= 1) now++;
+                    if (plugin.shops().build(en) == null || en.payWith != null && plugin.shops().buildSpec(en.payWith, 1) == null) {
+                        broken++;
+                        plugin.getLogger().info("[PRUEBA] no se puede armar: " + s + " " + en.item);
+                    }
+                }
+                if (now < 18 && !List.of("legendaria", "herramientas_magicas", "armeria_real").contains(s)) thin.append(s).append(' ').append(now).append("; ");
+            }
+            check(goods > 450 && broken == 0 && thin.isEmpty(), "las tiendas tienen surtido (" + goods + " artículos, " + broken + " rotos) " + thin);
+            check(plugin.shops().dailyArmor(plugin.shops().shop("general")).size() == 8, "salen las novedades del día");
+            var pipShop = plugin.shops().shop("general");
+            var wanted = plugin.shops().life().wanted(pipShop);
+            check(wanted != null && wanted == plugin.shops().life().wanted(pipShop), "cada tienda busca algo que paga mejor");
+            World nw = null;
+            for (World x : Bukkit.getWorlds()) if (x.getEnvironment() == World.Environment.NETHER) nw = x;
+            String np = nw == null ? "no hay Nether" : plugin.netherPosts().selfTest(nw);
+            check(np == null, "los puestos de ceniza del Nether se construyen con cofres, enemigos y capitán" + (np == null ? "" : ": " + np));
             int gated = 0;
             for (String s : plugin.shops().ids()) for (var en : plugin.shops().shop(s).entries) if (en.chapter > 1) gated++;
-            check(gated > 80, "las tiendas se abren por capítulos (" + gated + " artículos más adelante)");
+            check(gated > 60, "las tiendas se abren por capítulos (" + gated + " artículos más adelante)");
             var aura = new java.util.LinkedHashSet<org.bukkit.Color>();
             for (int i = 4; i <= 10; i++) aura.add(pe.kydium.eclipserpg.items.WeaponAura.color(i));
             check(aura.size() == 4 && pe.kydium.eclipserpg.items.WeaponAura.color(3) == null

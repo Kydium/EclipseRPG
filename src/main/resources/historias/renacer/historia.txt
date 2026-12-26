@@ -22,6 +22,7 @@ NPC tula
   oficio: Anciana de la aldea
   lugar: casa
   objeto: azada de madera
+  servicio: tienda cocina
   charla: Ay, niño… pase lo que pase, esta aldea es tu hogar.
   charla: Yo vi la Corona Solar una vez, de niña. Brillaba como si tuviera el día adentro.
 
@@ -68,6 +69,7 @@ NPC lia
   lugar: mapas
   objeto: catalejo
   otra mano: mapa
+  servicio: tienda expedicion
   charla: Ya mapeé el camino. Lo que haya al otro lado, lo veremos juntos.
   charla: Cinco ciudades sobrevivieron al Eclipse. Quiero verlas todas antes de que se apague el sol.
 
@@ -108,7 +110,7 @@ NPC sabina
   oficio: Coleccionista de rarezas
   lugar: fuente
   objeto: glass_bottle
-  servicio: tienda trueque
+  servicio: tienda trueque, tienda brasero
   charla: ¿Matas Corrompidos? Tráeme lo que llevan dentro. Esencias, corazones… pago bien. Con cosas, no con soles.
   charla: Un Corazón Corrupto todavía late. No preguntes para qué los quiero.
 
@@ -303,3 +305,88 @@ SECUNDARIA La torre sin campanero
   conversa: errante | Oí la voz del cielo la misma noche que él. La diferencia es que yo no le contesté.
   premio: 300 xp, 50 soles, 1 objeto frasco_rocio
   final: Gracias. Hay cosas que se rompen y ya no suenan igual. Lo sé mejor de lo que crees.
+
+# --- Encargos del Nether (opcionales, desde el nivel 6) ---
+
+SECUNDARIA La primera chispa
+  npc: bruno
+  nivel: 6
+  dice: Hay un sitio donde el metal nunca se enfría. Junta obsidiana, enciende el marco y asómate.
+  dice: Solo asómate. Los valientes se quedan a vivir allí. En trocitos.
+  responde: Me asomo y vuelvo.
+  recibe: 1 flint_and_steel, 1 objeto brasa_retorno
+  objetivo: tener 10 obsidian | Consigue 10 de obsidiana para el portal
+  objetivo: entra al Nether
+  premio: 500 xp, 100 soles, 2 objeto unguento_salamandra
+  final: Hueles a azufre y sigues entero. Lía ha visto puestos de ceniza allí abajo. Tienen capitán. Lleva escudo.
+
+SECUNDARIA Ceniza que respira
+  npc: sabina
+  nivel: 6
+  dice: Los monstruos del Nether sueltan una ceniza que se mueve sola. Tráeme un poco y abro El Brasero para ti… bueno, ya está abierto. Pero tráemela.
+  responde: ¿Se mueve sola?
+  objetivo: entrega 8 ceniza_viva | Entrega 8 de Ceniza Viva
+  premio: 500 xp, 80 soles, 3 objeto bomba_ignea
+  final: Hola, preciosa. No, tú no. La ceniza.
+
+SECUNDARIA El capitán del puesto
+  npc: lia
+  nivel: 8
+  dice: Tengo tres puestos de ceniza en el mapa: ruinas de piedra negra en mitad del Nether. En cada uno manda un capitán.
+  dice: Lleva un núcleo encendido en el pecho. Quiero ver uno de cerca. Sin el capitán, a ser posible.
+  responde: Sin el capitán, entendido.
+  objetivo: entrega 2 nucleo_brasa | Entrega 2 Núcleos de Brasa
+  premio: 900 xp, 180 soles, 2 objeto brasa_retorno
+  final: Late más lento que un corazón y más fuerte. Con esto Odón puede hacer cosas serias en su mesa.
+
+SECUNDARIA Cristales para la torre
+  npc: velkar
+  nivel: 7
+  dice: Al picar cuarzo en el Nether, a veces la piedra se queja. Eso que cae es cristal ígneo. Lo necesito… para la torre.
+  responde: ¿Para la torre?
+  objetivo: entrega 5 cristal_igneo | Entrega 5 Cristales Ígneos
+  objetivo: mina 24 nether_quartz_ore | Mina 24 menas de cuarzo
+  premio: 700 xp, 120 soles, 2 objeto fragmento_mejora
+  final: …Sí. Para la torre. No hagas más preguntas de las que quieras ver respondidas.
+
+SECUNDARIA El arte del trueque
+  npc: pip
+  nivel: 7
+  dice: ¿Sabes quién regatea mejor que yo? ¡Los piglins! Les tiras oro y te dan lo que les da la gana. Admirable.
+  dice: Consígueme obsidiana llorosa de la suya. Y ponte algo de oro encima o te regatean la cabeza.
+  responde: Oro en la cabeza. Entendido.
+  recibe: 1 golden_helmet
+  objetivo: entrega 6 crying_obsidian | Entrega 6 de obsidiana llorosa (la dan los piglins por oro)
+  premio: 600 xp, 200 soles, 1 runa de azar
+  final: ¡Mira cómo llora! Yo también lloro cuando regalo género. Toma, para que no digas.
+
+SECUNDARIA Verrugas y lágrimas
+  npc: odon
+  nivel: 8
+  dice: Mis pociones ardieron con el archivo. Para rehacerlas necesito verrugas del Nether y una lágrima de ghast.
+  dice: Los ghasts lloran siempre. El problema es que lloran desde muy arriba.
+  responde: Bajaré la lágrima.
+  objetivo: entrega 8 nether_wart | Entrega 8 verrugas del Nether
+  objetivo: entrega 1 ghast_tear | Entrega 1 lágrima de ghast
+  premio: 800 xp, 120 soles, 9 objeto polvo_astral
+  final: Todavía está tibia. Pobre criatura. Pobre tú, también. Toma polvo de la mesa.
+
+SECUNDARIA Que no crucen
+  npc: ines
+  nivel: 9
+  dice: Lo que hay en el Nether acabará cruzando. Prefiero que se lo piense dos veces.
+  responde: Se lo pensará.
+  objetivo: mata 8 blaze | Vence a 8 blazes
+  objetivo: mata 8 wither_skeleton | Vence a 8 esqueletos wither
+  premio: 1000 xp, 250 soles, 1 objeto estofado_guardia
+  final: Bien. Hoy la muralla somos nosotros, y mañana también.
+
+SECUNDARIA Lo que arde dos veces
+  npc: errante
+  nivel: 8
+  dice: El fuego de abajo es más viejo que la Corona. El fraile tiene una mesa. Tú tienes ceniza. Haz la cuenta.
+  responde: Sumo ceniza y mesa.
+  objetivo: fabrica una bomba ignea en la mesa astral | Fabrica Bombas Ígneas en la Mesa Astral
+  objetivo: fabrica un unguento salamandra en la mesa astral | Fabrica Ungüento de Salamandra en la Mesa Astral
+  premio: 700 xp, 150 soles, 2 objeto cristal_igneo
+  final: La cuenta sale. Casi siempre sale. Es lo que hace tan triste a los números.
