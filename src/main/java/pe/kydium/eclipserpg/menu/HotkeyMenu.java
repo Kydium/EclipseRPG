@@ -224,7 +224,7 @@ public final class HotkeyMenu implements Listener {
                 }
                 """, StandardCharsets.UTF_8);
         Files.writeString(tag.toPath(), """
-                {"values": ["eclipse:menu"]}
+                {"values": [{"id": "eclipse:menu", "required": false}]}
                 """, StandardCharsets.UTF_8);
         if (!isNew && !before.equals(Files.readString(dialog.toPath(), StandardCharsets.UTF_8))) changedAtStartup = true;
         return isNew;
@@ -245,7 +245,7 @@ public final class HotkeyMenu implements Listener {
         }
     }
 
-    /** Ya con el mundo cargado: limpia el sitio viejo y, si el paquete no quedó activo, recarga los datos una vez. */
+    /** Ya con el mundo cargado: limpia el sitio viejo y avisa si falta reiniciar para tener el menú G. */
     public boolean installDatapack() {
         if (!plugin.getConfig().getBoolean("atajos.tecla-g", true)) return false;
         World w = Bukkit.getWorlds().get(0);
@@ -260,22 +260,11 @@ public final class HotkeyMenu implements Listener {
             return false;
         }
         if (!presentAtStartup)
-            plugin.getLogger().warning("Se instaló el menú de la tecla G: reinicia el servidor una vez (stop y abrir) para activarlo.");
+            plugin.getLogger().warning("Se instaló el menú de la tecla G: ya se puede jugar; la tecla G funcionará desde el próximo reinicio.");
         else if (changedAtStartup)
             plugin.getLogger().warning("El menú de la tecla G cambió en esta versión: reinicia el servidor UNA vez más para verlo (Minecraft lo lee antes que el plugin).");
-        if (datapackActive()) return false;
-        plugin.getLogger().info("Activando el paquete de la tecla G (recarga de datos, solo esta vez)…");
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            Bukkit.reloadData();
-            if (!datapackActive()) {
-                try {
-                    for (var pk : Bukkit.getDatapackManager().getPacks())
-                        if (pk.getName().contains("eclipse_atajos") && !pk.isEnabled()) pk.setEnabled(true);
-                } catch (RuntimeException | LinkageError ignored) {
-                    // API distinta
-                }
-            }
-        }, 20L);
-        return true;
+        // Nunca se recargan los datos aquí: los menús solo se cargan al arrancar y recargar a medias
+        // dejaba la etiqueta rota y nadie podía entrar al mundo nuevo.
+        return !datapackActive();
     }
 }
