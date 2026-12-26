@@ -110,7 +110,7 @@ public final class NpcManager {
                 || st == pe.kydium.eclipserpg.quests.QuestManager.State.READY
                 || st == pe.kydium.eclipserpg.quests.QuestManager.State.TALK_TARGET
                 || st == pe.kydium.eclipserpg.quests.QuestManager.State.IN_PROGRESS;
-        if (n.services.isEmpty() && storyAction) {
+        if (n.services.isEmpty() && storyAction && qm.sides().mark(p, id) == 0) {
             qm.talk(p, id);
             return true;
         }
@@ -130,8 +130,11 @@ public final class NpcManager {
             case LOCKED -> body.add("<gray>🔒 Tengo una misión para ti cuando seas <yellow>nivel " + q.minLevel + "<gray>.");
             default -> { }
         }
+        qm.sides().buttons(p, id, body, b);
         for (String s : n.services) {
-            if (s.startsWith("tienda:")) {
+            if (s.equals("mesa")) {
+                b.add(new pe.kydium.eclipserpg.quests.DialogUI.Button("<light_purple>✦ Mesa Astral", "Mezcla ingredientes y descubre recetas", () -> plugin.mesa().open(p)));
+            } else if (s.startsWith("tienda:")) {
                 String shop = s.substring(7);
                 b.add(new pe.kydium.eclipserpg.quests.DialogUI.Button(plugin.shops().buttonLabel(shop), plugin.shops().buttonHint(shop), () -> plugin.shops().open(p, shop)));
             } else if (s.equals("contratos")) {

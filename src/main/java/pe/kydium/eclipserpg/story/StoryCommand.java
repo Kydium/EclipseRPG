@@ -269,12 +269,18 @@ public final class StoryCommand implements org.bukkit.command.CommandExecutor, T
         for (Player p : Bukkit.getOnlinePlayers()) plugin.data().reload(p);
     }
 
+    /** Marcas que se borran al empezar la historia de cero: encargos y recetas de la mesa. */
+    private static boolean storyFlag(String f) {
+        return f.startsWith("sec:") || f.startsWith("sechecha:") || f.startsWith("mesa:") || f.startsWith("mesaver:");
+    }
+
     public static void resetQuests(EclipseRPG plugin) {
         for (Player p : Bukkit.getOnlinePlayers()) {
             PlayerData d = plugin.data().get(p);
             d.questIndex = 0;
             d.questAccepted = false;
             d.questProgress = new int[0];
+            d.flags.removeIf(StoryCommand::storyFlag);
             d.dirty = true;
         }
         plugin.data().saveAll();
@@ -285,6 +291,9 @@ public final class StoryCommand implements org.bukkit.command.CommandExecutor, T
             y.set("historia.mision", 0);
             y.set("historia.aceptada", false);
             y.set("historia.progreso", new ArrayList<Integer>());
+            List<String> fl = new ArrayList<>(y.getStringList("historia.marcas"));
+            fl.removeIf(StoryCommand::storyFlag);
+            y.set("historia.marcas", fl);
             try {
                 y.save(f);
             } catch (java.io.IOException ignored) {

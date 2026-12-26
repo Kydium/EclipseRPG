@@ -1,0 +1,305 @@
+# =====================================================================
+#  Crónicas del Eclipse: Renacer — la historia principal, rehecha.
+#  Regla de esta historia: ninguna misión principal repite mecánica.
+#  Recoger, cazar y repartir va en las SECUNDARIAS (opcionales).
+#  Se juega con:  /historia usar renacer confirmar
+#  Usa los jefes, enemigos y mazmorras de "eclipse"; lo suyo propio está en
+#  avanzado/objetos-extra.yml, avanzado/mesa.yml y avanzado/tiendas.yml
+# =====================================================================
+
+HISTORIA: Crónicas del Eclipse: Renacer
+DESCRIPCION: La Corona Solar se rompió en diez pedazos. El primero cayó en la campana de una aldea, y el campanero nunca volvió a ser el mismo.
+ALDEA: Aldea del Alba
+MONEDA: soles
+CONTINUARÁ: Fin del capítulo 1. El capítulo 2, Las Minas de Hornoviejo, llega en una próxima versión y seguirá desde aquí.
+
+# ---------------------------------------------------------------- NPCs · Aldea del Alba
+
+NPC tula
+  nombre: Abuela Tula
+  color: verde
+  skin: anciana
+  oficio: Anciana de la aldea
+  lugar: casa
+  objeto: azada de madera
+  charla: Ay, niño… pase lo que pase, esta aldea es tu hogar.
+  charla: Yo vi la Corona Solar una vez, de niña. Brillaba como si tuviera el día adentro.
+
+NPC bruno
+  nombre: Bruno el Herrero
+  color: dorado
+  skin: herrero
+  oficio: Herrero
+  lugar: herreria
+  objeto: maza
+  servicio: tienda herreria, tienda runas, tienda herramientas_magicas
+  charla: Hmpf. Mi forja estará encendida hasta el final. Ve y gana.
+  charla: Aprendí el oficio en Hornoviejo. Allá el hierro canta. Aquí apenas susurra.
+
+NPC ines
+  nombre: Capitana Inés
+  color: rojo
+  skin: capitana
+  oficio: Capitana de la guardia
+  lugar: cuartel
+  objeto: espada de hierro
+  otra mano: escudo
+  servicio: contratos
+  servicio: grieta
+  charla: Mi espada está lista. Cuando vayas, iré contigo en espíritu.
+  charla: Serví en la Guardia Blanca de Altavela. Me fui el Día Pálido. No me preguntes por qué.
+
+NPC pip
+  nombre: Pip el Mercader
+  color: amarillo
+  skin: mercader
+  oficio: Mercader
+  lugar: tienda
+  objeto: esmeralda
+  servicio: tienda general
+  charla: ¡Si salvas el mundo, te hago descuento! Bueno… un poquito.
+  charla: Tengo socios en las cinco ciudades. Bueno, tenía. Algunos me deben plata.
+
+NPC lia
+  nombre: Lía la Exploradora
+  color: celeste
+  skin: exploradora
+  oficio: Exploradora y cartógrafa
+  lugar: mapas
+  objeto: catalejo
+  otra mano: mapa
+  charla: Ya mapeé el camino. Lo que haya al otro lado, lo veremos juntos.
+  charla: Cinco ciudades sobrevivieron al Eclipse. Quiero verlas todas antes de que se apague el sol.
+
+NPC odon
+  nombre: Fray Odón
+  color: turquesa
+  skin: fraile
+  oficio: Fraile y sabio
+  lugar: biblioteca
+  objeto: libro
+  servicio: mesa astral
+  servicio: tienda alquimia
+  charla: Cada Fragmento que traes me deja leer una página más de la historia de la Corona.
+
+NPC velkar
+  nombre: Velkar
+  color: morado
+  skin: hechicero
+  oficio: Hechicero
+  lugar: torre
+  objeto: vara de blaze
+  charla: …No me mires así. Pronto lo entenderás.
+  charla: Mi hermana Aria decía que el sol tenía voz. Yo nunca la oí.
+
+NPC errante
+  nombre: El Errante
+  color: gris oscuro
+  skin: encapuchado
+  oficio: ???
+  lugar: tienda_negra
+  servicio: tienda mercado, tienda legendaria
+  charla: El Fin no es un lugar. Es una puerta. Y tú tienes la llave.
+
+NPC sabina
+  nombre: Sabina la Coleccionista
+  color: rosa
+  skin: bruja
+  oficio: Coleccionista de rarezas
+  lugar: fuente
+  objeto: glass_bottle
+  servicio: tienda trueque
+  charla: ¿Matas Corrompidos? Tráeme lo que llevan dentro. Esencias, corazones… pago bien. Con cosas, no con soles.
+  charla: Un Corazón Corrupto todavía late. No preguntes para qué los quiero.
+
+# =====================================================================
+ACTO 1: La noche que ardió la aldea
+# =====================================================================
+
+# --- 1 · mecánica: apagar un incendio que avanza con el viento
+MISIÓN Cenizas al amanecer
+  npc: tula
+  dice: ¡Despierta! Te sacaron del camino medio muerto… y ahora arde la aldea entera.
+  dice: Hay cubos y calderos en la plaza. Mira de dónde sopla el viento: por ahí corre el fuego.
+  dice: Si dejas que salte de casa en casa, no habrá aldea que te acoja.
+  responde: ¿Dónde están los cubos?
+  responde: Primero el fuego. Luego me cuenta quién soy.
+  objetivo: apaga el incendio de la aldea | Apaga todos los focos antes de que el fuego se extienda
+  premio: 700 xp, 80 soles, 6 bread
+  final: Se acabó. Estás negro de hollín, niño, pero hay aldea. Inés dice que ese fuego no empezó solo.
+  ETAPA Quién prendió la mecha
+    npc: ines
+    dice: Soy la Capitana Inés. Tres focos a la vez, en tres casas distintas. Eso no es una vela caída.
+    dice: Dejaron rastros por la aldea. Léelos todos y dime un nombre. No quiero equivocarme de persona.
+    responde: Tendrás un nombre antes de que se enfríen las brasas.
+    objetivo: investiga quién prendió el fuego | Lee las pistas y señala al culpable
+    sospechosos: Pip el Mercader, El Errante, Bastián el Campanero
+    culpable: Bastián el Campanero
+    pistas: Cera morada en el marco de una puerta. Aquí nadie vende cera de ese color. / Pip pasó la noche en vela contando monedas: su lámpara no se apagó y dos guardias lo vieron. / Hollín en la cuerda de la campana, a la altura de las manos. / El Errante duerme fuera de la muralla; su manta está seca y sin humo. / La campana no sonó durante el incendio. Es la primera vez en cuarenta años.
+    premio: 600 xp, 80 soles, 1 shield
+    final: Bastián… Toca esa campana desde antes de que yo naciera. Si fue él, algo le pasó. Y no está en su casa.
+  ETAPA Lo que cayó en la campana
+    npc: odon
+    dice: Hace tres noches algo cayó del cielo y agrietó la campana. Bastián lo guardó. Decía que le hablaba.
+    dice: Para entender esto necesito que aprendas a usar mi Mesa Astral. Mezcla cosas y ella te dice si van juntas.
+    dice: Toma, para empezar: un frasco, algo dulce y una fruta. Lo demás lo tendrás que descubrir tú.
+    responde: Mezclar cosas a ver qué pasa. Eso sé hacerlo.
+    recibe: 2 glass_bottle, 2 sugar, 2 apple, 1 sweet_berries, 1 carrot
+    objetivo: descubre 2 recetas en la Mesa Astral
+    premio: 400 xp, 60 soles, 6 objeto polvo_astral
+    final: Tienes mano. Guarda ese polvo: con él la mesa te cuenta lo que no adivinas. Y ve con Bruno, que vas desarmado.
+
+# --- 2 · mecánica: forjar golpeando al ritmo
+MISIÓN El metal que cayó del cielo
+  npc: bruno
+  dice: Bruno. Herrero. Con hierro común le haces cosquillas a lo que anda suelto ahí fuera.
+  dice: La misma noche de la campana cayeron más pedazos. Uno se enterró lejos, donde nadie lo buscó.
+  dice: Hierro estelar. Tráemelo y te enseño a hacer un arma. Tuya, no comprada.
+  responde: Si está enterrado, lo desentierro.
+  objetivo: busca el tesoro enterrado | Desentierra el trozo de cielo
+  objetivo: ten 3 hierro estelar
+  premio: 500 xp, 80 soles
+  final: Hmpf. Pesa como una promesa. Ven al yunque.
+  ETAPA A golpe de martillo
+    npc: bruno
+    dice: No te la voy a hacer yo. El metal obedece al que lo golpea, y solo si lleva el ritmo.
+    dice: Mira las chispas y golpea cuando lleguen a la marca. Cuanto mejor, mejor nace la hoja.
+    responde: Dame ese martillo.
+    objetivo: forja a golpes la hoja estelar | Forja tu hoja golpeando a ritmo
+    objetivo: entrega 3 hierro estelar
+    premio: 900 xp, 100 soles, 2 objeto fragmento_mejora
+    final: Esa hoja es tuya hasta en la abolladura. Que Inés la vea.
+  ETAPA La prueba de la hoja
+    npc: ines
+    dice: Bonita. ¿Corta? Los que Bastián dejó pasar han hecho guarida cerca. Siguen sus huellas.
+    dice: Ve a por ellos allí. No voy a esperar a que vengan aquí otra noche.
+    responde: Hoy la espera se la llevan ellos.
+    objetivo: mata 6 zombie o husk o drowned o zombie_villager corrompidos | Limpia la guarida de los Corrompidos
+    aparecen: 6 zombi_corrompido
+    premio: 700 xp, 100 soles, 3 objeto esencia_corrupta
+    final: Corta. Lía encontró algo junto a la muralla: huellas que solo se ven a ratos.
+
+# --- 3 · mecánica: seguir huellas que solo revela una vela que se consume
+MISIÓN La última vela de Bastián
+  npc: lia
+  dice: Soy Lía. Mira… ¿no ves nada? Ahora pongo esta cera morada al fuego. ¿Y ahora?
+  dice: Son las huellas de Bastián. Solo se ven con la luz de sus velas, y me queda un cabo que no dura ni un suspiro.
+  dice: Hay que hacer una igual en la Mesa Astral. Cera, hilo, lumbre… y algo de lo que dejan los Corrompidos.
+  responde: Cera, hilo, lumbre y esencia. Lo tengo.
+  recibe: 1 honeycomb, 1 string
+  objetivo: fabrica una vela astral en la mesa astral | Fabrica la Vela Astral en la Mesa Astral de Fray Odón
+  premio: 400 xp, 60 soles
+  final: ¡Es la misma luz! Ahora viene lo difícil.
+  ETAPA Donde no llega la luz
+    npc: lia
+    dice: Sigue las huellas. Las buenas llevan sangre; las otras las dejó algo que quiere que te pierdas.
+    dice: La vela se gasta. Recoge los cabos que él fue tirando, no corras de más y, sobre todo, no te pares.
+    responde: Enciendo la vela y no miro atrás.
+    objetivo: sigue el rastro de Bastián | Sigue las huellas a la luz de la Vela Astral
+    oleadas: zombi_corrompido 1 cada 30
+    premio: 1000 xp, 120 soles, 2 objeto frasco_rocio
+    final: El rastro baja a una cripta que no está en ningún mapa mío. Y en la puerta hay algo escrito.
+  ETAPA La inscripción de la puerta
+    npc: odon
+    dice: Copié lo que viste en la puerta. Es la letra de Bastián, pero temblorosa. Dice esto:
+    acertijo: Tengo boca y no como, tengo lengua y no hablo; cuando grito, la aldea entera despierta. ¿Quién soy?
+    correcta: La campana
+    incorrecta: El lobo / El trueno / La capitana Inés
+    premio: 400 xp, 60 soles, 2 objeto bomba_luz
+    final: La campana. Se la llevó ahí abajo. Pobre viejo… sigue llamándonos.
+
+# --- 4 · jefe
+MISIÓN JEFE: El Rondador Podrido
+  npc: ines
+  nivel: 5
+  jefe: sí
+  mazmorra: 1
+  dice: Lo que hay en esa cripta fue Bastián. El pedazo de Corona se le metió dentro y lo pudrió.
+  dice: No te pido que lo mates. Te pido que lo dejes descansar. Lleva a tus amigos si puedes.
+  responde: Que suene la campana por él una última vez.
+  objetivo: derrota al Rondador Podrido
+  premio: 800 xp, 150 soles
+  final: Se acabó. ¿Eso que traes es… el Fragmento? Late. Llévaselo a la abuela, y la campana también.
+  ETAPA El último toque
+    npc: tula
+    dice: El primer Fragmento Solar. Diez como este hacían la Corona. Y mira… la campana de Bastián, partida.
+    dice: Tú bajaste a buscarlo. Tú decides qué hacemos con lo que queda de ella.
+    elección: Enterrarla con él -> premio: objeto trozo_campana, objeto talisman_brasa; mensaje: La enterramos bajo el árbol de la plaza. Me guardé un trozo para ti, y este talismán: era suyo, contra el frío de la torre.; marca: bastian_descansa
+    elección: Fundirla para la aldea -> premio: objeto trozo_campana, 4 objeto fragmento_mejora, 8 objeto esencia_corrupta; mensaje: Bruno la fundirá para armar a la guardia. Quédate un trozo. Bastián habría refunfuñado… y habría dicho que sí.; marca: bastian_sirve
+    premio: 1000 xp, 200 soles
+
+# --- Encargos del capítulo 1 (opcionales) ---
+
+SECUNDARIA Sopa para veinte
+  npc: tula
+  dice: Media aldea perdió la despensa en el incendio. Con unas verduras hago sopa para todos.
+  responde: Le traigo las verduras, abuela.
+  objetivo: entrega 8 carrot | Entrega 8 zanahorias
+  objetivo: entrega 8 potato | Entrega 8 papas
+  premio: 250 xp, 40 soles, 3 objeto abono_lunar
+  final: Huele a casa otra vez. Toma este abono: lo que siembres te lo agradece de un día para otro.
+
+SECUNDARIA Vigas nuevas
+  npc: bruno
+  dice: Se quemaron tres techos. Yo pongo los clavos. Tú, la madera.
+  responde: Voy por troncos.
+  objetivo: entrega 48 oak_log o spruce_log o birch_log o jungle_log o acacia_log o dark_oak_log o cherry_log o mangrove_log o pale_oak_log | Entrega 48 troncos
+  objetivo: funde 8 iron_ingot | Funde 8 lingotes de hierro
+  premio: 350 xp, 60 soles, 1 objeto piedra_iman
+  final: Techos rectos. Más o menos. Esta piedra recoge lo que se te caiga: a mí se me cae todo.
+
+SECUNDARIA Ojos en la muralla
+  npc: ines
+  dice: La muralla quedó con huecos y los Corrompidos lo huelen. Acaba con los que veas de noche.
+  responde: Haré la ronda.
+  objetivo: mata 15 monstruos corrompidos | Vence a 15 Corrompidos de cualquier tipo
+  premio: 400 xp, 80 soles, 3 objeto bomba_luz
+  final: Quince menos. Llévate estas: una bomba de luz y no queda un muerto en pie.
+
+SECUNDARIA Cuentas pendientes
+  npc: pip
+  dice: ¡Se me quemó el género! Todo el cuero, toda la lana… Un comerciante sin género es un señor hablando solo.
+  responde: Te repongo el género, Pip.
+  objetivo: entrega 10 leather | Entrega 10 cueros
+  objetivo: entrega 16 white_wool o gray_wool o light_gray_wool o black_wool o brown_wool | Entrega 16 lanas
+  premio: 300 xp, 150 soles, 4 objeto cebo_dorado
+  final: ¡Eres mi cliente favorito! Bueno, proveedor. Toma cebo dorado: pones un corral a criar en un segundo.
+
+SECUNDARIA Lo que tejen de noche
+  npc: lia
+  dice: Las arañas están tejiendo hilo morado en el bosque. Necesito muestras… y que haya menos arañas.
+  responde: Traigo el hilo y me encargo de las tejedoras.
+  objetivo: mata 8 spider o cave_spider | Vence a 8 arañas
+  objetivo: entrega 12 string | Entrega 12 hilos
+  premio: 350 xp, 60 soles, 1 objeto gancho_viento
+  final: Perfecto. Toma mi gancho de viento de repuesto. Con cuidado: la primera vez acabé en un árbol.
+
+SECUNDARIA Tinta para el fraile
+  npc: odon
+  dice: El fuego se llevó medio archivo. Si alguien no lo copia pronto, olvidaremos hasta cómo empezó esto.
+  responde: Le traigo tinta y papel.
+  objetivo: entrega 6 ink_sac | Entrega 6 sacos de tinta
+  objetivo: entrega 12 paper | Entrega 12 papeles
+  premio: 350 xp, 50 soles, 6 objeto polvo_astral
+  final: Con esto salvo tres libros. Llévate polvo de la mesa, que a ti te cunde más.
+
+SECUNDARIA El frasco que late
+  npc: sabina
+  dice: Dicen que ahora los Corrompidos llevan más esencia encima. Tráeme un puñado. Pura curiosidad, claro.
+  responde: Curiosidad. Claro.
+  objetivo: entrega 10 esencia_corrupta | Entrega 10 Esencias Corruptas
+  premio: 400 xp, 60 soles, 1 objeto varilla_zahori
+  final: Late… Qué maravilla. Toma esta varilla: huele el mineral a través de la piedra. No la necesito, yo huelo otras cosas.
+
+SECUNDARIA La torre sin campanero
+  npc: velkar
+  dice: Alguien tiene que decírselo a los demás. Que Bastián no va a volver. Yo… no soy bueno en eso.
+  responde: Se lo diré yo.
+  objetivo: habla con pip
+  objetivo: habla con sabina
+  objetivo: habla con errante
+  conversa: pip | ¿Bastián? Me fiaba velas. Nunca me las cobró. …Ahora no sé a quién se las debo.
+  conversa: sabina | El viejo me regañaba por recoger huesos cerca de la torre. Lo voy a extrañar. No se lo digas a nadie.
+  conversa: errante | Oí la voz del cielo la misma noche que él. La diferencia es que yo no le contesté.
+  premio: 300 xp, 50 soles, 1 objeto frasco_rocio
+  final: Gracias. Hay cosas que se rompen y ya no suenan igual. Lo sé mejor de lo que crees.

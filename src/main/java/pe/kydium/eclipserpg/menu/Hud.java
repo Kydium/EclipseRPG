@@ -143,6 +143,15 @@ public final class Hud implements Listener {
                         Location l = plugin.quests().activities().target(p);
                         if (l != null) return l;
                     }
+                    case INCENDIO, FORJAR -> {
+                        Location l = plugin.quests().plays().target(p, q, o);
+                        if (l != null) return l;
+                    }
+                    case RASTRO -> { return null; }   // el rastro se sigue con la vela, sin punto dorado
+                    case MESA -> {
+                        Location l = plugin.mesa().place();
+                        if (l != null) return l;
+                    }
                     case TESORO -> {
                         Location t = plugin.quests().extras().treasureOf(p, q);
                         if (t != null) return t;

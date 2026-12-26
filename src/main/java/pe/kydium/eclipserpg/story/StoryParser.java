@@ -141,6 +141,26 @@ public final class StoryParser {
                 doc.village = after(t);
                 continue;
             }
+            if (head.startsWith("continuara ") && t.contains(":") && !raw.startsWith(" ")) {
+                doc.toBeContinued = after(t);
+                continue;
+            }
+            if ((head.startsWith("secundaria ") || head.startsWith("encargo ")) && !raw.startsWith(" ")) {
+                String name = t.substring(t.indexOf(' ') + 1).replaceFirst("^[:\\s]+", "").trim();
+                mission = new StoryDoc.Mission();
+                mission.line = ln;
+                mission.name = name;
+                mission.side = true;
+                mission.act = currentAct;
+                mission.id = "s_" + slug(name);
+                String sid = mission.id;
+                if (name.isEmpty() || doc.sides.stream().anyMatch(x -> x.id.equals(sid))) error(ln, "La SECUNDARIA necesita un título que no se repita");
+                doc.sides.add(mission);
+                root = null;
+                npc = null;
+                city = null;
+                continue;
+            }
             if (head.startsWith("moneda") && t.contains(":")) {
                 doc.currency = after(t);
                 continue;
@@ -296,7 +316,8 @@ public final class StoryParser {
                         else n.services.add("tienda:" + shop);
                     } else if (k.startsWith("contrato")) n.services.add("contratos");
                     else if (k.startsWith("grieta")) n.services.add("grieta");
-                    else error(ln, "Servicio desconocido '" + s.trim() + "'. Usa: tienda <nombre>, contratos, grieta");
+                    else if (k.startsWith("mesa")) n.services.add("mesa");
+                    else error(ln, "Servicio desconocido '" + s.trim() + "'. Usa: tienda <nombre>, contratos, grieta, mesa astral");
                 }
             }
             case "charla", "dice", "frase" -> n.talk.add(val);
@@ -517,6 +538,40 @@ public final class StoryParser {
                 o.targets.add("ciudad_" + c);
                 return o;
             }
+        }
+        // ---- mecánicas propias de la historia (quests/play) ----
+        if (Set.of("apaga", "apagar", "extingue", "extinguir").contains(verb)) {
+            o.type = "INCENDIO";
+            o.targets.add("*");
+            return o;
+        }
+        if (Set.of("forja", "forjar").contains(verb) && all.contains("a golpes")) {
+            o.type = "FORJAR";
+            String what = customItem(all.replace("a golpes", "").replaceFirst("^\\s*(un |una |el |la |tu )?", "").trim());
+            if (what == null) error(ln, "¿Qué se forja? Ejemplo:  objetivo: forja a golpes la hoja estelar  (tiene que estar en los objetos)");
+            else o.targets.add("custom:" + what);
+            return o;
+        }
+        if (Set.of("sigue", "seguir", "rastrea", "rastrear").contains(verb)) {
+            o.type = "RASTRO";
+            o.targets.add("*");
+            return o;
+        }
+        if (all.contains("mesa astral") || all.matches(".*\\brecetas?\\b.*")) {
+            o.type = "MESA";
+            Integer n = null;
+            for (String w : words) if ((n = number(w)) != null) break;
+            o.amount = n == null ? 1 : n;
+            if (all.contains("receta")) {
+                o.targets.add("*");
+                o.corrupted = true;   // solo cuentan las recetas nuevas
+            }
+            else {
+                String what = customItem(all.replaceAll("\\b(en|con) la mesa astral\\b", "").replaceFirst("^(un |una |el |la |\\d+ )", "").trim());
+                if (what == null) error(ln, "¿Qué se fabrica en la Mesa Astral? Usa el nombre de un objeto propio, o 'descubre 2 recetas'");
+                else o.targets.add(what);
+            }
+            return o;
         }
         // ---- misiones que se juegan (QuestActivities) ----
         if (Set.of("escolta", "escoltar", "acompana", "acompanar", "guia", "guiar").contains(verb)
@@ -883,9 +938,20 @@ public final class StoryParser {
         return null;
     }
 
+    private static final Set<String> SIDE_TYPES = Set.of("MATAR", "MOB", "TENER", "ENTREGAR", "FUNDIR", "MINAR", "PESCAR", "DOMESTICAR",
+            "ENCANTAR", "HABLAR", "MESA", "MAZMORRA", "ESTRUCTURA", "DIMENSION");
+
     private void finish() {
+        for (StoryDoc.Mission m : doc.sides) {
+            for (StoryDoc.Objective o : m.objectives) if (!SIDE_TYPES.contains(o.type))
+                error(o.line, "Una SECUNDARIA no puede usar ese objetivo (" + o.type + "). Vale: matar, minar, tener, entregar, fundir, pescar, domesticar, encantar, hablar, mesa astral, mazmorra o estructura");
+            if (m.objectives.isEmpty()) error(m.line, "La SECUNDARIA \"" + m.name + "\" no tiene objetivos");
+            if (!m.spawns.isEmpty() || !m.choices.isEmpty() || m.riddle != null || m.boss) error(m.line, "Una SECUNDARIA no usa aparecen, elección, acertijo ni jefe");
+        }
+        List<StoryDoc.Mission> all = new ArrayList<>(doc.missions);
+        all.addAll(doc.sides);
         // NPCs que dan misiones y a los que hay que hablar
-        for (StoryDoc.Mission m : doc.missions) {
+        for (StoryDoc.Mission m : all) {
             if (m.npc == null && m.root != null) m.npc = m.root.npc;   // la etapa la da el mismo NPC si no dice otro
             if (m.root != null) m.stages = m.root.stages;
             if (m.npc == null) {

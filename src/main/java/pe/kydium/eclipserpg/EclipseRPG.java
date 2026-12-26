@@ -32,6 +32,7 @@ public final class EclipseRPG extends JavaPlugin {
     private ItemManager items;
     private MobManager mobs;
     private ShopManager shops;
+    private pe.kydium.eclipserpg.items.MesaManager mesa;
     private ContractManager contracts;
     private RiftManager rifts;
     private QuestManager quests;
@@ -89,6 +90,7 @@ public final class EclipseRPG extends JavaPlugin {
         items = new ItemManager(this);
         mobs = new MobManager(this);
         shops = new ShopManager(this);
+        mesa = new pe.kydium.eclipserpg.items.MesaManager(this);
         contracts = new ContractManager(this);
         rifts = new RiftManager(this);
         quests = new QuestManager(this);
@@ -301,6 +303,7 @@ public final class EclipseRPG extends JavaPlugin {
         items.load();
         mobs.load();
         shops.load();
+        mesa.load();
         contracts.load();
         dungeons.load();
         world.load();
@@ -342,6 +345,7 @@ public final class EclipseRPG extends JavaPlugin {
         items.load();
         mobs.load();
         shops.load();
+        mesa.load();
         contracts.load();
         dungeons.load();
         world.load();
@@ -382,6 +386,7 @@ public final class EclipseRPG extends JavaPlugin {
     public ItemManager items() { return items; }
     public MobManager mobs() { return mobs; }
     public ShopManager shops() { return shops; }
+    public pe.kydium.eclipserpg.items.MesaManager mesa() { return mesa; }
     public ContractManager contracts() { return contracts; }
     public RiftManager rifts() { return rifts; }
     public QuestManager quests() { return quests; }

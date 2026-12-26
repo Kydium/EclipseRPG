@@ -48,6 +48,8 @@ public final class HotkeyMenu implements Listener {
         buttons.add(new DialogUI.Button("<gold>⚔ Personaje" + (d.points > 0 ? " <green>(" + d.points + " puntos)" : ""),
                 "Nivel, atributos, penetración y combate", () -> new StatsMenu(plugin, p).open()));
         buttons.add(new DialogUI.Button("<yellow>📖 Diario", "Tu misión, sus objetivos y la historia", () -> pe.kydium.eclipserpg.quests.QuestBook.open(plugin, p)));
+        if (plugin.quests().sides().count() > 0)
+            buttons.add(new DialogUI.Button("<aqua>❕ Encargos secundarios", "Los que aceptaste y quién tiene nuevos", () -> plugin.quests().sides().list(p)));
         buttons.add(new DialogUI.Button("<light_purple>🧭 Ir a mi misión", "Brújula hacia la misión (o hacia la aldea)", () -> plugin.quests().missionCompass(p)));
         buttons.add(new DialogUI.Button("<green>🛒 Comerciantes", "Quién vende qué y hacia dónde ir", () -> traders(p)));
         buttons.add(new DialogUI.Button("<white>⚙ Panel de misión", "Mostrar, ocultar o mover el cuadro de la izquierda", () -> panelMenu(p)));

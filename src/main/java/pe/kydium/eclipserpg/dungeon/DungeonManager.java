@@ -242,6 +242,11 @@ public final class DungeonManager implements Listener {
         build(act, null);
     }
 
+    /** Empieza a construirla si hace falta, sin dar brújula ni avisar (la misión lleva hasta ella de otra forma). */
+    public void prepare(int act) {
+        if (!isBuilt(act) && !building.contains(act)) build(act, null);
+    }
+
     public boolean isBuilt(int act) {
         Dungeon d = dungeons.get(act);
         return d != null && d.built;

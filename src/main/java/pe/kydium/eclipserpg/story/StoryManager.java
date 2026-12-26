@@ -57,6 +57,75 @@ public final class StoryManager {
             "modelos/rey_ceniza.bbmodel",
             "modelos/guardian_eclipse.bbmodel"};
 
+    /** La historia principal rehecha: trae lo suyo y toma de "eclipse" enemigos, mazmorras, estructuras y modelos. */
+    private static final List<String> OWN = List.of("historia.txt", "avanzado/objetos-extra.yml", "avanzado/mesa.yml", "avanzado/tiendas.yml", "avanzado/mundo.yml");
+    private static final String[] RENACER = java.util.stream.Stream.concat(java.util.Arrays.stream(BUNDLED), OWN.stream()).distinct().toArray(String[]::new);
+    public static final List<String> INCLUDED = List.of("eclipse", "coronas", "renacer");
+
+    private static String[] filesOf(String sid) {
+        return sid.equals("eclipse") ? BUNDLED : sid.equals("coronas") ? CORONAS : RENACER;
+    }
+
+    /** Ruta dentro del plugin de un archivo de una historia incluida. */
+    private static String resourceOf(String sid, String f) {
+        return "historias/" + (sid.equals("renacer") && !OWN.contains(f) ? "eclipse" : sid) + "/" + f;
+    }
+
+    /**
+     * "Renacer" crece capítulo a capítulo: lo que trae el plugin se actualiza solo, salvo los archivos que
+     * hayas cambiado tú (esos se respetan y la versión nueva queda al lado como .nuevo).
+     */
+    private void updateRenacer(File dir) {
+        File vf = new File(dir, ".version");
+        java.util.Properties known = new java.util.Properties();
+        if (vf.exists()) try (InputStream in = Files.newInputStream(vf.toPath())) {
+            known.load(in);
+        } catch (IOException ignored) {
+            // se trata como si no hubiera
+        }
+        for (String f : RENACER) {
+            File dest = new File(dir, f);
+            try (InputStream in = plugin.getResource(resourceOf("renacer", f))) {
+                if (in == null) continue;
+                byte[] now = in.readAllBytes();
+                String fresh = sha(now), was = known.getProperty(f);
+                if (dest.exists()) {
+                    String have = sha(Files.readAllBytes(dest.toPath()));
+                    if (have.equals(fresh)) {
+                        known.setProperty(f, fresh);
+                        continue;
+                    }
+                    if (!have.equals(was)) {   // lo cambiaste tú
+                        if (!fresh.equals(known.getProperty("aviso." + f)) && !fresh.equals(was)) {
+                            Files.write(new File(dir, f + ".nuevo").toPath(), now);
+                            plugin.getLogger().warning("historias/renacer/" + f + " tiene cambios tuyos: lo dejo como está. La versión nueva quedó en " + f + ".nuevo");
+                            known.setProperty("aviso." + f, fresh);
+                        }
+                        continue;
+                    }
+                }
+                Files.createDirectories(dest.getParentFile().toPath());
+                Files.write(dest.toPath(), now);
+                known.setProperty(f, fresh);
+            } catch (IOException e) {
+                plugin.getLogger().warning("No se pudo actualizar historias/renacer/" + f + ": " + e.getMessage());
+            }
+        }
+        try (java.io.OutputStream o = Files.newOutputStream(vf.toPath())) {
+            known.store(o, "Lo que puso el plugin (no borrar): sirve para saber que cambiaste tu");
+        } catch (IOException e) {
+            plugin.getLogger().warning("No se pudo guardar historias/renacer/.version: " + e.getMessage());
+        }
+    }
+
+    private static String sha(byte[] b) {
+        try {
+            return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-1").digest(b));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** Lugares de la aldea donde se pueden poner NPCs (vienen del plano). */
     public static final List<String> PLACES = List.of("casa", "cuartel", "herreria", "tienda", "biblioteca", "mapas", "torre",
             "tienda_negra", "plaza_norte", "plaza_sur", "plaza_este", "plaza_oeste", "fuente", "muelle", "granja",
@@ -120,8 +189,13 @@ public final class StoryManager {
             for (String f : CORONAS) copy("historias/coronas/" + f, new File(coronas, f), false);
             given.add("coronas");
         }
+        // la historia principal nueva (se juega con /historia usar renacer confirmar)
+        if (!given.contains("renacer") || id().equals("renacer") || new File(root(), "renacer/historia.txt").exists()) {
+            updateRenacer(new File(root(), "renacer"));
+            given.add("renacer");
+        }
         // también queda una copia lista para sacar/poner en historias-guardadas/
-        for (String sid : new String[]{"eclipse", "coronas"}) {
+        for (String sid : INCLUDED) {
             File z = new File(saved(), sid + ".zip");
             if (!z.exists()) {
                 try {
@@ -174,7 +248,7 @@ public final class StoryManager {
             }
         } else {
             // servidores que ya tenían las carpetas: cuentan como entregadas
-            for (String sid : new String[]{"eclipse", "coronas"}) if (new File(root(), sid + "/historia.txt").exists()) out.add(sid);
+            for (String sid : INCLUDED) if (new File(root(), sid + "/historia.txt").exists()) out.add(sid);
         }
         return out;
     }
@@ -190,10 +264,10 @@ public final class StoryManager {
 
     private void zipBundled(String sid, File dest) throws IOException {
         Files.createDirectories(dest.getParentFile().toPath());
-        String[] files = sid.equals("eclipse") ? BUNDLED : CORONAS;
+        String[] files = filesOf(sid);
         try (java.util.zip.ZipOutputStream zo = new java.util.zip.ZipOutputStream(Files.newOutputStream(dest.toPath()))) {
             for (String f : files) {
-                try (InputStream in = plugin.getResource("historias/" + sid + "/" + f)) {
+                try (InputStream in = plugin.getResource(resourceOf(sid, f))) {
                     if (in == null) continue;
                     zo.putNextEntry(new java.util.zip.ZipEntry(sid + "/" + f));
                     in.transferTo(zo);

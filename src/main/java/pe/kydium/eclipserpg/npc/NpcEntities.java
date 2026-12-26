@@ -60,7 +60,9 @@ public final class NpcEntities implements Listener {
         NEW("<yellow><bold>?", QuestManager.State.AVAILABLE),
         READY("<green><bold>✔", QuestManager.State.READY),
         TALK("<aqua><bold>?", QuestManager.State.TALK_TARGET),
-        LOCKED("<gray><bold>?", QuestManager.State.LOCKED);
+        LOCKED("<gray><bold>?", QuestManager.State.LOCKED),
+        SIDE("<aqua><bold>!", null),            // tiene un encargo secundario
+        SIDE_READY("<green><bold>!", null);     // encargo secundario listo para entregar
 
         final String text;
         final QuestManager.State state;
@@ -778,10 +780,11 @@ public final class NpcEntities implements Listener {
                 if (p.getLocation().distanceSquared(v.getLocation()) > 64 * 64) continue;
                 QuestManager.State st = p.getGameMode() == GameMode.SPECTATOR || combat.isDown(v) ? QuestManager.State.NONE
                         : plugin.quests().stateFor(p, e.getKey());
+                int side = st == QuestManager.State.OTHER_NPC || st == QuestManager.State.FINISHED ? plugin.quests().sides().mark(p, e.getKey()) : 0;
                 for (Mark mk : Mark.values()) {
                     Entity disp = Bukkit.getEntity(m.get(mk));
                     if (disp == null) continue;
-                    boolean show = mk.state == st;
+                    boolean show = mk == Mark.SIDE ? side == 1 : mk == Mark.SIDE_READY ? side == 2 : mk.state == st;
                     if (show && !p.canSee(disp)) p.showEntity(plugin, disp);
                     else if (!show && p.canSee(disp)) p.hideEntity(plugin, disp);
                 }

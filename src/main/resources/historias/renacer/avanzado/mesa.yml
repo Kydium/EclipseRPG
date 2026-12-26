@@ -1,0 +1,48 @@
+# =========================================================
+#  MESA ASTRAL — recetas que se descubren probando
+#  ingredientes: de 2 a 5 (id de Minecraft o custom:<objeto>); "a|b" = vale cualquiera de los dos
+#  capitulo: desde qué capítulo existe la receta
+#  resultado: si no se pone, el objeto propio que se llama igual que la receta
+# =========================================================
+recetas:
+  frasco_rocio:
+    cantidad: 2
+    ingredientes: [glass_bottle, sugar, apple]
+    pista: "Un frasco, algo dulce y una fruta de árbol"
+  te_vigia:
+    cantidad: 2
+    ingredientes: [glass_bottle, "sweet_berries|glow_berries", carrot]
+    pista: "Un frasco, bayas y lo que dicen que es bueno para la vista"
+  vela_astral:
+    ingredientes: [honeycomb, string, torch, "custom:esencia_corrupta"]
+    pista: "Cera, hilo, lumbre y lo que dejan los Corrompidos"
+  bomba_luz:
+    cantidad: 3
+    ingredientes: [gunpowder, paper, torch]
+    pista: "Un cohete que no vuela: solo alumbra"
+  gancho_viento:
+    ingredientes: [string, string, feather, iron_ingot]
+    pista: "Dos hilos, algo que vuele y algo que pese"
+  varilla_zahori:
+    ingredientes: [stick, stick, copper_ingot, redstone]
+    pista: "Una horquilla de madera con el metal que se pone verde y polvo que late"
+  piedra_iman:
+    ingredientes: [iron_ingot, iron_ingot, redstone, lapis_lazuli]
+    pista: "Hierro por partida doble, polvo rojo y polvo azul"
+  cebo_dorado:
+    cantidad: 4
+    ingredientes: [wheat, honeycomb, gold_nugget]
+    pista: "El pan de cada día, con cera y un brillo de oro"
+  abono_lunar:
+    cantidad: 4
+    ingredientes: [bone_meal, rotten_flesh, "custom:esencia_corrupta"]
+    pista: "Todo lo que sobra de un cementerio"
+  talisman_brasa:
+    ingredientes: [gold_ingot, leather, "coal|charcoal", "custom:esencia_corrupta"]
+    pista: "Oro, cuero, carbón y un latido"
+  fragmento_mejora:
+    ingredientes: [amethyst_shard, iron_ingot, "custom:esencia_corrupta", "custom:esencia_corrupta", "custom:esencia_corrupta"]
+    pista: "Un cristal que canta, un metal y tres latidos"
+  badajo_bastian:
+    ingredientes: ["custom:trozo_campana", iron_block, iron_block, stick, "custom:esencia_corrupta"]
+    pista: "Lo que queda de una campana, mucho hierro y un mango"

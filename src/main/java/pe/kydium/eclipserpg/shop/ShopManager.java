@@ -38,6 +38,7 @@ public final class ShopManager {
         public int amount = 1;
         public long price;
         public int minLevel = 1;
+        public int chapter;          // capítulo de la historia desde el que se vende (0 = siempre)
         public String name;          // nombre visible opcional
         public final Map<String, Integer> enchants = new LinkedHashMap<>();
         public int stock;            // 0 = sin límite
@@ -196,6 +197,7 @@ public final class ShopManager {
                 e.stock = intOf(m.get("stock"), 0);
                 e.restock = Math.max(1, intOf(m.get("reabastece"), 20));
                 e.quest = intOf(m.get("mision"), 0);
+                e.chapter = intOf(m.get("capitulo"), 0);
                 e.payWith = m.get("paga-con") == null || m.get("paga-con").toString().isBlank() ? null : m.get("paga-con").toString();
                 e.key = id + ":" + e.slot;
                 e.category = m.get("categoria") == null ? null : m.get("categoria").toString().toLowerCase(Locale.ROOT);
@@ -367,6 +369,7 @@ public final class ShopManager {
             copy.stock = src.stock;
             copy.restock = src.restock;
             copy.quest = src.quest;
+            copy.chapter = src.chapter;
             copy.payWith = src.payWith;
             copy.key = src.key;
             copy.enchants.putAll(src.enchants);

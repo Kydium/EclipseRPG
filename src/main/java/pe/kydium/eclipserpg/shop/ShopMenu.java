@@ -276,6 +276,10 @@ public final class ShopMenu extends Menu {
             lore.add(Txt.item("<red>🔒 Se desbloquea en la misión " + e.quest));
             locked = true;
         }
+        if (e.chapter > 0 && plugin.quests().chapter(player) < e.chapter) {
+            lore.add(Txt.item("<red>🔒 Llega en el capítulo " + e.chapter));
+            locked = true;
+        }
         if (e.minLevel > 1) {
             boolean ok = d.level >= e.minLevel;
             lore.add(Txt.item("<gray>Nivel: " + (ok ? "<green>" : "<red>") + e.minLevel + (ok ? " ✔" : " (tienes " + d.level + ")")));
@@ -352,6 +356,11 @@ public final class ShopMenu extends Menu {
         PlayerData d = plugin.data().get(player);
         if (entry.quest > 0 && d.questIndex < entry.quest) {
             Txt.send(player, "<red>Esto se desbloquea al avanzar en la historia.");
+            Txt.sound(player, "entity.villager.no", 1f, 1f);
+            return;
+        }
+        if (entry.chapter > 0 && plugin.quests().chapter(player) < entry.chapter) {
+            Txt.send(player, "<red>Esto llega en el capítulo " + entry.chapter + " de la historia.");
             Txt.sound(player, "entity.villager.no", 1f, 1f);
             return;
         }

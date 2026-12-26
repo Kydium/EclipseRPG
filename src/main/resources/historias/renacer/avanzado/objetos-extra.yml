@@ -1,0 +1,132 @@
+# =========================================================
+#  Objetos propios de "Renacer" (se suman a los de objetos.yml)
+#  usar: lo que hace con clic derecho. Una o varias acciones:
+#    curar <vida> · efecto <id> <segundos> <nivel> · impulso <fuerza> · revelar <radio>
+#    luz_sagrada <radio> <daño> · criar <radio> · crecer <radio> · atraer <radio>
+#  espera: segundos entre usos · se-gasta: false = no se consume
+# =========================================================
+items:
+
+  polvo_astral:
+    material: GLOWSTONE_DUST
+    nombre: "<light_purple>Polvo Astral"
+    lore: ["<gray>Lo que queda de una mezcla fallida.", "<gray>En el grimorio de la Mesa Astral,", "<gray>3 de polvo revelan un ingrediente."]
+    brillo: true
+
+  hierro_estelar:
+    material: RAW_IRON
+    nombre: "<aqua>Hierro Estelar"
+    lore: ["<gray>Cayó del cielo la misma noche", "<gray>que se agrietó la campana."]
+    brillo: true
+
+  trozo_campana:
+    material: GOLD_NUGGET
+    nombre: "<gold>Trozo de la campana de Bastián"
+    lore: ["<gray>Todavía vibra si lo aprietas.", "<dark_gray>Algo así merece volver a sonar…", "<dark_gray>quizás en la Mesa Astral."]
+    brillo: true
+
+  hoja_estelar:
+    material: IRON_SWORD
+    nombre: "<aqua><bold>Hoja Estelar"
+    lore: ["<gray>La forjaste tú, golpe a golpe."]
+    irrompible: true
+    mejorable: true
+    estilo-rpg: true
+    rareza: raro
+    atributos:
+      - {atributo: attack_damage, valor: 6, slot: mainhand}
+      - {atributo: attack_speed, valor: -2.3, slot: mainhand}
+    poderes:
+      - {tipo: critico, valor: 50, probabilidad: 0.12}
+
+  badajo_bastian:
+    material: IRON_AXE
+    nombre: "<gold><bold>Badajo de Bastián"
+    lore: ["<gold><i>Cuando golpea, suena."]
+    irrompible: true
+    mejorable: true
+    estilo-rpg: true
+    rareza: epico
+    atributos:
+      - {atributo: attack_damage, valor: 10, slot: mainhand}
+      - {atributo: attack_speed, valor: -3.2, slot: mainhand}
+    poderes:
+      - {tipo: aturdir, valor: 1.5, probabilidad: 0.25}
+      - {tipo: empuje, valor: 1.5}
+
+  talisman_brasa:
+    material: MAGMA_CREAM
+    nombre: "<gold>Talismán de Brasa"
+    lore: ["<gray>Llévalo en la mano izquierda:", "<gray>calor de una torre muy alta."]
+    brillo: true
+    atributos:
+      - {atributo: max_health, valor: 2, slot: offhand}
+      - {atributo: attack_damage, valor: 1, slot: offhand}
+
+  vela_astral:
+    material: PURPLE_CANDLE
+    nombre: "<light_purple><bold>Vela Astral"
+    lore: ["<gray>Su luz muestra lo que pasó por aquí", "<gray>y ya no está. Llévala en la mano."]
+    brillo: true
+    accion: vela
+
+  frasco_rocio:
+    material: HONEY_BOTTLE
+    nombre: "<green>Frasco de Rocío"
+    lore: ["<gray>Clic derecho: cura <white>5 corazones<gray>.", "<dark_gray>Espera 15 s"]
+    usar: ["curar 10"]
+    espera: 15
+
+  te_vigia:
+    material: BEETROOT_SOUP
+    nombre: "<aqua>Té del Vigía"
+    lore: ["<gray>Clic derecho: ves en la oscuridad 4 min", "<gray>y caminas ligero 1 min."]
+    usar: ["efecto night_vision 240 1", "efecto speed 60 1"]
+
+  bomba_luz:
+    material: FIREWORK_STAR
+    nombre: "<yellow>Bomba de Luz"
+    lore: ["<gray>Clic derecho: un fogonazo a tu alrededor.", "<gray>Quema a los no muertos y delata al resto."]
+    brillo: true
+    usar: ["luz_sagrada 8 14"]
+    espera: 4
+
+  gancho_viento:
+    material: FEATHER
+    nombre: "<aqua><bold>Gancho de Viento"
+    lore: ["<gray>Clic derecho: te lanza hacia donde miras.", "<gray>No se gasta. <dark_gray>Espera 8 s"]
+    brillo: true
+    usar: ["impulso 1.4"]
+    espera: 8
+    se-gasta: false
+
+  varilla_zahori:
+    material: LIGHTNING_ROD
+    nombre: "<gold><bold>Varilla del Zahorí"
+    lore: ["<gray>Clic derecho: señala el mineral más cercano", "<gray>a 14 bloques (prefiere lo valioso).", "<gray>No se gasta. <dark_gray>Espera 20 s"]
+    brillo: true
+    usar: ["revelar 14"]
+    espera: 20
+    se-gasta: false
+
+  piedra_iman:
+    material: LODESTONE
+    nombre: "<red><bold>Piedra Imán"
+    lore: ["<gray>Clic derecho: trae a ti todo lo que haya", "<gray>tirado a 14 bloques. No se gasta.", "<dark_gray>Espera 10 s"]
+    usar: ["atraer 14"]
+    espera: 10
+    se-gasta: false
+
+  cebo_dorado:
+    material: GOLDEN_CARROT
+    nombre: "<gold>Cebo Dorado"
+    lore: ["<gray>Clic derecho en un corral: todos los", "<gray>animales cercanos se ponen a criar."]
+    brillo: true
+    usar: ["criar 8"]
+
+  abono_lunar:
+    material: BONE_MEAL
+    nombre: "<blue>Abono Lunar"
+    lore: ["<gray>Clic derecho en un huerto: maduran de golpe", "<gray>los cultivos a 4 bloques."]
+    brillo: true
+    usar: ["crecer 4"]

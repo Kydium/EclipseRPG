@@ -61,6 +61,9 @@ public final class ItemManager implements Listener {
         public String rarity;        // comun, poco_comun, raro, epico, legendario, mitico
         public boolean rpgStyle;     // ocultar los atributos de Minecraft y mostrarlos en español
         public final List<Powers.Power> powers = new ArrayList<>();
+        public final List<String> uses = new ArrayList<>();   // qué hace con clic derecho (Usables)
+        public int cooldown;          // segundos entre usos
+        public boolean consumed = true;
         public int backpack;          // mochila: cuántos huecos tiene (0 = no es mochila)
         public String model;          // modelo de otro objeto (ej. minecraft:brown_bundle)
         public String texture;        // textura: nombre de un modelo de un paquete extra ("Hawkbrand")
@@ -208,7 +211,13 @@ public final class ItemManager implements Listener {
         items.clear();
         YamlConfiguration y = plugin.story().yaml("objetos");
         loadSets(y);
-        ConfigurationSection root = y.getConfigurationSection("items");
+        load(y.getConfigurationSection("items"));
+        // objetos propios que una historia añade a los de su base
+        load(plugin.story().yaml("objetos-extra").getConfigurationSection("items"));
+        plugin.getLogger().info("Objetos cargados: " + items.size());
+    }
+
+    private void load(ConfigurationSection root) {
         if (root == null) return;
         for (String id : root.getKeys(false)) {
             ConfigurationSection s = root.getConfigurationSection(id);
@@ -230,6 +239,9 @@ public final class ItemManager implements Listener {
             ci.rarity = s.getString("rareza");
             ci.rpgStyle = s.getBoolean("estilo-rpg", false);
             ci.action = s.getString("accion");
+            ci.uses.addAll(s.getStringList("usar"));
+            ci.cooldown = Math.max(0, s.getInt("espera", 0));
+            ci.consumed = s.getBoolean("se-gasta", true);
             ci.backpack = Math.max(0, Math.min(10000, s.getInt("mochila", 0)));
             ci.model = s.getString("modelo");
             ci.texture = s.getString("textura");
@@ -263,7 +275,6 @@ public final class ItemManager implements Listener {
             }
             items.put(id, ci);
         }
-        plugin.getLogger().info("Objetos cargados: " + items.size());
     }
 
     public static final Map<String, String> EFFECT_NAMES = Map.ofEntries(
@@ -600,6 +611,11 @@ public final class ItemManager implements Listener {
         ItemStack it = e.getItem();
         String id = idOf(it);
         CustomItem ci = id == null ? null : items.get(id);
+        if (ci != null && !ci.uses.isEmpty()) {
+            e.setCancelled(true);
+            Usables.use(plugin, e.getPlayer(), it, ci);
+            return;
+        }
         if (ci == null || ci.action == null) return;
         e.setCancelled(true);
         Player p = e.getPlayer();

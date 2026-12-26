@@ -52,6 +52,14 @@ public final class QuestManager implements Listener {
     private final DialogUI ui;
     private final QuestExtras extras;
     private QuestActivities activities;
+    private pe.kydium.eclipserpg.quests.play.Plays plays;
+    private SideQuests sides;
+
+    /** Mecánicas propias de las misiones principales. */
+    public pe.kydium.eclipserpg.quests.play.Plays plays() { return plays; }
+
+    /** Encargos secundarios (opcionales, varios a la vez). */
+    public SideQuests sides() { return sides; }
 
     public QuestActivities activities() { return activities; }
 
@@ -66,6 +74,9 @@ public final class QuestManager implements Listener {
         this.activities = new QuestActivities(plugin, this);
         plugin.getServer().getPluginManager().registerEvents(activities, plugin);
         org.bukkit.Bukkit.getPluginManager().registerEvents(extras, plugin);
+        this.plays = new pe.kydium.eclipserpg.quests.play.Plays(plugin, this);
+        org.bukkit.Bukkit.getPluginManager().registerEvents(plays, plugin);
+        this.sides = new SideQuests(plugin, this);
         org.bukkit.Bukkit.getScheduler().runTaskTimer(plugin, this::structureSpawnTick, 80L, 20L);
     }
 
@@ -151,9 +162,22 @@ public final class QuestManager implements Listener {
         actNames.putAll(doc.acts);
         for (pe.kydium.eclipserpg.story.StoryDoc.Mission m : doc.missions) {
             if (m.npc == null) continue;
+            Quest q = build(m);
+            q.number = quests.size() + 1;
+            quests.add(q);
+        }
+        sides.load(doc);
+        toBeContinued = doc.toBeContinued;
+        long roots = quests.stream().filter(x -> x.stage == 1).count();
+        plugin.getLogger().info("Misiones cargadas: " + roots + " (" + quests.size() + " etapas en total) · " + sides.count() + " secundarias");
+    }
+
+    private String toBeContinued;
+
+    /** Convierte una misión del texto en la misión del juego. */
+    Quest build(pe.kydium.eclipserpg.story.StoryDoc.Mission m) {
             Quest q = new Quest();
             q.id = m.id;
-            q.number = quests.size() + 1;
             q.act = m.act;
             q.name = m.name;
             q.npc = m.npc;
@@ -220,10 +244,13 @@ public final class QuestManager implements Listener {
             // una etapa intermedia se cierra sola al cumplir sus objetivos (si no hay que entregar ni responder nada)
             q.auto = !q.isLastStage() && !m.returnTo && q.riddle == null && q.choices.isEmpty()
                     && q.objectives.stream().noneMatch(o -> o.type == Quest.Type.ENTREGAR || o.type == Quest.Type.RESPONDER);
-            quests.add(q);
-        }
-        long roots = quests.stream().filter(x -> x.stage == 1).count();
-        plugin.getLogger().info("Misiones cargadas: " + roots + " (" + quests.size() + " etapas en total)");
+            return q;
+    }
+
+    /** Capítulo por el que va el jugador (si terminó la historia, el último). */
+    public int chapter(Player p) {
+        Quest q = current(p);
+        return q != null ? q.act : quests.isEmpty() ? 0 : quests.get(quests.size() - 1).act;
     }
 
     private static int intOf(Object o, int def) {
@@ -401,6 +428,8 @@ public final class QuestManager implements Listener {
         for (int i = 0; i < q.objectives.size(); i++) {
             Quest.Objective o = q.objectives.get(i);
             if (o.type == Quest.Type.DIMENSION && o.matches(envName(p.getWorld()))) d.questProgress[i] = o.amount;
+            // lo que ya descubriste en la Mesa Astral cuenta
+            if (o.type == Quest.Type.MESA && o.targets.contains("*")) d.questProgress[i] = Math.min(o.amount, plugin.mesa().discovered(p));
         }
         for (String g : q.giveOnAccept) give(p, g);
         extras.onAccept(p, q);
@@ -509,7 +538,7 @@ public final class QuestManager implements Listener {
                     Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(2), Duration.ofMillis(500))));
             Quest next = current(p);
             if (next == null) {
-                Txt.send(p, "<gold><bold>¡Completaste " + plugin.title() + "!");
+                Txt.send(p, toBeContinued == null ? "<gold><bold>¡Completaste " + plugin.title() + "!" : "<gold>" + toBeContinued);
                 return;
             }
             if (next.act != q.act) {
@@ -638,6 +667,7 @@ public final class QuestManager implements Listener {
     }
 
     public void addProgress(Player p, Quest.Type type, String id, int amount, boolean corrupted) {
+        sides.progress(p, type, id, amount, corrupted);
         Quest q = current(p);
         PlayerData d = plugin.data().get(p);
         if (q == null || !d.questAccepted) return;
@@ -754,7 +784,7 @@ public final class QuestManager implements Listener {
         return n;
     }
 
-    private void takeItems(Player p, Quest.Objective o, int amount) {
+    void takeItems(Player p, Quest.Objective o, int amount) {
         ItemStack[] contents = p.getInventory().getContents();
         int left = amount;
         for (int i = 0; i < contents.length && left > 0; i++) {

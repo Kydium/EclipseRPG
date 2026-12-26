@@ -84,7 +84,9 @@ public final class NpcMenu extends Menu {
 
         for (int i = 0; i < npc.services.size() && i < SERVICE_SLOTS.length; i++) {
             String s = npc.services.get(i);
-            if (s.startsWith("tienda:")) {
+            if (s.equals("mesa")) {
+                inventory.setItem(SERVICE_SLOTS[i], icon(Material.ENCHANTING_TABLE, "<light_purple>Mesa Astral", List.of("<gray>Mezcla ingredientes", "<gray>y descubre recetas")));
+            } else if (s.startsWith("tienda:")) {
                 inventory.setItem(SERVICE_SLOTS[i], icon(Material.EMERALD, "<green>Tienda", List.of("<gray>Comprar y vender")));
             } else if (s.equals("contratos")) {
                 inventory.setItem(SERVICE_SLOTS[i], icon(Material.PAPER, "<yellow>Contratos diarios", List.of("<gray>3 encargos por día")));
@@ -110,7 +112,9 @@ public final class NpcMenu extends Menu {
         for (int i = 0; i < SERVICE_SLOTS.length && i < npc.services.size(); i++) {
             if (SERVICE_SLOTS[i] != slot) continue;
             String s = npc.services.get(i);
-            if (s.startsWith("tienda:")) {
+            if (s.equals("mesa")) {
+                plugin.mesa().open(player);
+            } else if (s.startsWith("tienda:")) {
                 plugin.shops().open(player, s.substring(7));
             } else if (s.equals("contratos")) {
                 plugin.contracts().open(player);

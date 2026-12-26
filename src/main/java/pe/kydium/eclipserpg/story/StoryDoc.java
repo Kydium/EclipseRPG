@@ -15,6 +15,8 @@ public final class StoryDoc {
     public String village = "la Aldea";
     public final Map<Integer, String> acts = new TreeMap<>();
     public final Map<String, Npc> npcs = new LinkedHashMap<>();
+    public final java.util.List<Mission> sides = new java.util.ArrayList<>();   // SECUNDARIA
+    public String toBeContinued;   // CONTINUARÁ: lo que se dice al llegar al final de una historia sin terminar
     public final List<Mission> missions = new ArrayList<>();
     public final Map<String, City> cities = new LinkedHashMap<>();
 
@@ -74,6 +76,7 @@ public final class StoryDoc {
         public int level = 1;
         public boolean boss;
         public boolean noDeath;
+        public boolean side;     // encargo secundario
         public int dungeon;
         public String structure; // estructura que se construye al aceptar
         public String event;     // evento del mundo que empieza al aceptar

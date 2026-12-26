@@ -413,7 +413,12 @@ public final class SmokeTest {
                     checkCitiesEnd();
                     checkStructuresEnd();
                     checkGeneratorsEnd();
-                    finish();
+                    stage = 6;
+                    step = 0;
+                }
+                case 6 -> {
+                    if (step++ == 0) checkRenacer();
+                    else finish();
                 }
                 default -> { }
             }
@@ -855,6 +860,70 @@ public final class SmokeTest {
         check(siteFound != null && d >= 445 && d <= 1405, "los tesoros salen lejos de la aldea (" + (int) d + " bloques)");
         if (siteFound == null) return;
         plugin.quests().extras().sites().selfTest(siteFound, this::check);
+    }
+
+    /** La historia "renacer": se lee sin errores, no repite mecánicas y sus sistemas funcionan. */
+    private void checkRenacer() {
+        var st = plugin.story();
+        String before = plugin.getConfig().getString("historia", "eclipse");
+        plugin.getConfig().set("historia", "renacer");
+        plugin.saveConfig();
+        try {
+            var r = plugin.reloadStory(false);
+            for (var pr : r.problems()) plugin.getLogger().info("[PRUEBA] renacer: " + pr);
+            check(r.errors() == 0 && r.doc().missions.size() == 11 && r.doc().sides.size() == 8,
+                    "la historia Renacer se lee (" + r.doc().missions.size() + " etapas, " + r.doc().sides.size() + " secundarias, " + r.errors() + " errores)");
+            // ninguna mecánica principal se repite (recoger y vencer aparte: van dentro de otra etapa)
+            var seen = new java.util.HashMap<String, String>();
+            String twice = null;
+            for (var m : r.doc().missions) for (var o : m.objectives) {
+                if (List.of("TENER", "ENTREGAR", "HABLAR", "MESA").contains(o.type)) continue;
+                String was = seen.put(o.type, m.name + "/" + m.stage);
+                if (was != null) twice = o.type + " en " + was + " y " + m.name + "/" + m.stage;
+            }
+            check(twice == null, "ninguna mecánica principal se repite" + (twice == null ? " (" + seen.keySet() + ")" : ": " + twice));
+            check(plugin.quests().sides().count() == 8 && plugin.quests().total() == 11, "secundarias y principales van por separado");
+            // mesa astral
+            var ms = plugin.mesa();
+            boolean items = true;
+            for (var rc : ms.all()) {
+                for (String part : rc.parts) for (String alt : part.split("\\|")) if (ms.sample(alt) == null) {
+                    items = false;
+                    plugin.getLogger().info("[PRUEBA] ingrediente que no existe: " + alt + " en " + rc.id);
+                }
+                List<String> keys = new ArrayList<>();
+                for (String part : rc.parts) keys.add(part.split("\\|")[0]);
+                java.util.Collections.reverse(keys);
+                if (ms.exact(new ArrayList<>(ms.all()), keys) != rc) {
+                    items = false;
+                    plugin.getLogger().info("[PRUEBA] la receta " + rc.id + " choca con otra");
+                }
+            }
+            check(items && ms.all().size() == 12, "las 12 recetas de la Mesa Astral son distintas y sus ingredientes existen (" + ms.all().size() + ")");
+            check(pe.kydium.eclipserpg.items.MesaManager.overlap(List.of("string", "string", "feather"), List.of("string", "feather", "stone")) == 2
+                    && ms.exact(new ArrayList<>(ms.all()), List.of("string", "feather", "iron_ingot")) == null, "la mesa cuenta bien los ingredientes que encajan");
+            boolean uses = true;
+            for (String id : plugin.items().ids()) for (String u : plugin.items().def(id).uses)
+                uses &= pe.kydium.eclipserpg.items.Usables.KNOWN.contains(u.split(" ")[0]);
+            check(uses && plugin.items().def("hoja_del_alba") != null && plugin.items().def("hoja_estelar") != null, "los objetos propios se suman a los de base");
+            var blade = plugin.items().create("hoja_estelar", 1);
+            for (int i = 0; i < 3; i++) plugin.items().upgrade(blade, plugin.items().maxUpgrade());
+            check(plugin.items().upgradeLevel(blade) == 3, "la hoja forjada nace mejorada (+" + plugin.items().upgradeLevel(blade) + ")");
+            String e1 = pe.kydium.eclipserpg.quests.play.Incendio.selfTest(plugin), e2 = pe.kydium.eclipserpg.quests.play.Forja.selfTest(),
+                    e3 = pe.kydium.eclipserpg.quests.play.Rastro.selfTest();
+            check(e1 == null, "el incendio arde, se extiende con el viento y se apaga" + (e1 == null ? "" : ": " + e1));
+            check(e2 == null, "la forja puntúa el ritmo" + (e2 == null ? "" : ": " + e2));
+            check(e3 == null, "el rastro llega a la cripta y los falsos se apartan" + (e3 == null ? "" : ": " + e3));
+            int gated = 0;
+            for (String s : plugin.shops().ids()) for (var en : plugin.shops().shop(s).entries) if (en.chapter > 1) gated++;
+            check(gated > 80, "las tiendas se abren por capítulos (" + gated + " artículos más adelante)");
+            check(ms.place() != null, "la Mesa Astral está en la aldea");
+        } finally {
+            plugin.getConfig().set("historia", before);
+            plugin.saveConfig();
+            plugin.reloadStory(false);
+        }
+        check(st.id().equals(before) && plugin.quests().total() > 100, "se puede volver a la historia anterior");
     }
 
     private void checkWorldBegin() {

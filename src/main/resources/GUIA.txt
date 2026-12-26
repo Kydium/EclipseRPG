@@ -821,3 +821,39 @@ Tiempos: en "onda" el golpe debe verse a los 0,8 s y en "atraer" el tirón a los
   "flechas" y "cadenas" a los 0,6 s, "invocar" a los 0,8 s, "rayo", "efecto" y "fuego" a los 0,5 s y en "embestida" sale corriendo al segundo.
 Mientras dura la animación de una habilidad el jefe no camina (menos en salto, embestida, teleporte y clones).
 Ejemplos incluidos: todos los jefes de Crónicas del Eclipse y de Las Siete Coronas.
+
+---------------------------------------------------------------------
+ CRÓNICAS DEL ECLIPSE: RENACER (la historia principal, rehecha)
+---------------------------------------------------------------------
+Está en historias/renacer/ y se juega con:   /historia usar renacer confirmar
+Tu avance en la otra historia queda guardado; nivel, dinero y objetos no cambian.
+Volver a la de antes:   /historia usar eclipse confirmar
+Regla: ninguna misión principal repite mecánica. Por ahora trae el capítulo 1; los demás se
+añaden con cada versión y sigues desde donde te quedaste. Si cambias un archivo tuyo, no se
+pisa: la versión nueva queda al lado con el final .nuevo
+
+OBJETIVOS NUEVOS (también sirven en tus historias):
+  objetivo: apaga el incendio de la aldea          fuego que avanza con el viento; cubos y calderos
+  objetivo: forja a golpes la hoja estelar         golpear al ritmo; mejor ritmo = nace con más mejoras
+  objetivo: sigue el rastro de X                   huellas que se ven a la luz de la vela_astral, hasta la mazmorra del acto
+                                                   (con "oleadas:" eliges qué enemigo te persigue)
+  objetivo: descubre 2 recetas en la mesa astral   ·   objetivo: fabrica la vela astral en la mesa astral
+
+SECUNDARIAS: encargos opcionales, hasta 5 a la vez, cada uno una sola vez. Se abren con su acto.
+  SECUNDARIA Sopa para veinte
+    npc: tula
+    dice: ...
+    objetivo: entrega 8 carrot | Entrega 8 zanahorias
+    premio: 250 xp, 40 soles
+  Valen los objetivos de recoger, vencer, fundir, pescar, hablar, explorar y la mesa astral.
+  El NPC lleva un ! azul si tiene uno y verde si ya puedes entregarlo. Lista: menú (G) > Encargos.
+
+MESA ASTRAL (avanzado/mesa.yml): el NPC necesita  servicio: mesa astral
+  Se ponen de 2 a 5 ingredientes; si no es una receta, dice cuántos van juntos, quema uno y deja
+  Polvo Astral (el objeto tiene que llamarse polvo_astral). 3 de polvo revelan un ingrediente.
+
+OBJETOS CON CLIC DERECHO (objetos.yml):   usar: ["curar 10", "efecto speed 60 1"]   espera: 15   se-gasta: false
+  curar · efecto · impulso · revelar (minerales) · luz_sagrada · criar · crecer · atraer
+avanzado/objetos-extra.yml: objetos que se suman a los de objetos.yml.
+TIENDAS: un artículo con  capitulo: 3  se ve con candado hasta llegar a ese capítulo.
+CONTINUARÁ: texto   (arriba de la historia) se muestra al llegar al final si aún no está terminada.
