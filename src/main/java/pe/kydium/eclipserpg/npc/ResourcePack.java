@@ -95,9 +95,39 @@ public final class ResourcePack implements Listener {
 
     // ---------------------------------------------------------------- armar
 
+    private AuraPack auras;
+    private String aurasOf;
+    private AuraPack.Source reading;
+
+    /** El dibujo del aura de las armas: se calcula una vez y se guarda mientras no cambien los paquetes extra. */
+    private void prepareAuras(AuraPack.Source source) throws IOException {
+        reading = source;
+        if (auras != null && extras.signature().equals(aurasOf)) return;
+        byte[] v = resource("motor/aura/vanilla.json");
+        auras = new AuraPack(com.google.gson.JsonParser.parseString(new String(v, StandardCharsets.UTF_8)).getAsJsonObject(), new AuraPack.Source() {
+            @Override
+            public com.google.gson.JsonObject model(String path) {
+                return reading.model(path);
+            }
+
+            @Override
+            public java.awt.image.BufferedImage texture(String path) {
+                return reading.texture(path);
+            }
+        });
+        aurasOf = extras.signature();
+    }
+
+    private com.google.gson.JsonElement glow(org.bukkit.Material m, com.google.gson.JsonElement model) {
+        return auras != null && pe.kydium.eclipserpg.items.ItemManager.isWeapon(m) ? auras.with(model) : model;
+    }
+
     /** Arma el .zip con todas las skins. Se llama al iniciar y al recargar la historia. */
     public void rebuild() {
-        try (ByteArrayOutputStream bout = new ByteArrayOutputStream(); ZipOutputStream z = new ZipOutputStream(bout)) {
+        try (ByteArrayOutputStream bout = new ByteArrayOutputStream(); ZipOutputStream z = new ZipOutputStream(bout);
+             ExtraPacks.Reader reader = extras.reader()) {
+            if (plugin.getConfig().getBoolean("mejoras.aura", true)) prepareAuras(reader);
+            else auras = null;
             put(z, "pack.mcmeta", resource("motor/pack.mcmeta"));
             // HUD: moneda y letra desplazada para mostrar el dinero junto a la barra rápida
             put(z, "assets/eclipse/font/hud.json", resource("motor/hud/hud.json"));
@@ -149,7 +179,7 @@ public final class ResourcePack implements Listener {
                     String path = ExtraPacks.variantPath(b.getKey(), en.getKey());
                     if (!variants.add(path)) continue;
                     com.google.gson.JsonObject def = new com.google.gson.JsonObject();
-                    def.add("model", b.getValue());
+                    def.add("model", glow(org.bukkit.Material.matchMaterial(b.getKey()), b.getValue()));
                     put(z, "assets/eclipse/items/" + path + ".json", def.toString().getBytes(StandardCharsets.UTF_8));
                 }
             // objetos con "textura:" que usan un modelo de un paquete extra
@@ -163,9 +193,26 @@ public final class ResourcePack implements Listener {
                     continue;
                 }
                 com.google.gson.JsonObject def = new com.google.gson.JsonObject();
-                def.add("model", model);
+                def.add("model", glow(plugin.items().upKind(new org.bukkit.inventory.ItemStack(ci.material)) == null && !ci.powers.isEmpty() ? org.bukkit.Material.IRON_SWORD : ci.material, model));
                 put(z, "assets/eclipse/items/" + modelKey(id) + ".json", def.toString().getBytes(StandardCharsets.UTF_8));
                 itemModels.add(id);
+            }
+            // aura: las armas de Minecraft (o como las deje el paquete extra) con su halo, y todos los halos usados
+            if (auras != null) {
+                int w = 0;
+                for (org.bukkit.Material m : org.bukkit.Material.values()) {
+                    if (m.isLegacy() || !m.isItem() || !pe.kydium.eclipserpg.items.ItemManager.isWeapon(m)) continue;
+                    String base = m.getKey().getKey();
+                    com.google.gson.JsonObject def = extras.itemDef(base);
+                    if (def == null) def = auras.vanillaItem(base);
+                    if (def == null) continue;
+                    def.add("model", auras.with(def.get("model")));
+                    put(z, "assets/minecraft/items/" + base + ".json", def.toString().getBytes(StandardCharsets.UTF_8));
+                    w++;
+                }
+                for (Map.Entry<String, byte[]> f : new java.util.TreeMap<>(auras.files).entrySet()) put(z, f.getKey(), f.getValue());
+                plugin.getLogger().info("Aura de las armas: " + w + " armas, " + (auras.flat + auras.solid) + " modelos con halo"
+                        + (auras.failed > 0 ? ", " + auras.failed + " sin halo" : ""));
             }
             int n = 0;
             for (Map.Entry<String, File> e : plugin.story().skins().entrySet()) {

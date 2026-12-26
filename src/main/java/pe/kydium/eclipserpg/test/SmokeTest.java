@@ -923,6 +923,31 @@ public final class SmokeTest {
                     && pe.kydium.eclipserpg.items.WeaponAura.color(5).getGreen() > 200 && pe.kydium.eclipserpg.items.WeaponAura.color(7).getBlue() == 255
                     && pe.kydium.eclipserpg.items.WeaponAura.color(8).getRed() == 255 && !pe.kydium.eclipserpg.items.WeaponAura.color(10).equals(pe.kydium.eclipserpg.items.WeaponAura.color(9)),
                     "el aura del arma cambia de color en +1, +6, +8 y +10");
+            // el aura va en el paquete y el arma lleva su color
+            var aw = new org.bukkit.inventory.ItemStack(org.bukkit.Material.DIAMOND_SWORD);
+            for (int i = 0; i < 6; i++) plugin.items().upgrade(aw, 10);
+            var cmd = aw.getItemMeta().getCustomModelDataComponent();
+            var ap = new org.bukkit.inventory.ItemStack(org.bukkit.Material.DIAMOND_PICKAXE);
+            plugin.items().upgrade(ap, 10);
+            check(cmd.getFlags().equals(List.of(true)) && cmd.getColors().equals(List.of(pe.kydium.eclipserpg.items.WeaponAura.color(6)))
+                    && !pe.kydium.eclipserpg.items.WeaponAura.apply(plugin, aw) && ap.getItemMeta().getCustomModelDataComponent().getFlags().isEmpty(),
+                    "un arma +6 lleva la marca del aura azul y un pico no");
+            int halos = 0, defs = 0, refs = 0;
+            var names = new java.util.HashMap<String, byte[]>();
+            try (var zi = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(plugin.resourcePack().bytes()))) {
+                for (var ze = zi.getNextEntry(); ze != null; ze = zi.getNextEntry()) names.put(ze.getName(), zi.readAllBytes());
+            } catch (java.io.IOException ex) {
+                plugin.getLogger().warning("[PRUEBA] " + ex);
+            }
+            for (var en : names.entrySet()) {
+                if (en.getKey().startsWith("assets/minecraft/items/")) defs++;
+                if (!en.getKey().startsWith("assets/eclipse/models/item/aura/")) continue;
+                halos++;
+                String tx = com.google.gson.JsonParser.parseString(new String(en.getValue(), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject()
+                        .getAsJsonObject("textures").get("halo").getAsString();
+                if (names.containsKey("assets/eclipse/textures/" + tx.substring(8) + ".png")) refs++;
+            }
+            check(defs == 25 && halos > 30 && refs == halos, "el paquete trae el aura de todas las armas (" + defs + " armas, " + halos + " halos, " + refs + " dibujos)");
             check(ms.place() != null, "la Mesa Astral está en la aldea");
         } finally {
             plugin.getConfig().set("historia", before);

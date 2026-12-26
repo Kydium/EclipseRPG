@@ -549,6 +549,7 @@ public final class ItemManager implements Listener {
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
         pdc.set(Keys.UPGRADE, PersistentDataType.INTEGER, lvl);
         it.setItemMeta(meta);
+        WeaponAura.apply(plugin, it);
         return true;
     }
 

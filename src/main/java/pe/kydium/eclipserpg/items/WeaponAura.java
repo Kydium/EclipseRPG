@@ -2,20 +2,22 @@ package pe.kydium.eclipserpg.items;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
-import org.bukkit.GameMode;
-import org.bukkit.Location;
-import org.bukkit.Particle;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.MainHand;
-import org.bukkit.util.Vector;
+import org.bukkit.persistence.PersistentDataType;
 import pe.kydium.eclipserpg.EclipseRPG;
+import pe.kydium.eclipserpg.util.Keys;
 
-import java.util.concurrent.ThreadLocalRandom;
+import java.util.List;
 
-/** Aura de color alrededor del arma en la mano según su mejora: +1 a +5 verde, +6 y +7 azul, +8 y +9 roja, +10 morada. */
+/**
+ * Aura del arma según su mejora: +1 a +5 verde, +6 y +7 azul, +8 y +9 roja, +10 morada.
+ * El dibujo está en el paquete de recursos (AuraPack); aquí solo se marca el objeto con su color.
+ */
 public final class WeaponAura {
-    private static final double SEE = 32;
+    private static final NamespacedKey MARK = Keys.k("aura");
 
     private WeaponAura() {}
 
@@ -25,36 +27,38 @@ public final class WeaponAura {
                 : lvl <= 9 ? Color.fromRGB(255, 45, 40) : Color.fromRGB(175, 60, 255);
     }
 
-    public static void start(EclipseRPG plugin) {
-        Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            if (!plugin.getConfig().getBoolean("mejoras.aura", true)) return;
-            for (Player p : Bukkit.getOnlinePlayers()) {
-                // invisible o espectador: el aura lo delataría
-                if (p.isDead() || p.isInvisible() || p.getGameMode() == GameMode.SPECTATOR) continue;
-                ItemStack it = p.getInventory().getItemInMainHand();
-                if (plugin.items().upKind(it) != ItemManager.UpKind.WEAPON) continue;
-                int lvl = plugin.items().upgradeLevel(it);
-                Color c = color(lvl);
-                if (c != null) draw(p, c, lvl);
-            }
-        }, 60L, 4L);
+    /** Pone, cambia o quita la marca del aura. true = el objeto cambió. */
+    public static boolean apply(EclipseRPG plugin, ItemStack it) {
+        if (it == null || it.getType().isAir() || !it.hasItemMeta()) return false;
+        boolean on = plugin.getConfig().getBoolean("mejoras.aura", true) && plugin.getConfig().getBoolean("paquete-recursos.activo", true);
+        int lvl = plugin.items().upgradeLevel(it);
+        Color want = on && lvl > 0 && plugin.items().upKind(it) == ItemManager.UpKind.WEAPON ? color(lvl) : null;
+        var meta = it.getItemMeta();
+        var pdc = meta.getPersistentDataContainer();
+        Integer has = pdc.get(MARK, PersistentDataType.INTEGER);
+        if (want == null ? has == null : has != null && has == want.asRGB()) return false;
+        var c = meta.getCustomModelDataComponent();
+        c.setFlags(want == null ? List.of() : List.of(true));
+        c.setColors(want == null ? List.of() : List.of(want));
+        meta.setCustomModelDataComponent(c);
+        if (want == null) {
+            pdc.remove(MARK);
+            meta.setEnchantmentGlintOverride(null);
+        } else {
+            pdc.set(MARK, PersistentDataType.INTEGER, want.asRGB());
+            meta.setEnchantmentGlintOverride(false);   // el brillo morado de los encantamientos ensuciaría el color
+        }
+        it.setItemMeta(meta);
+        return true;
     }
 
-    private static void draw(Player p, Color c, int lvl) {
-        Location l = p.getLocation();
-        double yaw = Math.toRadians(l.getYaw());
-        Vector front = new Vector(-Math.sin(yaw), 0, Math.cos(yaw)), right = new Vector(-Math.cos(yaw), 0, -Math.sin(yaw));
-        double side = p.getMainHand() == MainHand.RIGHT ? 0.38 : -0.38, low = p.isSneaking() ? 0.25 : 0;
-        // de la mano a la punta del arma
-        Location hand = l.clone().add(right.multiply(side)).add(front.clone().multiply(0.3)).add(0, 0.75 - low, 0);
-        ThreadLocalRandom r = ThreadLocalRandom.current();
-        var dust = new Particle.DustOptions(c, lvl >= 10 ? 0.85f : 0.65f);
-        int n = lvl >= 10 ? 4 : lvl >= 6 ? 3 : 2;
-        for (int i = 0; i < n; i++) {
-            double k = r.nextDouble();
-            Location at = hand.clone().add(front.clone().multiply(k * 0.75)).add(0, k * 0.5, 0);
-            for (Player o : p.getWorld().getPlayers())
-                if (o.canSee(p) && o.getLocation().distanceSquared(l) < SEE * SEE) o.spawnParticle(Particle.DUST, at, 1, 0.05, 0.05, 0.05, 0, dust);
-        }
+    /** Las armas mejoradas antes de esta versión reciben su aura al llevarlas en la mano. */
+    public static void start(EclipseRPG plugin) {
+        Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            for (Player p : Bukkit.getOnlinePlayers()) for (EquipmentSlot s : new EquipmentSlot[]{EquipmentSlot.HAND, EquipmentSlot.OFF_HAND}) {
+                ItemStack it = p.getInventory().getItem(s);
+                if (apply(plugin, it)) p.getInventory().setItem(s, it);
+            }
+        }, 60L, 20L);
     }
 }

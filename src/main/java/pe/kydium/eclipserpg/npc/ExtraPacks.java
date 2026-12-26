@@ -91,6 +91,76 @@ public final class ExtraPacks {
         return all;
     }
 
+    /** Definición de cada objeto (iron_sword → items/iron_sword.json) que trae algún paquete; gana el último. */
+    private final Map<String, JsonObject> itemDefs = new HashMap<>();
+    /** "models/item/x.json" o "textures/item/x.png" → dónde está. */
+    private final Map<String, Map.Entry<File, String>> assets = new HashMap<>();
+
+    public JsonObject itemDef(String base) {
+        JsonObject o = itemDefs.get(base);
+        return o == null ? null : o.deepCopy();
+    }
+
+    /** Lector de modelos y texturas de los paquetes, para dibujar el aura. Hay que cerrarlo. */
+    public final class Reader implements AuraPack.Source, AutoCloseable {
+        private final Map<File, ZipFile> open = new HashMap<>();
+
+        private byte[] read(String path) {
+            Map.Entry<File, String> at = assets.get(path);
+            if (at == null) return null;
+            try {
+                ZipFile z = open.get(at.getKey());
+                if (z == null) open.put(at.getKey(), z = new ZipFile(at.getKey()));
+                try (InputStream in = z.getInputStream(z.getEntry(at.getValue()))) {
+                    return in.readAllBytes();
+                }
+            } catch (IOException e) {
+                return null;
+            }
+        }
+
+        @Override
+        public JsonObject model(String path) {
+            byte[] b = read("models/" + path + ".json");
+            try {
+                return b == null ? null : JsonParser.parseString(new String(b, StandardCharsets.UTF_8).replace("\uFEFF", "")).getAsJsonObject();
+            } catch (RuntimeException e) {
+                return null;
+            }
+        }
+
+        @Override
+        public java.awt.image.BufferedImage texture(String path) {
+            byte[] b = read("textures/" + path + ".png");
+            try {
+                return b == null ? null : javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(b));
+            } catch (IOException e) {
+                return null;
+            }
+        }
+
+        @Override
+        public void close() {
+            for (ZipFile z : open.values()) try {
+                z.close();
+            } catch (IOException ignored) {
+                // solo lectura
+            }
+            open.clear();
+        }
+    }
+
+    public Reader reader() {
+        return new Reader();
+    }
+
+    /** Cambia cuando cambian los paquetes. */
+    public String signature() {
+        StringBuilder b = new StringBuilder();
+        for (Pack p : packs) b.append(p.sha1()).append(';');
+        return b.toString();
+    }
+
     public void scanModels() {
         modelPack = null;
         File f = plugin.bossModels() == null ? null : plugin.bossModels().pack();
@@ -109,6 +179,8 @@ public final class ExtraPacks {
         equipment.clear();
         entityTextures.clear();
         namesByBase.clear();
+        itemDefs.clear();
+        assets.clear();
         File dir = folder();
         if (!dir.isDirectory()) {
             dir.mkdirs();
@@ -189,6 +261,8 @@ public final class ExtraPacks {
                     ZipEntry e = en.nextElement();
                     String n = e.getName();
                     if (e.isDirectory()) continue;
+                    String ap = root + "assets/minecraft/";
+                    if (n.startsWith(ap + "models/item/") || n.startsWith(ap + "textures/item/")) assets.put(n.substring(ap.length()), Map.entry(f, n));
                     if (n.startsWith(tp) && n.endsWith(".png") && !n.startsWith(tp + "equipment/")) {
                         entityTextures.add(n.substring(tp.length()));
                         continue;
@@ -202,6 +276,7 @@ public final class ExtraPacks {
             for (Map.Entry<String, ZipEntry> e : items.entrySet()) {
                 try (InputStream in = z.getInputStream(e.getValue()); var r = new InputStreamReader(in, StandardCharsets.UTF_8)) {
                     JsonElement root = JsonParser.parseReader(r);
+                    if (root.isJsonObject() && root.getAsJsonObject().has("model")) itemDefs.put(e.getKey(), root.getAsJsonObject());
                     walk(root, e.getKey());
                 } catch (Exception ignored) {
                     // json roto: se salta

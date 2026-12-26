@@ -859,4 +859,5 @@ TIENDAS: un artículo con  capitulo: 3  se ve con candado hasta llegar a ese cap
 CONTINUARÁ: texto   (arriba de la historia) se muestra al llegar al final si aún no está terminada.
 
 AURA DE LAS ARMAS: el arma mejorada brilla en tu mano: +1 a +5 verde · +6 y +7 azul · +8 y +9 rojo · +10 morado.
-Se quita en config.yml > mejoras > aura: false. Invisible no se ve, para que no te delate.
+El halo va en el paquete de recursos y calca la forma del arma, también con texturas de paquetes extra. Quien rechace
+el paquete no lo ve. Se quita en config.yml > mejoras > aura: false (y reiniciar).
