@@ -1292,6 +1292,17 @@ public final class SmokeTest {
         } catch (Throwable t) {
             plugin.getLogger().info("[PRUEBA] datapacks: " + t);
         }
+        // En un mundo nuevo el menú G todavía no existe: una recarga de datos no debe dejar su etiqueta
+        // rota, porque entonces ningún jugador puede entrar ("Unbound tags in registry ... dialog").
+        try {
+            Bukkit.reloadData();
+            var dialogs = io.papermc.paper.registry.RegistryAccess.registryAccess().getRegistry(io.papermc.paper.registry.RegistryKey.DIALOG);
+            var quick = io.papermc.paper.registry.tag.TagKey.create(io.papermc.paper.registry.RegistryKey.DIALOG, net.kyori.adventure.key.Key.key("minecraft", "quick_actions"));
+            int size = dialogs.getTag(quick).values().size();
+            check(true, "tras recargar datos los jugadores pueden entrar (etiqueta de la tecla G con " + size + " menús)");
+        } catch (Throwable t) {
+            check(false, "tras recargar datos los jugadores pueden entrar (etiqueta de la tecla G rota: " + t + ")");
+        }
         check(plugin.hotkeys().datapackActive(), "el paquete de la tecla G está activo");
         // los diálogos de un paquete nuevo se cargan recién al reiniciar: en un mundo de prueba recién creado solo se revisa el archivo
         java.io.File menu = new java.io.File(pe.kydium.eclipserpg.menu.HotkeyMenu.levelDir(), "datapacks/eclipse_atajos/data/eclipse/dialog/menu.json");
