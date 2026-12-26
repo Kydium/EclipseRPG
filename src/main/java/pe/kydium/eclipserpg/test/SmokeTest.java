@@ -917,6 +917,12 @@ public final class SmokeTest {
             int gated = 0;
             for (String s : plugin.shops().ids()) for (var en : plugin.shops().shop(s).entries) if (en.chapter > 1) gated++;
             check(gated > 80, "las tiendas se abren por capítulos (" + gated + " artículos más adelante)");
+            var aura = new java.util.LinkedHashSet<org.bukkit.Color>();
+            for (int i = 1; i <= 10; i++) aura.add(pe.kydium.eclipserpg.items.WeaponAura.color(i));
+            check(aura.size() == 4 && pe.kydium.eclipserpg.items.WeaponAura.color(0) == null
+                    && pe.kydium.eclipserpg.items.WeaponAura.color(5).getGreen() > 200 && pe.kydium.eclipserpg.items.WeaponAura.color(7).getBlue() == 255
+                    && pe.kydium.eclipserpg.items.WeaponAura.color(8).getRed() == 255 && !pe.kydium.eclipserpg.items.WeaponAura.color(10).equals(pe.kydium.eclipserpg.items.WeaponAura.color(9)),
+                    "el aura del arma cambia de color en +1, +6, +8 y +10");
             check(ms.place() != null, "la Mesa Astral está en la aldea");
         } finally {
             plugin.getConfig().set("historia", before);

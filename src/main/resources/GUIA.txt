@@ -857,3 +857,6 @@ OBJETOS CON CLIC DERECHO (objetos.yml):   usar: ["curar 10", "efecto speed 60 1"
 avanzado/objetos-extra.yml: objetos que se suman a los de objetos.yml.
 TIENDAS: un artículo con  capitulo: 3  se ve con candado hasta llegar a ese capítulo.
 CONTINUARÁ: texto   (arriba de la historia) se muestra al llegar al final si aún no está terminada.
+
+AURA DE LAS ARMAS: el arma mejorada brilla en tu mano: +1 a +5 verde · +6 y +7 azul · +8 y +9 rojo · +10 morado.
+Se quita en config.yml > mejoras > aura: false. Invisible no se ve, para que no te delate.

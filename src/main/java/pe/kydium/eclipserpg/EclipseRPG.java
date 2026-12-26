@@ -214,6 +214,7 @@ public final class EclipseRPG extends JavaPlugin {
         }
 
         items.startHeldEffectTask();
+        pe.kydium.eclipserpg.items.WeaponAura.start(this);
         mobs.startBarTask();
         mobs.startRegenTask();
         bossAbilities = new pe.kydium.eclipserpg.mobs.BossAbilities(this, mobs);
