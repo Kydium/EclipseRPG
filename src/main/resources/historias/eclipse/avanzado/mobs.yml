@@ -221,6 +221,7 @@ mobs:
     soles: 10
   bruja_dunas:
     tipo: evoker
+    modelo: bruja_dunas
     nombre: "<red><bold>Bruja de las Dunas"
     jefe: true
     color-barra: YELLOW
@@ -266,7 +267,8 @@ mobs:
     soles: 12
     equipo: {mano: STONE_SWORD}
   senor_brasas:
-    tipo: magma_cube
+    tipo: ravager
+    modelo: senor_brasas
     nombre: "<red><bold>Señor de Brasas"
     jefe: true
     color-barra: RED
@@ -312,7 +314,8 @@ mobs:
     soles: 14
     equipo: {mano: BOW}
   viento_encadenado:
-    tipo: breeze
+    tipo: ravager
+    modelo: viento_encadenado
     nombre: "<red><bold>Viento Encadenado"
     jefe: true
     color-barra: GREEN
@@ -321,7 +324,7 @@ mobs:
     armadura: 16
     dureza: 8
     resistencia-empuje: 1
-    escala: 1.8
+    escala: 1.5
     velocidad: 0.1
     aura: CLOUD
     xp: 8400
@@ -355,6 +358,7 @@ mobs:
     efectos: ["invisibility:0"]
   sombra_velkar:
     tipo: warden
+    modelo: sombra_velkar
     nombre: "<dark_purple><bold>Sombra de Velkar"
     jefe: true
     color-barra: PURPLE
@@ -363,7 +367,7 @@ mobs:
     armadura: 18
     dureza: 10
     resistencia-empuje: 1
-    escala: 1.1
+    escala: 1.2
     velocidad: 0.1
     aura: SCULK_SOUL
     xp: 9600
@@ -402,6 +406,7 @@ mobs:
     soles: 18
   rey_ceniza:
     tipo: piglin_brute
+    modelo: rey_ceniza
     nombre: "<dark_red><bold>Rey de Ceniza"
     jefe: true
     color-barra: RED
@@ -410,7 +415,7 @@ mobs:
     armadura: 20
     dureza: 10
     resistencia-empuje: 1
-    escala: 1.8
+    escala: 1.7
     velocidad: 0.1
     aura: FLAME
     xp: 10800
@@ -446,7 +451,8 @@ mobs:
     xp: 46
     soles: 20
   guardian_eclipse:
-    tipo: wither
+    tipo: ravager
+    modelo: guardian_eclipse
     nombre: "<black><bold>Guardián del Eclipse"
     jefe: true
     color-barra: PURPLE
@@ -455,7 +461,7 @@ mobs:
     armadura: 20
     dureza: 12
     resistencia-empuje: 1
-    escala: 1.3
+    escala: 1.5
     aura: SOUL_FIRE_FLAME
     xp: 16000
     soles: 5000

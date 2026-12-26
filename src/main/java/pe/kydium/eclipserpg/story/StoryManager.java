@@ -33,12 +33,29 @@ public final class StoryManager {
 
     /** Archivos de la historia de ejemplo que trae el plugin. */
     private static final String[] CORONAS = {"historia.txt", "avanzado/objetos.yml", "avanzado/mobs.yml", "avanzado/tiendas.yml",
-            "avanzado/mazmorras.yml", "avanzado/mundo.yml", "skins/LEEME.txt", "modelos/golem_bronce.bbmodel"};
+            "avanzado/mazmorras.yml", "avanzado/mundo.yml", "skins/LEEME.txt", "modelos/golem_bronce.bbmodel",
+            "modelos/pastor_huesos.bbmodel",
+            "modelos/bestia_fresno.bbmodel",
+            "modelos/madre_mareas.bbmodel",
+            "modelos/rey_escarcha.bbmodel",
+            "modelos/faraon_velado.bbmodel",
+            "modelos/reina_cienaga.bbmodel",
+            "modelos/sacerdote_jaguar.bbmodel",
+            "modelos/senor_magma.bbmodel",
+            "modelos/el_que_escucha.bbmodel",
+            "modelos/caballero_sin_rostro.bbmodel",
+            "modelos/rey_sin_rostro.bbmodel"};
 
     private static final String[] BUNDLED = {"historia.txt", "avanzado/objetos.yml", "avanzado/mobs.yml",
             "avanzado/tiendas.yml", "avanzado/contratos.yml", "avanzado/mazmorras.yml", "avanzado/mundo.yml", "avanzado/estructuras.yml", "avanzado/bloques.yml", "skins/LEEME.txt",
             "modelos/rondador_podrido.bbmodel", "modelos/capataz_hueso.bbmodel",
-            "modelos/heraldo_mancha.bbmodel", "modelos/ahogado_coronado.bbmodel"};
+            "modelos/heraldo_mancha.bbmodel", "modelos/ahogado_coronado.bbmodel",
+            "modelos/bruja_dunas.bbmodel",
+            "modelos/senor_brasas.bbmodel",
+            "modelos/viento_encadenado.bbmodel",
+            "modelos/sombra_velkar.bbmodel",
+            "modelos/rey_ceniza.bbmodel",
+            "modelos/guardian_eclipse.bbmodel"};
 
     /** Lugares de la aldea donde se pueden poner NPCs (vienen del plano). */
     public static final List<String> PLACES = List.of("casa", "cuartel", "herreria", "tienda", "biblioteca", "mapas", "torre",

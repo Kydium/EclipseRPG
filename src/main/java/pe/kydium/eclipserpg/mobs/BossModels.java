@@ -16,6 +16,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
+import org.bukkit.event.entity.EntitySpellCastEvent;
 import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.persistence.PersistentDataType;
 import pe.kydium.eclipserpg.EclipseRPG;
@@ -71,7 +72,7 @@ public final class BossModels implements Listener {
 
     /** Ticks entre el inicio de la animación y el golpe: el efecto de la habilidad espera a que se vea. */
     private static final Map<String, Integer> IMPACT = Map.of("ONDA", 16, "ATRAER", 25, "FLECHAS", 12, "CADENAS", 12, "INVOCAR", 16,
-            "RAYO", 10, "EFECTO", 10);
+            "RAYO", 10, "EFECTO", 10, "FUEGO", 10);
     /** Habilidades en las que el jefe se mueve: no se le deja quieto. */
     private static final Set<String> MOVING = Set.of("SALTO", "EMBESTIDA", "TELEPORTE", "CLONES");
 
@@ -277,6 +278,16 @@ public final class BossModels implements Listener {
         if (d == null || d.model == null) return;
         if (busyUntil.getOrDefault(le.getUniqueId(), 0L) > System.currentTimeMillis()) return;
         if (!play(le, d, "disparo", 1f, false)) play(le, d, "attack", ATTACK_SPEED, false);
+    }
+
+    /** Hechizos propios del mob (los colmillos del invocador): si no, saldrían sin ningún gesto. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onSpell(EntitySpellCastEvent e) {
+        if (engine == null || !(e.getEntity() instanceof LivingEntity le)) return;
+        MobManager.MobDef d = look(le);
+        if (d == null || d.model == null) return;
+        if (busyUntil.getOrDefault(le.getUniqueId(), 0L) > System.currentTimeMillis()) return;
+        play(le, d, "attack", ATTACK_SPEED, false);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

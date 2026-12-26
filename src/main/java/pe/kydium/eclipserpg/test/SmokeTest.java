@@ -29,6 +29,8 @@ import java.util.UUID;
  */
 public final class SmokeTest {
 
+    private static final String[] CORONAS_MODELS = {"golem_bronce", "pastor_huesos", "bestia_fresno", "madre_mareas", "rey_escarcha", "faraon_velado", "reina_cienaga", "sacerdote_jaguar", "senor_magma", "el_que_escucha", "caballero_sin_rostro", "rey_sin_rostro"};
+
     private final EclipseRPG plugin;
     private final List<String> fails = new ArrayList<>();
     private int ticks;
@@ -415,10 +417,15 @@ public final class SmokeTest {
             if (Boolean.getBoolean("eclipse.prueba.modelos")) fail("BetterModel está instalado pero el plugin no se conectó");
             return;
         }
-        java.io.File f = new java.io.File(plugin.story().folder(), "modelos/golem_bronce.bbmodel");
-        try (var in = plugin.getResource("historias/coronas/modelos/golem_bronce.bbmodel")) {
-            java.nio.file.Files.createDirectories(f.getParentFile().toPath());
-            java.nio.file.Files.copy(in, f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        // los modelos de Las Siete Coronas se prueban prestados en esta historia
+        try {
+            for (String id : CORONAS_MODELS) {
+                java.io.File f = new java.io.File(plugin.story().folder(), "modelos/" + id + ".bbmodel");
+                java.nio.file.Files.createDirectories(f.getParentFile().toPath());
+                try (var in = plugin.getResource("historias/coronas/modelos/" + id + ".bbmodel")) {
+                    java.nio.file.Files.copy(in, f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+            }
         } catch (Exception ex) {
             fail("no se pudo copiar el modelo de prueba: " + ex);
         }
@@ -439,7 +446,7 @@ public final class SmokeTest {
         }
         check(n == 10, "el gólem trae sus 10 animaciones (" + an.toString().trim() + ")");
         // los jefes de Eclipse con modelo: cada habilidad suya debe tener su animación
-        for (String id : new String[]{"rondador_podrido", "capataz_hueso", "heraldo_mancha", "ahogado_coronado"}) {
+        for (String id : new String[]{"rondador_podrido", "capataz_hueso", "heraldo_mancha", "ahogado_coronado", "bruja_dunas", "senor_brasas", "viento_encadenado", "sombra_velkar", "rey_ceniza", "guardian_eclipse"}) {
             var bd = plugin.mobs().def(id);
             StringBuilder lack = new StringBuilder();
             if (bd == null || !id.equals(bd.model) || !en.has(id)) lack.append("modelo");
@@ -486,7 +493,21 @@ public final class SmokeTest {
         var cy = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(
                 plugin.getResource("historias/coronas/avanzado/mobs.yml"), java.nio.charset.StandardCharsets.UTF_8));
         check("golem_bronce".equals(cy.getString("mobs.golem_bronce.modelo")), "el Gólem de Bronce de Las Siete Coronas usa su modelo");
-        java.nio.file.Files.deleteIfExists(new java.io.File(plugin.story().folder(), "modelos/golem_bronce.bbmodel").toPath());
+        for (String id : CORONAS_MODELS) {
+            var sec = cy.getConfigurationSection("mobs." + id);
+            StringBuilder lack = new StringBuilder();
+            if (sec == null || !id.equals(sec.getString("modelo")) || !en.has(id)) lack.append("modelo");
+            else {
+                for (String a : new String[]{"idle", "walk", "attack", "sobrecarga", "spawn", "death"}) if (en.length(id, a) <= 0) lack.append(a).append(' ');
+                for (var ab : sec.getMapList("habilidades")) {
+                    String t = String.valueOf(ab.get("tipo"));
+                    if (en.length(id, t.toLowerCase(java.util.Locale.ROOT)) <= 0) lack.append(t).append(' ');
+                }
+            }
+            check(lack.isEmpty(), "Coronas · " + id + " tiene su modelo 3D y una animación por habilidad" + (lack.isEmpty() ? "" : " · falta: " + lack));
+            java.nio.file.Files.deleteIfExists(new java.io.File(plugin.story().folder(), "modelos/" + id + ".bbmodel").toPath());
+        }
+        check(en.length("pastor_huesos", "disparo") > 0 && en.length("rey_escarcha", "disparo") > 0, "los jefes arqueros tienen animación de disparo");
         check(bm.sync(), "al quitar el modelo de la historia también se quita de BetterModel");
     }
 
