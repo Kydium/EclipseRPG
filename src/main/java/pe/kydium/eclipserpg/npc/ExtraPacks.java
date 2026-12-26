@@ -121,16 +121,7 @@ public final class ExtraPacks {
 
         @Override
         public JsonObject model(String path) {
-            return json("models/" + path + ".json");
-        }
-
-        @Override
-        public JsonObject equipment(String name) {
-            return json("equipment/" + name + ".json");
-        }
-
-        private JsonObject json(String file) {
-            byte[] b = read(file);
+            byte[] b = read("models/" + path + ".json");
             try {
                 return b == null ? null : JsonParser.parseString(new String(b, StandardCharsets.UTF_8).replace("\uFEFF", "")).getAsJsonObject();
             } catch (RuntimeException e) {
@@ -157,11 +148,6 @@ public final class ExtraPacks {
             }
             open.clear();
         }
-    }
-
-    /** Aspectos de armadura que traen los paquetes. */
-    public Set<String> equipment() {
-        return equipment;
     }
 
     public Reader reader() {
@@ -276,8 +262,7 @@ public final class ExtraPacks {
                     String n = e.getName();
                     if (e.isDirectory()) continue;
                     String ap = root + "assets/minecraft/";
-                    if (n.startsWith(ap + "models/item/") || n.startsWith(ap + "textures/item/")
-                            || n.startsWith(ap + "equipment/") || n.startsWith(ap + "textures/entity/equipment/humanoid")) assets.put(n.substring(ap.length()), Map.entry(f, n));
+                    if (n.startsWith(ap + "models/item/") || n.startsWith(ap + "textures/item/")) assets.put(n.substring(ap.length()), Map.entry(f, n));
                     if (n.startsWith(tp) && n.endsWith(".png") && !n.startsWith(tp + "equipment/")) {
                         entityTextures.add(n.substring(tp.length()));
                         continue;

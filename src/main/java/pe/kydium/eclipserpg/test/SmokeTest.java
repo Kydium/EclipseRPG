@@ -936,25 +936,10 @@ public final class SmokeTest {
             check(cmd.getFlags().equals(List.of(true)) && cmd.getColors().equals(List.of(pe.kydium.eclipserpg.items.WeaponAura.color(6)))
                     && !pe.kydium.eclipserpg.items.WeaponAura.apply(plugin, aw) && ap.getItemMeta().getCustomModelDataComponent().getFlags().equals(List.of(true)),
                     "las armas y las herramientas mejoradas llevan la marca de su aura");
-            // armadura: teñida del color del aura, y lo sigue estando tras más mejoras; el cuero conserva su tinte
             var ar = new org.bukkit.inventory.ItemStack(org.bukkit.Material.DIAMOND_CHESTPLATE);
-            for (int i = 0; i < 5; i++) plugin.items().upgrade(ar, 10);
-            var c5 = ar.getData(io.papermc.paper.datacomponent.DataComponentTypes.DYED_COLOR);
-            for (int i = 0; i < 3; i++) plugin.items().upgrade(ar, 10);
-            var c8 = ar.getData(io.papermc.paper.datacomponent.DataComponentTypes.DYED_COLOR);
-            ar.setItemMeta(ar.getItemMeta());
-            var again = ar.getData(io.papermc.paper.datacomponent.DataComponentTypes.DYED_COLOR);
-            var le = new org.bukkit.inventory.ItemStack(org.bukkit.Material.LEATHER_CHESTPLATE);
-            var lm = (org.bukkit.inventory.meta.LeatherArmorMeta) le.getItemMeta();
-            lm.setColor(org.bukkit.Color.fromRGB(1, 2, 3));
-            le.setItemMeta(lm);
-            plugin.items().upgrade(le, 10);
-            lm = (org.bukkit.inventory.meta.LeatherArmorMeta) le.getItemMeta();
-            check(c5 != null && c8 != null && again != null && c5.color().equals(pe.kydium.eclipserpg.items.WeaponAura.color(5))
-                    && c8.color().equals(pe.kydium.eclipserpg.items.WeaponAura.color(8)) && again.color().equals(c8.color())
-                    && !pe.kydium.eclipserpg.items.WeaponAura.apply(plugin, ar) && lm.getColor().equals(org.bukkit.Color.fromRGB(1, 2, 3))
-                    && lm.getEquippable().getModel().getKey().startsWith("aura_cuero_"),
-                    "la armadura lleva el color de su aura y el cuero conserva su tinte");
+            for (int i = 0; i < 8; i++) plugin.items().upgrade(ar, 10);
+            check(ar.getItemMeta().getCustomModelDataComponent().getColors().equals(List.of(pe.kydium.eclipserpg.items.WeaponAura.color(8)))
+                    && !ar.getItemMeta().hasEquippable(), "la armadura mejorada lleva su aura y puesta se ve como siempre");
             int halos = 0, defs = 0, refs = 0;
             var names = new java.util.HashMap<String, byte[]>();
             try (var zi = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(plugin.resourcePack().bytes()))) {
@@ -970,16 +955,10 @@ public final class SmokeTest {
                         .getAsJsonObject("textures").get("halo").getAsString();
                 if (names.containsKey("assets/eclipse/textures/" + tx.substring(8) + ".png")) refs++;
             }
-            int rims = 0, wear = 0;
-            for (var en : names.entrySet()) {
-                if (!en.getKey().contains("/equipment/") || !en.getKey().endsWith(".json")) continue;
-                wear++;
-                String js = new String(en.getValue(), java.nio.charset.StandardCharsets.UTF_8);
-                var mt = java.util.regex.Pattern.compile("eclipse:(aura/[a-z0-9_/]+)").matcher(js);
-                while (mt.find()) if (names.containsKey("assets/eclipse/textures/entity/equipment/humanoid/" + mt.group(1) + ".png")
-                        || names.containsKey("assets/eclipse/textures/entity/equipment/humanoid_leggings/" + mt.group(1) + ".png")) rims++;
-            }
-            check(wear == 11 && rims == 21, "la armadura puesta tiene su borde (" + wear + " aspectos, " + rims + " capas)");
+            int wide = 0;
+            for (var en : names.entrySet()) if (en.getKey().startsWith("assets/minecraft/items/")
+                    && new String(en.getValue(), java.nio.charset.StandardCharsets.UTF_8).contains("\"oversized_in_gui\":true")) wide++;
+            check(wide == 77 && names.keySet().stream().noneMatch(k -> k.contains("/equipment/")), "el halo puede salirse de la casilla del inventario (" + wide + ")");
             check(defs == 77 && halos > 80 && refs == halos, "el paquete trae el aura de todo lo que sube de nivel (" + defs + " objetos, " + halos + " halos, " + refs + " dibujos)");
             check(ms.place() != null, "la Mesa Astral está en la aldea");
         } finally {

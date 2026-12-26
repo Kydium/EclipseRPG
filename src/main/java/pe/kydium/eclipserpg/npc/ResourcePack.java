@@ -114,11 +114,6 @@ public final class ResourcePack implements Listener {
             public java.awt.image.BufferedImage texture(String path) {
                 return reading.texture(path);
             }
-
-            @Override
-            public com.google.gson.JsonObject equipment(String name) {
-                return reading.equipment(name);
-            }
         });
         aurasOf = extras.signature();
     }
@@ -128,8 +123,11 @@ public final class ResourcePack implements Listener {
         return pe.kydium.eclipserpg.items.ItemManager.isWeapon(m) || pe.kydium.eclipserpg.items.ItemManager.isArmor(m) || pe.kydium.eclipserpg.items.ItemManager.isTool(m);
     }
 
-    private com.google.gson.JsonElement glow(org.bukkit.Material m, com.google.gson.JsonElement model) {
-        return auras != null && glows(m) ? auras.with(model) : model;
+    /** Definición de un objeto con modelo propio: con su halo si es de los que suben de nivel. */
+    private com.google.gson.JsonObject glow(org.bukkit.Material m, com.google.gson.JsonElement model) {
+        com.google.gson.JsonObject def = new com.google.gson.JsonObject();
+        def.add("model", model);
+        return auras != null && glows(m) ? auras.whole(def) : def;
     }
 
     /** Arma el .zip con todas las skins. Se llama al iniciar y al recargar la historia. */
@@ -188,8 +186,7 @@ public final class ResourcePack implements Listener {
                 for (Map.Entry<String, com.google.gson.JsonElement> b : en.getValue().entrySet()) {
                     String path = ExtraPacks.variantPath(b.getKey(), en.getKey());
                     if (!variants.add(path)) continue;
-                    com.google.gson.JsonObject def = new com.google.gson.JsonObject();
-                    def.add("model", glow(org.bukkit.Material.matchMaterial(b.getKey()), b.getValue()));
+                    com.google.gson.JsonObject def = glow(org.bukkit.Material.matchMaterial(b.getKey()), b.getValue());
                     put(z, "assets/eclipse/items/" + path + ".json", def.toString().getBytes(StandardCharsets.UTF_8));
                 }
             // objetos con "textura:" que usan un modelo de un paquete extra
@@ -202,8 +199,7 @@ public final class ResourcePack implements Listener {
                     if (!extras.packs().isEmpty()) plugin.getLogger().warning("objetos.yml: " + id + " pide la textura \"" + ci.texture + "\" pero ningún paquete extra la tiene.");
                     continue;
                 }
-                com.google.gson.JsonObject def = new com.google.gson.JsonObject();
-                def.add("model", glow(plugin.items().upKind(new org.bukkit.inventory.ItemStack(ci.material)) == null && !ci.powers.isEmpty() ? org.bukkit.Material.IRON_SWORD : ci.material, model));
+                com.google.gson.JsonObject def = glow(plugin.items().upKind(new org.bukkit.inventory.ItemStack(ci.material)) == null && !ci.powers.isEmpty() ? org.bukkit.Material.IRON_SWORD : ci.material, model);
                 put(z, "assets/eclipse/items/" + modelKey(id) + ".json", def.toString().getBytes(StandardCharsets.UTF_8));
                 itemModels.add(id);
             }
@@ -216,25 +212,12 @@ public final class ResourcePack implements Listener {
                     com.google.gson.JsonObject def = extras.itemDef(base);
                     if (def == null) def = auras.vanillaItem(base);
                     if (def == null) continue;
-                    def.add("model", auras.with(def.get("model")));
+                    auras.whole(def);
                     put(z, "assets/minecraft/items/" + base + ".json", def.toString().getBytes(StandardCharsets.UTF_8));
                     w++;
                 }
-                // armadura puesta: borde del color del aura
-                Set<String> looks = new java.util.TreeSet<>(auras.vanillaEquipment());
-                looks.addAll(extras.equipment());
-                looks.remove("leather");
-                for (String look : looks) {
-                    com.google.gson.JsonObject d = auras.equipment(look);
-                    if (d != null) put(z, "assets/minecraft/equipment/" + look + ".json", d.toString().getBytes(StandardCharsets.UTF_8));
-                }
-                for (int lvl : new int[]{1, 6, 8, 10}) {
-                    var c = pe.kydium.eclipserpg.items.WeaponAura.color(lvl);
-                    com.google.gson.JsonObject d = auras.leather(c.asRGB());
-                    if (d != null) put(z, "assets/eclipse/equipment/" + pe.kydium.eclipserpg.items.WeaponAura.leatherLook(c) + ".json", d.toString().getBytes(StandardCharsets.UTF_8));
-                }
                 for (Map.Entry<String, byte[]> f : new java.util.TreeMap<>(auras.files).entrySet()) put(z, f.getKey(), f.getValue());
-                plugin.getLogger().info("Aura de las mejoras: " + w + " objetos, " + (auras.flat + auras.solid) + " modelos con halo, " + auras.worn + " armaduras puestas"
+                plugin.getLogger().info("Aura de las mejoras: " + w + " objetos, " + (auras.flat + auras.solid) + " modelos con halo"
                         + (auras.failed > 0 ? ", " + auras.failed + " sin halo" : ""));
             }
             int n = 0;
