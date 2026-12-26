@@ -41,6 +41,7 @@ public final class SmokeTest {
 
     public SmokeTest(EclipseRPG plugin) {
         this.plugin = plugin;
+        plugin.guard().safeZone = false;   // varias pruebas pelean dentro de la aldea; safeZone() la prueba aparte
     }
 
     public static boolean enabled() {
@@ -1292,6 +1293,7 @@ public final class SmokeTest {
         } catch (Throwable t) {
             plugin.getLogger().info("[PRUEBA] datapacks: " + t);
         }
+        safeZone();
         // En un mundo nuevo el menú G todavía no existe: una recarga de datos no debe dejar su etiqueta
         // rota, porque entonces ningún jugador puede entrar ("Unbound tags in registry ... dialog").
         try {
@@ -1697,5 +1699,38 @@ public final class SmokeTest {
         if (fails.isEmpty()) plugin.getLogger().info("[PRUEBA] RESULTADO: TODO BIEN");
         else plugin.getLogger().severe("[PRUEBA] RESULTADO: " + fails.size() + " FALLOS");
         Bukkit.getScheduler().runTaskLater(plugin, Bukkit::shutdown, 40L);
+    }
+
+    /** La aldea: se puede construir, no aparecen enemigos y los que hay dentro salen. */
+    private void safeZone() {
+        var g = plugin.guard();
+        Location c = plugin.village().center();
+        World w = c.getWorld();
+        g.safeZone = true;
+        try {
+            check(g.inside(c) && g.canBuild(c), "en la aldea se puede romper y construir");
+            check(g.peaceful(c) && !g.peaceful(c.clone().add(plugin.village().radius() + 30, 0, 0)), "la aldea es zona segura y el campo no");
+            var n = w.spawnEntity(c, org.bukkit.entity.EntityType.ZOMBIE, org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.NATURAL);
+            check(!n.isValid(), "un zombi natural no aparece en la aldea");
+            var cow = w.spawnEntity(c, org.bukkit.entity.EntityType.COW, org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.NATURAL);
+            check(cow.isValid(), "los animales sí aparecen en la aldea");
+            cow.remove();
+            var gm = plugin.mobs().spawn("golem_corrompido", c);
+            check(gm != null && gm.isValid() && !g.peaceful(gm.getLocation()), "un enemigo de la historia sale fuera de la aldea");
+            if (gm != null) {
+                gm.teleport(c.clone().add(5, 0, 5));
+                g.sweep(w);
+                check(gm.isValid() && !g.peaceful(gm.getLocation()), "un enemigo de la historia que entra vuelve al borde");
+                gm.remove();
+            }
+            var z = (org.bukkit.entity.LivingEntity) w.spawnEntity(c, org.bukkit.entity.EntityType.HUSK);
+            int npcs = w.getEntitiesByClass(org.bukkit.entity.Mannequin.class).size();
+            g.sweep(w);
+            check(!z.isValid() || !g.peaceful(z.getLocation()), "un monstruo común no se queda dentro de la aldea");
+            check(npcs == w.getEntitiesByClass(org.bukkit.entity.Mannequin.class).size() && npcs > 0, "la limpieza no toca a los " + npcs + " vecinos");
+            z.remove();
+        } finally {
+            g.safeZone = false;
+        }
     }
 }

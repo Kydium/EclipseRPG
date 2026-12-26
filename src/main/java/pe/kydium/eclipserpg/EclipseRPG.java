@@ -44,12 +44,18 @@ public final class EclipseRPG extends JavaPlugin {
     private VillageBuilder village;
     private NpcEntities npcEntities;
     private HotkeyMenu hotkeys;
+    private pe.kydium.eclipserpg.dungeon.VillageGuard guard;
     private pe.kydium.eclipserpg.world.WorldManager world;
     private pe.kydium.eclipserpg.structure.StructureManager structures;
     private pe.kydium.eclipserpg.city.CityManager cities;
     private pe.kydium.eclipserpg.story.StoryManager story;
     private pe.kydium.eclipserpg.npc.ResourcePack resourcePack;
     private pe.kydium.eclipserpg.web.EditorApi editor;
+
+    /** Zona segura de la aldea y las ciudades. */
+    public pe.kydium.eclipserpg.dungeon.VillageGuard guard() {
+        return guard;
+    }
 
     /** Antes se llamaba EclipseRPG: mueve su carpeta (config, historias, jugadores) a la nueva. */
     @Override
@@ -167,7 +173,8 @@ public final class EclipseRPG extends JavaPlugin {
         backpacks = new pe.kydium.eclipserpg.items.Backpacks(this);
         pm.registerEvents(backpacks, this);
         pm.registerEvents(specialBlocks, this);
-        pm.registerEvents(new pe.kydium.eclipserpg.dungeon.VillageGuard(this), this);
+        guard = new pe.kydium.eclipserpg.dungeon.VillageGuard(this);
+        pm.registerEvents(guard, this);
         waystones = new pe.kydium.eclipserpg.world.Waystones(this);
         pm.registerEvents(waystones, this);
         waystones.startTask();

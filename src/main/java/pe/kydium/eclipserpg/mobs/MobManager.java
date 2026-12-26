@@ -285,6 +285,7 @@ public final class MobManager implements Listener {
     public LivingEntity spawn(String id, Location loc, double hpMult, String nameOverride, boolean forceBar) {
         MobDef d = defs.get(id);
         if (d == null || loc.getWorld() == null) return null;
+        if (plugin.guard() != null) loc = plugin.guard().outside(loc, 3);   // en la aldea no sale ningún enemigo
         Entity ent = loc.getWorld().spawnEntity(loc, d.type);
         if (!(ent instanceof LivingEntity le)) {
             ent.remove();

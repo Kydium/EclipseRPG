@@ -87,10 +87,16 @@ public final class RiftManager implements Listener {
         }
         r.tier = maxTier;
         rifts.put(r.id, r);
+        // se pide en la aldea, pero la aldea es zona segura: la Grieta se abre justo fuera
+        org.bukkit.Location out = plugin.guard().peaceful(leader.getLocation()) ? plugin.guard().outside(leader.getLocation(), 16) : null;
         for (UUID u : r.players) {
             playerRift.put(u, r.id);
             Player p = Bukkit.getPlayer(u);
             if (p == null) continue;
+            if (out != null) {
+                p.teleport(plugin.mobs().spawnSpot(out, 3));
+                Txt.send(p, "<dark_purple>La Grieta se abre fuera de la aldea. <gray>No entres en ella hasta terminar: los enemigos no pueden seguirte.");
+            }
             p.showTitle(Title.title(Txt.mm("<dark_purple><bold>¡Se abre una Grieta!"),
                     Txt.mm("<gray>Tier " + r.tier + " · " + waves() + " oleadas"),
                     Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(2), Duration.ofMillis(500))));

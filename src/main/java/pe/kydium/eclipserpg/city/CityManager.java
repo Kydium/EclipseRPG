@@ -97,6 +97,17 @@ public final class CityManager {
         return instance(id) != null;
     }
 
+    /** Círculo de la ciudad donde cae este punto: {x, z, radio}; null si no está en ninguna. */
+    public double[] circle(Location l, int pad) {
+        if (l == null || l.getWorld() == null) return null;
+        for (StructureManager.Inst i : plugin.structures().instances()) {
+            if (!i.id.startsWith(PREFIX) || !i.world.equals(l.getWorld().getName())) continue;
+            double r = Math.max(i.rx, i.rz) + pad, dx = l.getX() - i.x, dz = l.getZ() - i.z;
+            if (dx * dx + dz * dz <= r * r && l.getY() > i.y - 40) return new double[]{i.x, i.z, r};
+        }
+        return null;
+    }
+
     /** ¿Está dentro de alguna ciudad construida? (protección, sin monstruos) */
     public boolean inside(Location l, int pad) {
         if (l == null || l.getWorld() == null) return false;

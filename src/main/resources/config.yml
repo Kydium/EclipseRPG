@@ -178,7 +178,9 @@ grieta:
     10: [enderman_corrompido, piglin_bruto_corrompido, sombra_corrompida]
 
 aldea:
-  indestructible: true          # nadie rompe ni construye en la aldea (los admins en creativo sí)
+  indestructible: true          # explosiones, fuego, endermans y líquidos de fuera no dañan la aldea ni las ciudades
+  construir: true               # los jugadores pueden romper y poner bloques en la aldea (en las otras ciudades no)
+  sin-enemigos: true            # zona segura: dentro no aparecen enemigos y los que llegan vuelven al borde
   margen-proteccion: 6          # bloques extra alrededor del borde de la aldea
   auto: true                    # construir la aldea sola al iniciar un mundo nuevo
   tipo: auto                    # auto (al azar) | chica | mediana | grande | clasica (el plano fijo de antes)

@@ -624,6 +624,10 @@ public final class ItemManager implements Listener {
         if (ci.action.toLowerCase().startsWith("invocar:")) {
             String mob = ci.action.substring(8);
             if (plugin.mobs().def(mob) == null) return;
+            if (plugin.guard().peaceful(p.getLocation())) {
+                Txt.send(p, "<yellow>🛡 La aldea es zona segura: rompe el sello fuera de ella.");
+                return;
+            }
             it.setAmount(it.getAmount() - 1);
             Location at = plugin.mobs().spawnSpot(p.getLocation(), 7);
             p.getWorld().strikeLightningEffect(at);

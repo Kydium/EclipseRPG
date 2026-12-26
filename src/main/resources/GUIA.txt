@@ -592,7 +592,12 @@ el juego te dice exactamente en qué línea.
    Te llega una brújula y el punto dorado te guía.
  • Objetivo:  llega a la ciudad Puerto Bruma
  • En una misión:  ciudad: puerto_bruma   la descubre al aceptar.
- • Son indestructibles como la aldea y no salen monstruos dentro.
+ • No se pueden romper y no hay enemigos dentro.
+
+ LA ALDEA (config.yml → aldea):
+ • construir: true      puedes romper y poner bloques; las explosiones y el fuego no la dañan.
+ • sin-enemigos: true   no aparece ningún enemigo y los que llegan caminando vuelven al borde.
+   Las Grietas se abren fuera y los sellos de jefe se rompen fuera.
 
  PELIGRO DE LAS ESTRUCTURAS (config.yml → estructuras.dificultad):
  cuanto más lejos del spawn, más ☠ (1 a 7): más enemigos, más vida,
