@@ -49,6 +49,7 @@ mobs:
     resistencia-empuje: 1
     escala: 1.6
     velocidad: 0.05
+    modelo: rondador_podrido
     aura: SMOKE
     xp: 1200
     soles: 300
@@ -92,6 +93,7 @@ mobs:
     dureza: 6
     resistencia-empuje: 1
     escala: 1.25
+    modelo: capataz_hueso
     aura: ASH
     xp: 2400
     soles: 600

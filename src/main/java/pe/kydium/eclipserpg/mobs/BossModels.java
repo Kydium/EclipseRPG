@@ -69,7 +69,7 @@ public final class BossModels implements Listener {
     private static final String FOLDER = "aventuramaker";
 
     /** Ticks entre el inicio de la animación y el golpe: el efecto de la habilidad espera a que se vea. */
-    private static final Map<String, Integer> IMPACT = Map.of("ONDA", 16, "ATRAER", 25);
+    private static final Map<String, Integer> IMPACT = Map.of("ONDA", 16, "ATRAER", 25, "FLECHAS", 12, "CADENAS", 12, "INVOCAR", 16);
     /** Habilidades en las que el jefe se mueve: no se le deja quieto. */
     private static final Set<String> MOVING = Set.of("SALTO", "EMBESTIDA", "TELEPORTE", "CLONES");
 
