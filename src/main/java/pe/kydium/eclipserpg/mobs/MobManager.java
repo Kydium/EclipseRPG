@@ -435,7 +435,10 @@ public final class MobManager implements Listener {
             if (Math.abs(dx) < 2 && Math.abs(dz) < 2 && tries < 20) continue;
             int bx = center.getBlockX() + dx;
             int bz = center.getBlockZ() + dz;
-            for (int dy = 6; dy >= -8; dy--) {
+            // la altura más parecida a la del centro primero: así no salen en techos ni murallas
+            for (int k = 0; k <= 16; k++) {
+                int dy = (k % 2 == 1) ? (k + 1) / 2 : -k / 2;
+                if (dy > 6) continue;
                 int by = center.getBlockY() + dy;
                 if (by <= w.getMinHeight() || by + 1 >= w.getMaxHeight()) continue;
                 Block feet = w.getBlockAt(bx, by, bz);

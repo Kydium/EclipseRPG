@@ -61,6 +61,7 @@ public final class SmokeTest {
         else fail(m);
     }
 
+    private int step;
     private double maxTickMs;
     private int slowTicks;
     private boolean modelsBegun;
@@ -76,7 +77,7 @@ public final class SmokeTest {
                     plugin.getLogger().info(String.format(java.util.Locale.ROOT, "[PRUEBA] tick de %.0f ms (etapa %d, segundo %d)", e.getTickDuration(), stage, ticks));
                 if (e.getTickDuration() > 1000) {
                     slowTicks++;
-                    plugin.getLogger().info(String.format(java.util.Locale.ROOT, "[PRUEBA] tick lento: %.0f ms (etapa %d, segundo %d)", e.getTickDuration(), stage, ticks));
+                    plugin.getLogger().info(String.format(java.util.Locale.ROOT, "[PRUEBA] tick lento: %.0f ms (etapa %d, segundo %d, paso " + step + ")", e.getTickDuration(), stage, ticks));
                 }
             }
         }, plugin);
@@ -371,22 +372,25 @@ public final class SmokeTest {
                         wait = 20;
                         return;
                     }
-                    plugin.getLogger().info("[PRUEBA] modelos leídos: " + (plugin.bossModels().active() && plugin.bossModels().engine().has("rey_sin_rostro")) + " (segundo " + ticks + ")");
-                    checkReload();
-                    checkBlockNames();
-                    checkWalking();
-                    checkRuin();
-                    checkWorldBegin();
-                    checkStructuresBegin();
-                    checkGeneratorsBegin();
-                    checkPowers();
-                    checkDeaths();
-                    checkReplies();
-                    checkBagsAndBlocks();
-                    checkCitiesBegin();
-                    checkV71();
-                    plugin.dungeons().buildForTest(1);
-                    stage = 3;
+                    if (step == 0) plugin.getLogger().info("[PRUEBA] modelos leídos: " + (plugin.bossModels().active() && plugin.bossModels().engine().has("rey_sin_rostro")) + " (segundo " + ticks + ")");
+                    // una comprobación por segundo: el tick más lento mide cada una, no la suma
+                    switch (step++) {
+                        case 0 -> checkReload();
+                        case 1 -> checkBlockNames();
+                        case 2 -> checkWalking();
+                        case 3 -> checkRuin();
+                        case 4 -> checkWorldBegin();
+                        case 5 -> checkStructuresBegin();
+                        case 6 -> checkGeneratorsBegin();
+                        case 7 -> checkPowers();
+                        case 8 -> checkDeaths();
+                        case 9 -> checkReplies();
+                        case 10 -> checkBagsAndBlocks();
+                        case 11 -> checkCitiesBegin();
+                        case 12 -> checkV71();
+                        case 13 -> plugin.dungeons().buildForTest(1);
+                        default -> stage = 3;
+                    }
                 }
                 case 3 -> {
                     if (plugin.dungeons().isBuilt(1)) {

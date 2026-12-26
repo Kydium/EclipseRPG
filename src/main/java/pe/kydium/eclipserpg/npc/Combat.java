@@ -44,6 +44,9 @@ public final class Combat implements Listener {
         long downUntil;
         boolean panic;
         int gen;
+        int stuck;                 // ticks sin acercarse a su enemigo
+        UUID skip;                 // enemigo al que no puede llegar
+        long skipUntil;
     }
 
     public static final String CORPSE = "eclipse_cuerpo";
@@ -162,12 +165,13 @@ public final class Combat implements Listener {
         return st.computeIfAbsent(le.getUniqueId(), k -> new G());
     }
 
-    private LivingEntity find(LivingEntity le, NpcEntities.Walk w) {
+    private LivingEntity find(LivingEntity le, NpcEntities.Walk w, UUID ignore) {
         LivingEntity best = null;
         double bd = vision * vision;
         Location loc = le.getLocation();
         for (Entity e : le.getNearbyEntities(vision, 6, vision)) {
             if (!hostile(e)) continue;
+            if (e.getUniqueId().equals(ignore)) continue;
             Location el = e.getLocation();
             double hx = el.getX() - w.homeX, hz = el.getZ() - w.homeZ;
             if (hx * hx + hz * hz > leash * leash) continue;
@@ -202,9 +206,10 @@ public final class Combat implements Listener {
         if (t == null) {
             g.target = null;
             if (++g.scan % 10 != 0) return false;
-            t = find(le, w);
+            t = find(le, w, System.currentTimeMillis() < g.skipUntil ? g.skip : null);
             if (t == null) return false;
             g.target = t.getUniqueId();
+            g.stuck = 0;
         }
         Location tl = t.getLocation();
         double dx = tl.getX() - loc.getX(), dz = tl.getZ() - loc.getZ(), dy = tl.getY() - loc.getY();
@@ -222,7 +227,16 @@ public final class Combat implements Listener {
             }
         }
         if (!moved) le.setRotation(yaw, (float) -Math.toDegrees(Math.atan2(dy, Math.max(0.1, d))));
-        if (d <= 2.9 && Math.abs(dy) < 3 && g.cd == 0) {
+        boolean reach = d <= 2.9 && Math.abs(dy) < 3;
+        if (moved || reach) g.stuck = 0;
+        else if (++g.stuck > 40) {   // está en un techo o tras un muro: lo deja y busca a otro
+            g.skip = g.target;
+            g.skipUntil = System.currentTimeMillis() + 8000;
+            g.target = null;
+            g.stuck = 0;
+            return false;
+        }
+        if (reach && g.cd == 0) {
             g.cd = 16;
             le.swingMainHand();
             t.damage(dmg, le);
