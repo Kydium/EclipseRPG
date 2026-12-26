@@ -139,7 +139,7 @@ mejoras:                        # yunque: armas, armaduras y herramientas
   niveles: 10                   # +1 a +5 con Fragmento de Mejora, +6 a +8 con Superior, +9 y +10 con Ancestral
   probabilidad-superior: 0.8    # éxito de +6 a +8 (si falla se pierde el fragmento, no el objeto)
   probabilidad-ancestral: 0.6   # éxito de +9 y +10
-  aura: true                    # halo de luz (en el paquete de recursos) alrededor del arma en la mano: +1 a +5 verde, +6 y +7 azul, +8 y +9 rojo, +10 morado
+  aura: true                    # halo de luz (en el paquete de recursos) alrededor de armas, armaduras y herramientas mejoradas: +1 a +5 verde, +6 y +7 azul, +8 y +9 rojo, +10 morado
 
 tiendas:
   compran-todo: [general]       # tiendas con la pestaña "Vender lo que sea"

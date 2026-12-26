@@ -27,6 +27,9 @@ public final class AuraPack {
         JsonObject model(String path);
 
         BufferedImage texture(String path);
+
+        /** Aspecto de armadura puesta (equipment/<nombre>.json). */
+        JsonObject equipment(String name);
     }
 
     /** El halo sobresale 4 unidades por lado (el objeto mide 16) y su dibujo tiene 2 píxeles por unidad. */
@@ -43,7 +46,8 @@ public final class AuraPack {
     public final Map<String, byte[]> files = new LinkedHashMap<>();
     private final Map<String, String> halos = new HashMap<>();   // modelo → modelo del halo ("" = no se puede)
     private final Map<String, String> drawings = new HashMap<>();   // textura(s) → dibujo del halo
-    public int flat, solid, failed;
+    private final Map<String, String> same = new HashMap<>();   // contenido del modelo → nombre (los adornos de armadura repiten el mismo)
+    public int flat, solid, failed, worn;
 
     public AuraPack(JsonObject vanilla, Source source) {
         this.vanilla = vanilla;
@@ -182,7 +186,10 @@ public final class AuraPack {
         m.add("textures", tex);
         m.add("elements", elements);
         if (f.display.size() > 0) m.add("display", f.display);
+        String body = m.toString(), twin = same.get(body);
+        if (twin != null) return twin;
         String name = "item/aura/" + path.replaceAll("[^a-z0-9_./-]", "_");
+        same.put(body, "eclipse:" + name);
         files.put("assets/eclipse/models/" + name + ".json", m.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
         return "eclipse:" + name;
     }
@@ -256,7 +263,8 @@ public final class AuraPack {
         List<String> layers = new ArrayList<>();
         for (int i = 0; i < 5; i++) {
             String t = sprite(textures, "layer" + i, 0);
-            if (t != null) layers.add(path(t));
+            // las capas que no conozco (adornos) no cambian la silueta
+            if (t != null && (source.texture(path(t)) != null || vanilla.getAsJsonObject("siluetas").has(path(t)))) layers.add(path(t));
         }
         if (layers.isEmpty()) return null;
         String key = String.join("+", layers), known = drawings.get(key);
@@ -307,6 +315,88 @@ public final class AuraPack {
             }
         }
         return any;
+    }
+
+    // ---------------------------------------------------------------- armadura puesta
+
+    /** Nombres de los aspectos de armadura del juego. */
+    public java.util.Set<String> vanillaEquipment() {
+        return vanilla.getAsJsonObject("equipo").keySet();
+    }
+
+    /**
+     * Armadura puesta: el juego la pinta pegada al cuerpo (sin halo ni luz propia), así que lleva el borde de color.
+     * La capa es "teñible": solo sale si la pieza tiene color, y ese color es el del aura. Sin aura, nada cambia.
+     * Devuelve el archivo nuevo o null si no hay nada que hacer.
+     */
+    public JsonObject equipment(String name) {
+        JsonObject d = def(name);
+        return d != null && layers(d, null) ? d : null;
+    }
+
+    /** El cuero ya usa el tinte para su propio color: el borde va con el color fijo. */
+    public JsonObject leather(int rgb) {
+        JsonObject d = def("leather");
+        return d != null && layers(d, rgb) ? d : null;
+    }
+
+    private JsonObject def(String name) {
+        JsonObject d = source.equipment(name);
+        if (d == null && vanilla.getAsJsonObject("equipo").has(name)) d = vanilla.getAsJsonObject("equipo").getAsJsonObject(name);
+        return d == null || !d.has("layers") ? null : d.deepCopy();
+    }
+
+    private boolean layers(JsonObject d, Integer rgb) {
+        boolean any = false;
+        for (String kind : new String[]{"humanoid", "humanoid_leggings"}) {
+            JsonObject ls = d.getAsJsonObject("layers");
+            if (!ls.has(kind) || ls.getAsJsonArray(kind).isEmpty()) continue;
+            String t = str(ls.getAsJsonArray(kind).get(0).getAsJsonObject(), "texture");
+            if (t == null) continue;
+            String name = "aura/" + path(t).replaceAll("[^a-z0-9_./-]", "_") + (rgb == null ? "" : "_" + Integer.toHexString(rgb & 0xFFFFFF));
+            String file = "assets/eclipse/textures/entity/equipment/" + kind + "/" + name + ".png";
+            if (!files.containsKey(file)) {
+                byte[] png;
+                try {
+                    png = rim("entity/equipment/" + kind + "/" + path(t), rgb == null ? 0xFFFFFF : rgb & 0xFFFFFF);
+                } catch (IOException e) {
+                    png = null;
+                }
+                if (png == null) continue;
+                files.put(file, png);
+                worn++;
+            }
+            JsonObject l = new JsonObject();
+            l.addProperty("texture", "eclipse:" + name);
+            if (rgb == null) l.add("dyeable", new JsonObject());
+            ls.getAsJsonArray(kind).add(l);
+            any = true;
+        }
+        return any;
+    }
+
+    /** Borde de la pieza: una línea entera y otra salteada por dentro, para que se desvanezca. */
+    private byte[] rim(String tex, int rgb) throws IOException {
+        BufferedImage im = source.texture(tex);
+        JsonObject s = vanilla.getAsJsonObject("siluetas");
+        if (im == null && !s.has(tex)) return null;
+        JsonArray rows = im == null ? s.getAsJsonArray(tex) : null;
+        int w = im != null ? im.getWidth() : rows.get(0).getAsString().length(), h = im != null ? im.getHeight() : rows.size(), u = Math.max(1, w / 64);
+        boolean[][] on = new boolean[h][w];
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
+            on[y][x] = im != null ? (im.getRGB(x, y) >>> 24) > 25 : rows.get(y).getAsString().charAt(x) == '#';
+        BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            if (!on[y][x]) continue;
+            int near = 3 * u;
+            for (int k = 1; k < near; k++) if (off(on, x + k, y) || off(on, x - k, y) || off(on, x, y + k) || off(on, x, y - k)) near = k;
+            if (near <= u || near <= 2 * u && (x / u + y / u) % 2 == 0) out.setRGB(x, y, 0xFF000000 | rgb);
+        }
+        return png(out);
+    }
+
+    private static boolean off(boolean[][] on, int x, int y) {
+        return y >= 0 && y < on.length && x >= 0 && x < on[0].length && !on[y][x];
     }
 
     private static byte[] glow(boolean[][] in) throws IOException {
