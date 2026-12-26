@@ -63,6 +63,7 @@ public final class SmokeTest {
 
     private double maxTickMs;
     private int slowTicks;
+    private boolean modelsBegun;
 
     public void start() {
         plugin.getLogger().info("[PRUEBA] Iniciando prueba automática…");
@@ -71,6 +72,8 @@ public final class SmokeTest {
             public void onTick(com.destroystokyo.paper.event.server.ServerTickEndEvent e) {
                 if (ticks < 3) return; // el arranque no cuenta
                 maxTickMs = Math.max(maxTickMs, e.getTickDuration());
+                if (e.getTickDuration() > 250 && e.getTickDuration() <= 1000)
+                    plugin.getLogger().info(String.format(java.util.Locale.ROOT, "[PRUEBA] tick de %.0f ms (etapa %d, segundo %d)", e.getTickDuration(), stage, ticks));
                 if (e.getTickDuration() > 1000) {
                     slowTicks++;
                     plugin.getLogger().info(String.format(java.util.Locale.ROOT, "[PRUEBA] tick lento: %.0f ms (etapa %d, segundo %d)", e.getTickDuration(), stage, ticks));
@@ -360,8 +363,15 @@ public final class SmokeTest {
                     wait = 15;
                 }
                 case 2 -> {
-                    checkPack();
-                    checkModelsBegin();
+                    if (!modelsBegun) {   // leer los modelos va aparte: así se ve lo que tarda por sí solo
+                        modelsBegun = true;
+                        checkPack();
+                        plugin.getLogger().info("[PRUEBA] empieza la lectura de modelos (segundo " + ticks + ")");
+                        checkModelsBegin();
+                        wait = 20;
+                        return;
+                    }
+                    plugin.getLogger().info("[PRUEBA] modelos leídos: " + (plugin.bossModels().active() && plugin.bossModels().engine().has("rey_sin_rostro")) + " (segundo " + ticks + ")");
                     checkReload();
                     checkBlockNames();
                     checkWalking();
