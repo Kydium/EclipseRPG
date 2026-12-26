@@ -272,8 +272,8 @@ public final class Rastro extends Play {
         for (int i = 0; i < n; i++) {
             Location back = p.getLocation().add(p.getLocation().getDirection().setY(0).multiply(-9));
             Location l = plugin.mobs().spawnSpot(back, 3);
-            LivingEntity m = quest.spawns.isEmpty() || plugin.mobs().def(quest.spawns.get(0).mob()) == null
-                    ? (LivingEntity) world.spawnEntity(l, EntityType.ZOMBIE) : plugin.mobs().spawn(quest.spawns.get(0).mob(), l);
+            LivingEntity m = quest.waves.isEmpty() || plugin.mobs().def(quest.waves.get(0).mob()) == null
+                    ? (LivingEntity) world.spawnEntity(l, EntityType.ZOMBIE) : plugin.mobs().spawn(quest.waves.get(0).mob(), l);
             if (m instanceof Mob mob) mob.setTarget(p);
         }
     }

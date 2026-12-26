@@ -399,12 +399,15 @@ public final class QuestSites implements Listener {
         List<Quest> qs = new ArrayList<>(List.of(q));
         Quest n = qm.byNumber(q.number + 1);
         if (n != null && n.stage == q.stage + 1 && n.name.equals(q.name)) qs.add(n);
+        java.util.Map<List<String>, Integer> asked = new java.util.HashMap<>();   // lo mismo en dos etapas cuenta una vez
         for (Quest x : qs)
             for (int i = 0; i < x.objectives.size(); i++) {
                 Quest.Objective o = x.objectives.get(i);
                 if (!o.isInventory()) continue;
                 int miss = x == q && o.type == Quest.Type.TENER && qm.progressOf(p, q, i) >= o.amount ? 0 : o.amount - qm.countItems(p, o);
+                miss -= asked.getOrDefault(o.targets, 0);
                 if (miss <= 0) continue;
+                asked.merge(o.targets, miss, Integer::sum);
                 any = true;
                 out.addAll(share(o, miss, treasure));
             }

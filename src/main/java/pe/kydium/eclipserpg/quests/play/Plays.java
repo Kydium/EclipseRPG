@@ -118,6 +118,11 @@ public final class Plays implements Listener {
         }
     }
 
+    public boolean playing(Player p, Quest.Type type) {
+        Play y = plays.get(p.getUniqueId());
+        return y != null && !y.over && y.obj.type == type;
+    }
+
     public void clear(Player p) {
         Play y = plays.remove(p.getUniqueId());
         if (y == null) return;

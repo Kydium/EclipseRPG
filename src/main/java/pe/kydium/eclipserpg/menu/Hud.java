@@ -71,6 +71,7 @@ public final class Hud implements Listener {
         if (!plugin.getConfig().getBoolean("hud.monedas", true) || plugin.resourcePack() == null || !plugin.resourcePack().hasPack(p)) return;
         // la barra de acción dura ~3 s: se refresca cada 2 s
         if ((tick & 1) == 1) return;
+        if (plugin.quests().plays().playing(p, Quest.Type.FORJAR)) return;   // ahí va el carril de ritmo
         PlayerData d = plugin.data().get(p);
         String num = format(d.soles);
         int w = 9 + 4 + width(num); // moneda + espacio + número
