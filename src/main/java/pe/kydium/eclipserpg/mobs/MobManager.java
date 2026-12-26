@@ -291,6 +291,11 @@ public final class MobManager implements Listener {
             return null;
         }
         if (le instanceof org.bukkit.entity.Slime sl) sl.setSize(d.boss ? 4 : Math.max(1, sl.getSize()));
+        // un zombi o husk puede nacer bebé (a veces montado en una gallina): un jefe nunca
+        if (d.boss && le instanceof org.bukkit.entity.Ageable ag && !ag.isAdult()) {
+            if (le.getVehicle() != null) le.getVehicle().remove();
+            ag.setAdult();
+        }
         String name = nameOverride != null ? nameOverride : d.name;
         le.customName(Txt.mm(name));
         // el nombre solo se ve al mirarlo de cerca (como en Minecraft); los jefes lo muestran siempre

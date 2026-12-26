@@ -15,6 +15,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.persistence.PersistentDataType;
 import pe.kydium.eclipserpg.EclipseRPG;
@@ -40,7 +41,7 @@ import java.util.UUID;
  * {@code historias/<historia>/modelos/}; aquí se copian solos a la carpeta de BetterModel.
  * <p>
  * Animaciones que se usan si el modelo las trae (se buscan por nombre):
- * idle, walk, spawn, death (las pone BetterModel), attack (golpe normal), sobrecarga (cambio de fase)
+ * idle, walk, spawn, death (las pone BetterModel), attack (golpe normal), disparo (arco o ballesta), sobrecarga (cambio de fase)
  * y una por habilidad con el nombre del tipo en minúsculas: salto, onda, atraer, escudo, embestida…
  */
 public final class BossModels implements Listener {
@@ -69,7 +70,8 @@ public final class BossModels implements Listener {
     private static final String FOLDER = "aventuramaker";
 
     /** Ticks entre el inicio de la animación y el golpe: el efecto de la habilidad espera a que se vea. */
-    private static final Map<String, Integer> IMPACT = Map.of("ONDA", 16, "ATRAER", 25, "FLECHAS", 12, "CADENAS", 12, "INVOCAR", 16);
+    private static final Map<String, Integer> IMPACT = Map.of("ONDA", 16, "ATRAER", 25, "FLECHAS", 12, "CADENAS", 12, "INVOCAR", 16,
+            "RAYO", 10, "EFECTO", 10);
     /** Habilidades en las que el jefe se mueve: no se le deja quieto. */
     private static final Set<String> MOVING = Set.of("SALTO", "EMBESTIDA", "TELEPORTE", "CLONES");
 
@@ -184,6 +186,17 @@ public final class BossModels implements Listener {
         return id == null ? null : plugin.mobs().def(id);
     }
 
+    /** Marca de un clon: con ella se sabe de qué jefe copia el aspecto. */
+    static final String CLONE_OF = "eclipse_clon_de:";
+
+    /** Como def(), pero un clon cuenta como el jefe al que imita. */
+    private MobManager.MobDef look(Entity e) {
+        MobManager.MobDef d = def(e);
+        if (d != null) return d;
+        for (String t : e.getScoreboardTags()) if (t.startsWith(CLONE_OF)) return plugin.mobs().def(t.substring(CLONE_OF.length()));
+        return null;
+    }
+
     public boolean attach(LivingEntity le, MobManager.MobDef d) {
         if (engine == null || d == null || d.model == null) return false;
         try {
@@ -248,11 +261,22 @@ public final class BossModels implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onHit(EntityDamageByEntityEvent e) {
         if (engine == null || e.getCause() != EntityDamageEvent.DamageCause.ENTITY_ATTACK || !(e.getDamager() instanceof LivingEntity le)) return;
-        MobManager.MobDef d = def(le);
+        MobManager.MobDef d = look(le);
         if (d == null || d.model == null) return;
         if (busyUntil.getOrDefault(le.getUniqueId(), 0L) > System.currentTimeMillis()) return;   // no corta otra animación
         if (le.getWorld() != e.getEntity().getWorld() || le.getLocation().distanceSquared(e.getEntity().getLocation()) > 36) return;
         play(le, d, "attack", ATTACK_SPEED, false);
+    }
+
+    /** Disparo con arco o ballesta (el jefe y sus clones: si solo se animara él, se sabría cuál es). */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onShoot(EntityShootBowEvent e) {
+        if (engine == null) return;
+        LivingEntity le = e.getEntity();
+        MobManager.MobDef d = look(le);
+        if (d == null || d.model == null) return;
+        if (busyUntil.getOrDefault(le.getUniqueId(), 0L) > System.currentTimeMillis()) return;
+        if (!play(le, d, "disparo", 1f, false)) play(le, d, "attack", ATTACK_SPEED, false);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

@@ -129,7 +129,8 @@ mobs:
     soles: 6
     equipo: {mano: IRON_AXE}
   heraldo_mancha:
-    tipo: illusioner
+    tipo: pillager
+    modelo: heraldo_mancha
     nombre: "<red><bold>Heraldo de la Mancha"
     jefe: true
     color-barra: PURPLE
@@ -143,7 +144,7 @@ mobs:
     aura: WITCH
     xp: 3600
     soles: 900
-    equipo: {mano: BOW}
+    equipo: {mano: CROSSBOW}
     esbirros: [vindicador_corrompido, saqueador_corrompido]
     cantidad-esbirros: 4
     habilidades:
@@ -173,7 +174,9 @@ mobs:
     xp: 22
     soles: 8
   ahogado_coronado:
-    tipo: elder_guardian
+    tipo: vindicator
+    modelo: ahogado_coronado
+    equipo: {mano: PRISMARINE_SHARD}
     nombre: "<red><bold>Ahogado Coronado"
     jefe: true
     color-barra: BLUE
@@ -182,7 +185,7 @@ mobs:
     armadura: 16
     dureza: 8
     resistencia-empuje: 1
-    escala: 1.4
+    escala: 1.7
     aura: BUBBLE_POP
     xp: 4800
     soles: 1200
@@ -191,6 +194,7 @@ mobs:
     habilidades:
       - {tipo: ATRAER, cada: 8, radio: 14}
       - {tipo: ONDA, cada: 10, potencia: 16, radio: 6}
+      - {tipo: RAYO, cada: 9, potencia: 12, radio: 3}
       - {tipo: EFECTO, cada: 14, extra: nausea, potencia: 1, radio: 14, cantidad: 5}
       - {tipo: ESCUDO, cada: 30, extra: "ahogado_corrompido,guardian_corrompido", cantidad: 3}
       - {tipo: INVOCAR, cada: 16, extra: ahogado_corrompido, cantidad: 3}

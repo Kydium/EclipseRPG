@@ -37,7 +37,8 @@ public final class StoryManager {
 
     private static final String[] BUNDLED = {"historia.txt", "avanzado/objetos.yml", "avanzado/mobs.yml",
             "avanzado/tiendas.yml", "avanzado/contratos.yml", "avanzado/mazmorras.yml", "avanzado/mundo.yml", "avanzado/estructuras.yml", "avanzado/bloques.yml", "skins/LEEME.txt",
-            "modelos/rondador_podrido.bbmodel", "modelos/capataz_hueso.bbmodel"};
+            "modelos/rondador_podrido.bbmodel", "modelos/capataz_hueso.bbmodel",
+            "modelos/heraldo_mancha.bbmodel", "modelos/ahogado_coronado.bbmodel"};
 
     /** Lugares de la aldea donde se pueden poner NPCs (vienen del plano). */
     public static final List<String> PLACES = List.of("casa", "cuartel", "herreria", "tienda", "biblioteca", "mapas", "torre",

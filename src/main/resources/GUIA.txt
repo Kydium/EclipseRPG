@@ -808,8 +808,8 @@ El modelo sigue a "escala:" y el paquete de texturas se manda solo a los jugador
 Sin BetterModel no pasa nada malo: el enemigo se ve como el mob normal de su "tipo".
 Animaciones que se usan si el modelo las trae, por su nombre:
   idle (quieto) · walk (caminar) · spawn (aparecer) · death (morir) · attack (golpe normal)
-  sobrecarga (cambio de fase) · y una por habilidad: salto, onda, atraer, escudo, embestida, fuego…
+  disparo (arco o ballesta) · sobrecarga (cambio de fase) · y una por habilidad: salto, onda, atraer, escudo, embestida, fuego…
 Tiempos: en "onda" el golpe debe verse a los 0,8 s y en "atraer" el tirón a los 1,25 s; en "salto" cae a 1,1 s.
-  "flechas" y "cadenas" a los 0,6 s, "invocar" a los 0,8 s y en "embestida" sale corriendo al segundo.
+  "flechas" y "cadenas" a los 0,6 s, "invocar" a los 0,8 s, "rayo" y "efecto" a los 0,5 s y en "embestida" sale corriendo al segundo.
 Mientras dura la animación de una habilidad el jefe no camina (menos en salto, embestida, teleporte y clones).
-Ejemplos incluidos: Rondador Podrido y Capataz Hueso (Eclipse) y Gólem de Bronce (Las Siete Coronas).
+Ejemplos incluidos: Rondador Podrido, Capataz Hueso, Heraldo de la Mancha y Ahogado Coronado (Eclipse) y Gólem de Bronce (Las Siete Coronas).

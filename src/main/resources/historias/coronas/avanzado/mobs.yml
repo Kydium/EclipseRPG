@@ -166,7 +166,7 @@ mobs:
     resistencia-empuje: 1
     escala: 1.6
     modelo: golem_bronce
-    vida-inicial: 0.7
+    vida-inicial: 1.0
     aura: WAX_ON
     xp: 3000
     soles: 700

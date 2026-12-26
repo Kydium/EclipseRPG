@@ -335,6 +335,7 @@ public final class BossAbilities {
                     if (cl instanceof org.bukkit.entity.Mob m) m.setTarget(target);
                     cl.setPersistent(false);
                     cl.addScoreboardTag("eclipse_clon");
+                    cl.addScoreboardTag(BossModels.CLONE_OF + d.id);
                     clones.add(cl.getUniqueId());
                     if (d.model != null && plugin.bossModels() != null) plugin.bossModels().attach(cl, d);   // si no, se notaría cuál es el falso
                     w.spawnParticle(Particle.LARGE_SMOKE, sp.clone().add(0, 1, 0), 25, 0.4, 0.8, 0.4, 0.02);

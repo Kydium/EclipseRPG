@@ -59,7 +59,7 @@ public final class BossRules implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBurn(EntityCombustEvent e) {
-        if (boss(e.getEntity())) e.setCancelled(true);
+        if (boss(e.getEntity()) || e.getEntity().getScoreboardTags().contains("eclipse_clon")) e.setCancelled(true);   // un clon ardiendo al sol delata al verdadero
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

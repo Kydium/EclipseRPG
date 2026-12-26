@@ -439,7 +439,7 @@ public final class SmokeTest {
         }
         check(n == 10, "el gólem trae sus 10 animaciones (" + an.toString().trim() + ")");
         // los jefes de Eclipse con modelo: cada habilidad suya debe tener su animación
-        for (String id : new String[]{"rondador_podrido", "capataz_hueso"}) {
+        for (String id : new String[]{"rondador_podrido", "capataz_hueso", "heraldo_mancha", "ahogado_coronado"}) {
             var bd = plugin.mobs().def(id);
             StringBuilder lack = new StringBuilder();
             if (bd == null || !id.equals(bd.model) || !en.has(id)) lack.append("modelo");
@@ -449,6 +449,7 @@ public final class SmokeTest {
             }
             check(lack.isEmpty(), id + " tiene su modelo 3D y una animación por habilidad" + (lack.isEmpty() ? "" : " · falta: " + lack));
         }
+        check(en.length("heraldo_mancha", "disparo") > 0, "el Heraldo tiene animación de disparo");
         // el paquete de BetterModel se sirve igual que los demás
         var mp = plugin.resourcePack().extras().modelPack();
         check(mp != null, "hay paquete de modelos para mandar a los jugadores");
