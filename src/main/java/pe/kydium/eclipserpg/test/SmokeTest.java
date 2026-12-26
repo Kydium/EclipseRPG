@@ -1781,6 +1781,9 @@ public final class SmokeTest {
                 case "hashCode": return id.hashCode();
                 case "equals": return o == a[0];
                 case "toString": return "Prueba";
+                case "addAttachment": return new org.bukkit.permissions.PermissionAttachment(plugin, (Player) o);
+                case "getScoreboard": return Bukkit.getScoreboardManager().getMainScoreboard();
+                case "getNearbyEntities": return List.of();
                 case "showDialog": n[0]++; return null;
                 case "sendMessage", "sendRichMessage", "sendPlainMessage": n[1]++; return null;
                 default: return zero.apply(m.getReturnType());
