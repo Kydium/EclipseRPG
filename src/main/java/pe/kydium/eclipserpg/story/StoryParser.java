@@ -145,6 +145,14 @@ public final class StoryParser {
                 doc.toBeContinued = after(t);
                 continue;
             }
+            if (head.startsWith("intro ") && t.contains(":") && !raw.startsWith(" ")) {
+                intro(after(t), ln);
+                continue;
+            }
+            if (head.startsWith("encargos tras ") && t.contains(":") && !raw.startsWith(" ")) {
+                doc.sidesAfter = after(t);
+                continue;
+            }
             if ((head.startsWith("secundaria ") || head.startsWith("encargo ")) && !raw.startsWith(" ")) {
                 String name = t.substring(t.indexOf(' ') + 1).replaceFirst("^[:\\s]+", "").trim();
                 mission = new StoryDoc.Mission();
@@ -275,6 +283,33 @@ public final class StoryParser {
         return new Result(doc, problems);
     }
 
+    private StoryDoc.Page introPage;
+
+    /** INTRO: tula | lo que dice  ·  INTRO: piensa | lo que piensas  ·  INTRO: yo | tu respuesta (pasa de página) */
+    private void intro(String val, int ln) {
+        int bar = val.indexOf('|');
+        String who = bar < 0 ? "" : val.substring(0, bar).trim(), what = bar < 0 ? "" : val.substring(bar + 1).trim();
+        if (who.isEmpty() || what.isEmpty()) {
+            error(ln, "Escribe:  INTRO: <npc> | lo que dice   ·   INTRO: yo | lo que respondes");
+            return;
+        }
+        String w = Dictionary.norm(who);
+        if (w.equals("yo")) {
+            if (introPage == null) error(ln, "INTRO: antes de responder tiene que hablar alguien");
+            else {
+                introPage.reply = what;
+                introPage = null;
+            }
+            return;
+        }
+        if (introPage == null) {
+            introPage = new StoryDoc.Page();
+            introPage.npc = w.equals("piensa") ? null : slug(who);
+            doc.intro.add(introPage);
+        } else if (introPage.npc == null && !w.equals("piensa")) introPage.npc = slug(who);
+        introPage.lines.add(w.equals("piensa") ? "<gray><italic>" + what : what);
+    }
+
     // ---------------------------------------------------------------- NPC
 
     private void npcField(StoryDoc.Npc n, String key, String val, int ln) {
@@ -360,6 +395,7 @@ public final class StoryParser {
             case "dice", "dialogo", "inicio", "texto" -> m.start.add(val);
             case "final", "al terminar", "termina", "al entregar", "fin" -> m.end.add(val);
             case "recuerda", "recordatorio", "pista" -> m.reminder.add(val);
+            case "piensa", "piensas", "pensamiento" -> m.thoughts.add(val);
             case "responde", "respuesta", "respuestas", "aceptar", "acepta", "yo digo", "jugador", "jugador dice", "contesto", "contesta" -> m.replies.add(val);
             case "rechaza", "rechazar", "no acepta", "negarse" -> m.decline = val;
             case "objetivo", "objetivos", "tarea" -> {
@@ -630,6 +666,17 @@ public final class StoryParser {
             o.targets.add("*");
             return o;
         }
+        if (Set.of("coloca", "colocar", "pon", "poner", "instala", "instalar").contains(verb)) type = "COLOCAR";
+        if (Set.of("duerme", "dormir", "acuestate", "acostarse", "descansa").contains(verb)) {
+            o.type = "DORMIR";
+            o.targets.add("*");
+            return o;
+        }
+        if (Set.of("fabrica", "fabricar", "craftea", "craftear").contains(verb) && all.contains("a mano")) {
+            type = "FABRICAR";   // se cuenta al fabricarlo, no por llevarlo encima
+            words.remove("mano");
+            words.remove("a");
+        }
         // "derrota al rey" / "ve al nether" / "habla con bruno"
         if (type == null) {
             if (verb.equals("mazmorra") || verb.equals("completa") || verb.equals("completar")) type = "MAZMORRA";
@@ -671,14 +718,14 @@ public final class StoryParser {
                 o.type = type;
                 return targets(o, rest, "mobs", ln) ? o : null;
             }
-            case "MINAR", "TENER", "ENTREGAR", "FUNDIR" -> {
+            case "MINAR", "TENER", "ENTREGAR", "FUNDIR", "FABRICAR", "COLOCAR" -> {
                 o.type = type;
                 if (rest.isEmpty()) {
                     error(ln, "Falta qué cosa en el objetivo: \"" + val + "\"");
                     return null;
                 }
                 String ci = customItem(rest);
-                if (ci != null && !type.equals("MINAR")) {
+                if (ci != null && !Set.of("MINAR", "FABRICAR", "COLOCAR").contains(type)) {
                     o.targets.add("custom:" + ci);
                     return o;
                 }
@@ -953,9 +1000,13 @@ public final class StoryParser {
     }
 
     private static final Set<String> SIDE_TYPES = Set.of("MATAR", "MOB", "TENER", "ENTREGAR", "FUNDIR", "MINAR", "PESCAR", "DOMESTICAR",
-            "ENCANTAR", "HABLAR", "MESA", "MAZMORRA", "ESTRUCTURA", "DIMENSION");
+            "ENCANTAR", "HABLAR", "MESA", "MAZMORRA", "ESTRUCTURA", "DIMENSION", "FABRICAR", "COLOCAR", "DORMIR");
 
     private void finish() {
+        for (StoryDoc.Page g : doc.intro) if (g.npc == null || !doc.npcs.containsKey(g.npc))
+            error(0, "INTRO: no hay ningún NPC llamado '" + g.npc + "'");
+        if (doc.sidesAfter != null && doc.missions.stream().noneMatch(m -> m.name.equalsIgnoreCase(doc.sidesAfter)))
+            error(0, "ENCARGOS TRAS: no existe la misión '" + doc.sidesAfter + "'");
         for (StoryDoc.Mission m : doc.sides) {
             for (StoryDoc.Objective o : m.objectives) if (!SIDE_TYPES.contains(o.type))
                 error(o.line, "Una SECUNDARIA no puede usar ese objetivo (" + o.type + "). Vale: matar, minar, tener, entregar, fundir, pescar, domesticar, encantar, hablar, mesa astral, mazmorra o estructura");

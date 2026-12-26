@@ -55,6 +55,20 @@ public final class QuestManager implements Listener {
     private pe.kydium.eclipserpg.quests.play.Plays plays;
     private SideQuests sides;
 
+    private StoryWindow window;
+
+    DialogUI ui() { return ui; }
+
+    /** Cola de escenas: la historia sale en ventana cuando es seguro leerla. */
+    public StoryWindow window() { return window; }
+
+    /** Alguien cuenta algo sin que hables con él: ventana (o chat, si las ventanas están apagadas). */
+    public void scene(Player p, String speaker, List<String> lines) {
+        if (lines.isEmpty()) return;
+        if (ui.enabled()) window.add(p, speaker, lines);
+        else for (String l : lines) p.sendMessage(Txt.mm(speaker + "<dark_gray>: <white>" + l));
+    }
+
     /** Mecánicas propias de las misiones principales. */
     public pe.kydium.eclipserpg.quests.play.Plays plays() { return plays; }
 
@@ -71,6 +85,7 @@ public final class QuestManager implements Listener {
         this.plugin = plugin;
         this.ui = new DialogUI(plugin);
         this.extras = new QuestExtras(plugin, this);
+        this.window = new StoryWindow(plugin, this, ui);
         this.activities = new QuestActivities(plugin, this);
         plugin.getServer().getPluginManager().registerEvents(activities, plugin);
         org.bukkit.Bukkit.getPluginManager().registerEvents(extras, plugin);
@@ -96,6 +111,7 @@ public final class QuestManager implements Listener {
     private void structureSpawnTick() {
         for (Player p : org.bukkit.Bukkit.getOnlinePlayers()) {
             Quest q = current(p);
+            if (q != null && ui.enabled()) narrate(p, q);
             if (q != null) {
                 PlayerData pd = plugin.data().get(p);
                 // las ciudades se descubren cuando la historia te manda allí
@@ -193,6 +209,7 @@ public final class QuestManager implements Listener {
             q.start.addAll(m.start);
             q.end.addAll(m.end);
             q.reminder.addAll(m.reminder);
+            q.thoughts.addAll(m.thoughts);
             q.replies.addAll(m.replies);
             q.decline = m.decline;
             q.timeLimit = m.timeLimit;
@@ -277,6 +294,7 @@ public final class QuestManager implements Listener {
 
     public Quest current(Player p) {
         PlayerData d = plugin.data().get(p);
+        if (!d.keyChecked) locate(d);
         if (d.questIndex < 0 || d.questIndex >= quests.size()) return null;
         Quest q = quests.get(d.questIndex);
         if (d.questProgress.length != q.objectives.size()) {
@@ -284,6 +302,34 @@ public final class QuestManager implements Listener {
             d.dirty = true;
         }
         return q;
+    }
+
+    /** Nombre de la etapa en la que está (o "tras:" la última, si terminó lo que hay). */
+    public String keyAt(int index) {
+        if (quests.isEmpty()) return null;
+        return index < quests.size() ? quests.get(Math.max(0, index)).key() : "tras:" + quests.get(quests.size() - 1).key();
+    }
+
+    /** Al cargar: si la historia creció por delante o por el medio, busca la etapa por su nombre. */
+    private void locate(PlayerData d) {
+        if (quests.isEmpty()) return;
+        d.keyChecked = true;
+        d.questIndex = locate(d.questIndex, d.questAccepted, d.questKey, d.stored, plugin.story().id());
+    }
+
+    /** Lo mismo sin tocar nada (para probarlo). */
+    public int locate(int index, boolean accepted, String key, boolean stored, String story) {
+        if (key == null) {
+            // partidas de Renacer anteriores al prólogo: su misión 1 era el incendio
+            if (!stored || !"renacer".equals(story) || index == 0 && !accepted) return index;
+            for (int i = 0; i < quests.size(); i++) if (quests.get(i).name.equals("Cenizas al amanecer")) return Math.min(quests.size(), index + i);
+            return index;
+        }
+        if (key.equals(keyAt(index))) return index;
+        boolean after = key.startsWith("tras:");
+        String want = after ? key.substring(5) : key;
+        for (int i = 0; i < quests.size(); i++) if (quests.get(i).key().equals(want)) return after ? i + 1 : i;
+        return index;
     }
 
     public Quest byNumber(int n) {
@@ -367,22 +413,10 @@ public final class QuestManager implements Listener {
                 return;
             }
             if (ui.enabled()) {
-                List<String> body = new ArrayList<>(q.start);
-                if (!q.objectives.isEmpty()) {
-                    body.add("");
-                    body.add("<gold>Objetivos:");
-                    for (Quest.Objective o : q.objectives) body.add("<gray>• <white>" + o.text + " <gray>(" + o.amount + ")");
-                }
-                List<String> rw = rewardLines(q);
-                if (!rw.isEmpty()) {
-                    body.add("");
-                    body.addAll(rw);
-                }
+                List<String> body = offerLines(q);
                 // el jugador contesta con algo que tiene que ver con lo que le piden (no "Aceptar misión")
                 List<DialogUI.Button> btns = new ArrayList<>();
-                List<String> replies = q.replies.isEmpty() ? List.of(q.autoReply()) : q.replies;
-                for (String r : replies)
-                    btns.add(new DialogUI.Button("<green>➜ <white>" + r, "<gray>Aceptas la misión · " + actName(q.act), () -> accept(p, q)));
+                btns.addAll(replyButtons(p, q));
                 btns.add(new DialogUI.Button("<gray>" + (q.decline == null || q.decline.isBlank() ? "Ahora no puedo. Vuelvo luego." : q.decline),
                         "Puedes volver cuando quieras", null));
                 ui.show(p, npcName + " <dark_gray>· <yellow>" + q.title(), body, btns, true);
@@ -405,6 +439,7 @@ public final class QuestManager implements Listener {
                     lines.add((have >= o.amount ? "<green>✔ " : "<gray>• ") + "<white>" + o.text + " <gray>" + have + "/" + o.amount);
                 }
                 if (q.noDeath) lines.add("<red>⚠ Si mueres, el progreso se reinicia");
+                lines.addAll(q.howTo());
                 ui.show(p, npcName + " <dark_gray>· <yellow>" + q.title(), lines,
                         List.of(new DialogUI.Button("<yellow>Sigo en ello.", null, null)), true);
             } else {
@@ -418,6 +453,69 @@ public final class QuestManager implements Listener {
             return;
         }
         turnIn(p, q, null, false);
+    }
+
+    /** Lo que dice, lo que pide, cómo se hace y lo que da. */
+    private List<String> offerLines(Quest q) {
+        List<String> body = new ArrayList<>(q.start);
+        if (!q.objectives.isEmpty()) {
+            body.add("");
+            body.add("<gold>Objetivos:");
+            for (Quest.Objective o : q.objectives) body.add("<gray>• <white>" + o.text + " <gray>(" + o.amount + ")");
+        }
+        List<String> how = q.howTo();
+        if (!how.isEmpty()) {
+            body.add("");
+            body.addAll(how);
+        }
+        List<String> rw = rewardLines(q);
+        if (!rw.isEmpty()) {
+            body.add("");
+            body.addAll(rw);
+        }
+        return body;
+    }
+
+    private List<DialogUI.Button> replyButtons(Player p, Quest q) {
+        List<DialogUI.Button> b = new ArrayList<>();
+        for (String r : q.replies.isEmpty() ? List.of(q.autoReply()) : q.replies)
+            b.add(new DialogUI.Button("<green>➜ <white>" + r, "<gray>Aceptas la misión · " + actName(q.act), () -> {
+                if (current(p) == q && !plugin.data().get(p).questAccepted) accept(p, q);
+            }));
+        return b;
+    }
+
+    /** ¿La etapa anterior se cerró sola y este mismo NPC sigue hablando? Entonces no hace falta ir a buscarlo. */
+    private boolean continues(Player p, Quest q) {
+        PlayerData d = plugin.data().get(p);
+        if (d.questAccepted || q.stage <= 1 || d.questIndex < 1 || d.level < q.minLevel) return false;
+        Quest prev = quests.get(d.questIndex - 1);
+        return prev.auto && prev.npc.equals(q.npc);
+    }
+
+    /** Cada segundo: la charla que se quedó a medias y lo que piensas al cumplir los objetivos. */
+    private void narrate(Player p, Quest q) {
+        PlayerData d = plugin.data().get(p);
+        if (window.busy(p)) return;
+        if (continues(p, q)) {
+            window.add(p, plugin.npcs().name(q.npc) + " <dark_gray>· <yellow>" + q.title(), offerLines(q), replyButtons(p, q), false,
+                    () -> current(p) == q && !plugin.data().get(p).questAccepted);
+            return;
+        }
+        if (!d.questAccepted || q.auto || q.thoughts.isEmpty() || q.riddle != null || q.objectives.isEmpty()
+                || d.flags.contains("pensado:" + q.id) || !isComplete(p, q)) return;
+        QuestExtras.put(d, "pensado:", q.id);
+        List<String> l = thoughts(q);
+        l.add("");
+        l.add("<yellow>➜ Vuelve con " + plugin.npcs().name(q.npc) + whereIs(q.npc) + "<yellow>.");
+        window.add(p, "<aqua>" + p.getName() + " <dark_gray>· <gray>piensa", l, List.of(new DialogUI.Button("<yellow>Continuar", null, null)), true,
+                () -> current(p) == q && plugin.data().get(p).questAccepted && isComplete(p, q));
+    }
+
+    private static List<String> thoughts(Quest q) {
+        List<String> l = new ArrayList<>();
+        for (String t : q.thoughts) l.add("<gray><italic>" + t);
+        return l;
     }
 
     private void accept(Player p, Quest q) {
@@ -454,7 +552,14 @@ public final class QuestManager implements Listener {
             else turnIn(p, q, null, false);
             return;
         }
-        showObjectives(p, q);
+        if (!ui.enabled()) {
+            showObjectives(p, q);
+            return;
+        }
+        // la ventana ya lo contó todo: en el chat queda una sola línea
+        List<String> goals = new ArrayList<>();
+        for (Quest.Objective o : q.objectives) goals.add(o.text);
+        Txt.send(p, "<gold>▶ " + q.name + " <dark_gray>· <white>" + String.join("<gray> · <white>", goals));
     }
 
     private void turnIn(Player p, Quest q, Quest.Choice choice) {
@@ -487,6 +592,23 @@ public final class QuestManager implements Listener {
             boolean same = next.npc.equals(q.npc);
             String go = same ? "<yellow>" + npcName + " <yellow>tiene algo más que decirte." :
                     "<yellow>➜ Ahora ve con " + plugin.npcs().name(next.npc) + whereIs(next.npc) + "<yellow>.";
+            if (auto && ui.enabled()) {
+                List<String> body = thoughts(q);
+                if (!body.isEmpty() && !lines.isEmpty()) body.add("");
+                body.addAll(lines);
+                String head = npcName + " <dark_gray>· <green>✔ " + (q.stageName == null ? q.name : q.stageName);
+                if (same && next.minLevel <= d.level) {
+                    // el mismo NPC sigue la historia: contestas y empieza la siguiente etapa
+                    body.add("");
+                    body.addAll(offerLines(next));
+                    window.add(p, head, body, replyButtons(p, next), false, () -> current(p) == next && !plugin.data().get(p).questAccepted);
+                    return;
+                }
+                body.add("");
+                body.add(go);
+                window.add(p, head, body);
+                return;
+            }
             if (auto) {
                 for (String l : q.end) Txt.send(p, npcName + "<dark_gray>: <white>" + l);
                 for (String l : rewardLines(q)) Txt.send(p, l);
@@ -522,6 +644,7 @@ public final class QuestManager implements Listener {
         for (Quest.Objective o : q.objectives) {
             if (o.type == Quest.Type.ENTREGAR) takeItems(p, o, o.amount);
         }
+        boolean told = ui.enabled() && (choice != null && choice.message() != null || !q.end.isEmpty());
         Runnable finish = () -> {
             for (String r : q.rewards) give(p, r);
             if (choice != null) {
@@ -536,6 +659,7 @@ public final class QuestManager implements Listener {
             Txt.sound(p, "ui.toast.challenge_complete", 1f, 1.1f);
             p.showTitle(Title.title(Txt.mm("<green>¡Misión completada!"), Txt.mm("<white>" + q.name),
                     Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(2), Duration.ofMillis(500))));
+            if (told) return;   // lo que sigue ya lo dice la ventana
             Quest next = current(p);
             if (next == null) {
                 Txt.send(p, toBeContinued == null ? "<gold><bold>¡Completaste " + plugin.title() + "!" : "<gold>" + toBeContinued);
@@ -559,8 +683,14 @@ public final class QuestManager implements Listener {
             lines.add("<green>Recompensa: <aqua>+" + Txt.num(q.xp) + " XP <yellow>+" + Txt.num(q.soles) + " ☀");
         }
         Quest next = current(p);
-        if (next != null && ui.enabled()) {
-            lines.add("<gray>Siguiente: <white>" + next.name + " <gray>· " + plugin.npcs().name(next.npc) + whereIs(next.npc));
+        if (told) {
+            lines.add("");
+            if (next == null) lines.add(toBeContinued == null ? "<gold><bold>¡Completaste " + plugin.title() + "!" : "<gold>" + toBeContinued);
+            else {
+                if (next.act != q.act) lines.add("<light_purple><bold>Nuevo capítulo: " + actName(next.act));
+                lines.add("<yellow>➜ Siguiente: <white>" + next.name + " <gray>· habla con " + plugin.npcs().name(next.npc) + whereIs(next.npc)
+                        + (next.minLevel > d.level ? " <gray>(necesitas nivel " + next.minLevel + ")" : ""));
+            }
         }
         say(p, npcName + " <dark_gray>· <green>¡Misión completada!", lines, null);
     }
@@ -740,6 +870,46 @@ public final class QuestManager implements Listener {
         addProgress(e.getEnchanter(), Quest.Type.ENCANTAR, null, 1, false);
     }
 
+    /** Fabricar a mano: con Mayús + clic salen varias tandas de golpe. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onCraft(org.bukkit.event.inventory.CraftItemEvent e) {
+        if (!(e.getWhoClicked() instanceof Player p) || e.getInventory().getResult() == null) return;
+        ItemStack out = e.getInventory().getResult();
+        int n = out.getAmount();
+        if (e.isShiftClick()) {
+            int times = Integer.MAX_VALUE;
+            for (ItemStack it : e.getInventory().getMatrix()) if (it != null && !it.getType().isAir()) times = Math.min(times, it.getAmount());
+            if (times != Integer.MAX_VALUE) n *= times;
+        }
+        addProgress(p, Quest.Type.FABRICAR, out.getType().getKey().getKey(), n, false);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPlace(org.bukkit.event.block.BlockPlaceEvent e) {
+        // por el objeto y no por el bloque: una antorcha en la pared es otro bloque
+        addProgress(e.getPlayer(), Quest.Type.COLOCAR, e.getItemInHand().getType().getKey().getKey(), 1, false);
+    }
+
+    /** Acostarse cuenta también de día (Minecraft no deja dormir, pero la historia sí). */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onBed(org.bukkit.event.player.PlayerBedEnterEvent e) {
+        Player p = e.getPlayer();
+        Quest q = current(p);
+        if (q == null || !plugin.data().get(p).questAccepted) return;
+        for (int i = 0; i < q.objectives.size(); i++) {
+            if (q.objectives.get(i).type != Quest.Type.DORMIR) {
+                if (progressOf(p, q, i) < q.objectives.get(i).amount) return;   // primero lo demás
+                continue;
+            }
+            if (progressOf(p, q, i) >= 1) return;
+            p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.BLINDNESS, 80, 0, false, false));
+            p.showTitle(Title.title(Component.empty(), Txt.mm("<gray>Cierras los ojos un momento…"),
+                    Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(2), Duration.ofMillis(700))));
+            addProgress(p, Quest.Type.DORMIR, null, 1, false);
+            return;
+        }
+    }
+
     @EventHandler
     public void onWorld(PlayerChangedWorldEvent e) {
         addProgress(e.getPlayer(), Quest.Type.DIMENSION, envName(e.getPlayer().getWorld()), 1, false);
@@ -840,6 +1010,8 @@ public final class QuestManager implements Listener {
         d.questIndex = Math.max(0, Math.min(quests.size(), number - 1));
         d.questAccepted = false;
         d.questProgress = new int[0];
+        d.keyChecked = true;
+        d.flags.removeIf(f -> f.startsWith("pensado:") || d.questIndex == 0 && f.equals("intro"));   // la 1 vuelve a empezar desde la cama
         d.dirty = true;
     }
 

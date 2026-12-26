@@ -73,9 +73,7 @@ public final class Forja extends Play {
         blade = i.getUniqueId();
         p.showEntity(plugin, b);
         p.showEntity(plugin, i);
-        Txt.send(p, "<gold>⚒ Ponte frente al yunque. <white>Las chispas <yellow>●</yellow> corren hacia la marca <red>┃</red>: "
-                + "<yellow>clic izquierdo</yellow> justo cuando la toquen.");
-        Txt.send(p, "<gray>Tres tandas, cada una más rápida. Golpear de más también resta. <white>Da un golpe para empezar.");
+        Txt.actionbar(p, "<gold>⚒ Ponte frente al yunque y da un golpe para empezar");
         return true;
     }
 

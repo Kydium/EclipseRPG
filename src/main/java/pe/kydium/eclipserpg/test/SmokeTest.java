@@ -876,7 +876,7 @@ public final class SmokeTest {
         try {
             var r = plugin.reloadStory(false);
             for (var pr : r.problems()) plugin.getLogger().info("[PRUEBA] renacer: " + pr);
-            check(r.errors() == 0 && r.doc().missions.size() == 11 && r.doc().sides.size() == 16,
+            check(r.errors() == 0 && r.doc().missions.size() == 16 && r.doc().sides.size() == 16,
                     "la historia Renacer se lee (" + r.doc().missions.size() + " etapas, " + r.doc().sides.size() + " secundarias, " + r.errors() + " errores)");
             // ninguna mecánica principal se repite (recoger y vencer aparte: van dentro de otra etapa)
             var seen = new java.util.HashMap<String, String>();
@@ -884,10 +884,25 @@ public final class SmokeTest {
             for (var m : r.doc().missions) for (var o : m.objectives) {
                 if (List.of("TENER", "ENTREGAR", "HABLAR", "MESA").contains(o.type)) continue;
                 String was = seen.put(o.type, m.name + "/" + m.stage);
-                if (was != null) twice = o.type + " en " + was + " y " + m.name + "/" + m.stage;
+                if (was != null && !was.equals(m.name + "/" + m.stage)) twice = o.type + " en " + was + " y " + m.name + "/" + m.stage;
             }
             check(twice == null, "ninguna mecánica principal se repite" + (twice == null ? " (" + seen.keySet() + ")" : ": " + twice));
-            check(plugin.quests().sides().count() == 16 && plugin.quests().total() == 11, "secundarias y principales van por separado");
+            check(plugin.quests().sides().count() == 16 && plugin.quests().total() == 16, "secundarias y principales van por separado");
+            // introducción, pensamientos y partidas que venían de antes del prólogo
+            check(r.doc().intro.size() == 4 && r.doc().intro.stream().allMatch(g -> g.npc.equals("tula") && !g.lines.isEmpty() && !g.reply.equals("…")),
+                    "la introducción tiene sus páginas (" + r.doc().intro.size() + ")");
+            long think = r.doc().missions.stream().filter(m -> !m.thoughts.isEmpty()).count();
+            check(think == 14, "el jugador piensa al terminar las etapas (" + think + ")");
+            var qm = plugin.quests();
+            int fire = qm.locate(0, true, null, true, "renacer"), metal = qm.locate(3, false, null, true, "renacer");
+            check(qm.byNumber(fire + 1).name.equals("Cenizas al amanecer") && qm.byNumber(metal + 1).name.equals("El metal que cayó del cielo"),
+                    "una partida anterior al prólogo sigue en su misión (" + fire + ", " + metal + ")");
+            check(qm.locate(0, false, null, true, "renacer") == 0 && qm.locate(0, false, null, false, "renacer") == 0
+                    && qm.locate(1, true, qm.keyAt(8), true, "renacer") == 8 && qm.locate(3, false, qm.keyAt(99), true, "renacer") == 16
+                    && qm.locate(6, false, qm.keyAt(6), true, "renacer") == 6, "el avance se busca por el nombre de la etapa");
+            Location bed = qm.window().bed("tula");
+            check(bed != null && org.bukkit.Tag.BEDS.isTagged(bed.getBlock().getType()), "hay una cama en la aldea para despertar (" + (bed == null ? "no" : bed.getBlock().getType()) + ")");
+            check(windowTest(), "la historia sale en ventana y no llena el chat");
             // mesa astral
             var ms = plugin.mesa();
             boolean items = true;
@@ -1731,6 +1746,69 @@ public final class SmokeTest {
             z.remove();
         } finally {
             g.safeZone = false;
+        }
+    }
+
+    /** Un jugador de mentira pasa el principio y dos etapas: cuenta ventanas y líneas de chat. */
+    private boolean windowTest() {
+        var qm = plugin.quests();
+        java.util.UUID id = java.util.UUID.randomUUID();
+        int[] n = new int[2];   // ventanas, líneas de chat
+        World w = Bukkit.getWorlds().get(0);
+        Location at = w.getSpawnLocation();
+        java.util.function.Function<Class<?>, Object> zero = c -> c == boolean.class ? (Object) false : c == int.class ? (Object) 0 : c == long.class ? (Object) 0L
+                : c == float.class ? (Object) 0f : c == double.class ? (Object) 0d : null;
+        var inv = Bukkit.createInventory(null, 36);
+        var pinv = (org.bukkit.inventory.PlayerInventory) java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(),
+                new Class[]{org.bukkit.inventory.PlayerInventory.class}, (o, m, a) -> {
+                    try {
+                        return org.bukkit.inventory.Inventory.class.getMethod(m.getName(), m.getParameterTypes()).invoke(inv, a);
+                    } catch (NoSuchMethodException x) {
+                        return zero.apply(m.getReturnType());
+                    }
+                });
+        Player p = (Player) java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(), new Class[]{Player.class}, (o, m, a) -> {
+            switch (m.getName()) {
+                case "getUniqueId": return id;
+                case "getName": return "Prueba";
+                case "name", "displayName": return net.kyori.adventure.text.Component.text("Prueba");
+                case "getWorld": return w;
+                case "getLocation", "getEyeLocation": return at.clone();
+                case "isOnline", "isValid": return true;
+                case "getInventory": return pinv;
+                case "getGameMode": return org.bukkit.GameMode.SURVIVAL;
+                case "hashCode": return id.hashCode();
+                case "equals": return o == a[0];
+                case "toString": return "Prueba";
+                case "showDialog": n[0]++; return null;
+                case "sendMessage", "sendRichMessage", "sendPlainMessage": n[1]++; return null;
+                default: return zero.apply(m.getReturnType());
+            }
+        });
+        try {
+            var d = plugin.data().get(p);
+            qm.talk(p, "tula");
+            boolean offer = n[0] == 1 && n[1] == 0;
+            java.lang.reflect.Method accept = qm.getClass().getDeclaredMethod("accept", Player.class, pe.kydium.eclipserpg.quests.Quest.class);
+            java.lang.reflect.Method stage = qm.getClass().getDeclaredMethod("finishStage", Player.class, pe.kydium.eclipserpg.quests.Quest.class, boolean.class);
+            accept.setAccessible(true);
+            stage.setAccessible(true);
+            accept.invoke(qm, p, qm.current(p));
+            int line = n[1];
+            stage.invoke(qm, p, qm.current(p), true);          // otro NPC sigue: la despedida va a la ventana
+            boolean one = qm.window().busy(p) && d.questIndex == 1;
+            int after = n[1];
+            qm.setQuest(p, 9);                                  // el metal: el mismo NPC continúa
+            d.questAccepted = true;
+            stage.invoke(qm, p, qm.current(p), true);
+            plugin.getLogger().info("[PRUEBA] ventana: oferta=" + offer + " aceptar=" + line + " etapa=" + after + " total=" + n[1] + " cola=" + one + " paso=" + d.questIndex);
+            return offer && line == 1 && one && after == line && n[1] == line && d.questIndex == 9 && !d.questAccepted;
+        } catch (ReflectiveOperationException | RuntimeException x) {
+            Throwable c = x.getCause() == null ? x : x.getCause();
+            plugin.getLogger().log(java.util.logging.Level.INFO, "[PRUEBA] ventana: " + c, c);
+            return false;
+        } finally {
+            new java.io.File(plugin.getDataFolder(), "jugadores/" + id + ".yml").delete();
         }
     }
 }

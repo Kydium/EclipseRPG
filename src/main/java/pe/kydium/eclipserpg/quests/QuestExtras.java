@@ -196,7 +196,7 @@ public final class QuestExtras implements Listener {
     void askRiddle(Player p, Quest q, String npcName, DialogUI ui) {
         Long wait = riddleWait.get(p.getUniqueId());
         if (wait != null && wait > System.currentTimeMillis()) {
-            Txt.send(p, "<gray>" + npcName + "<gray>: Piénsalo un poco más… vuelve en unos segundos.");
+            qm.say(p, npcName, List.of("Piénsalo un poco más… vuelve en unos segundos."), null);
             return;
         }
         List<String> answers = new ArrayList<>(q.wrong);
@@ -209,12 +209,11 @@ public final class QuestExtras implements Listener {
                 if (ok) {
                     qm.addProgress(p, Quest.Type.RESPONDER, null, 1, false);
                     Txt.sound(p, "entity.player.levelup", 0.8f, 1.4f);
-                    Txt.send(p, "<green>✔ " + npcName + "<green>: ¡Exacto!");
                     Bukkit.getScheduler().runTaskLater(plugin, () -> qm.talk(p, q.npc), 10L);
                 } else {
                     riddleWait.put(p.getUniqueId(), System.currentTimeMillis() + 8000);
                     Txt.sound(p, "entity.villager.no", 1f, 1f);
-                    Txt.send(p, "<red>✖ " + npcName + "<red>: No… no es eso. Piénsalo y vuelve a hablarme.");
+                    qm.say(p, npcName, List.of("No… no es eso. Piénsalo y vuelve a hablarme."), null);
                 }
             }));
         }

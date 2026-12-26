@@ -10,7 +10,7 @@ import java.util.Locale;
 public final class Quest {
 
     public enum Type { MATAR, MOB, TENER, ENTREGAR, FUNDIR, MINAR, PESCAR, DOMESTICAR, ENCANTAR, DIMENSION, HABLAR, MAZMORRA, ESTRUCTURA,
-        SOBREVIVIR, TESORO, RESPONDER, ESCOLTA, PERSEGUIR, SIGILO, SECUENCIA, INVESTIGAR, CARRERA, INCENDIO, FORJAR, RASTRO, MESA }
+        SOBREVIVIR, TESORO, RESPONDER, ESCOLTA, PERSEGUIR, SIGILO, SECUENCIA, INVESTIGAR, CARRERA, INCENDIO, FORJAR, RASTRO, MESA, FABRICAR, COLOCAR, DORMIR }
 
     public static final class Objective {
         public Type type;
@@ -62,6 +62,7 @@ public final class Quest {
     public final List<String> start = new ArrayList<>();
     public final List<String> end = new ArrayList<>();
     public final List<String> reminder = new ArrayList<>();
+    public final List<String> thoughts = new ArrayList<>();
     public final List<String> replies = new ArrayList<>();
     public String decline;
     public int timeLimit;
@@ -78,6 +79,34 @@ public final class Quest {
     public final List<String> suspects = new ArrayList<>();    // investiga: sospechosos (ids de NPC o nombres)
     public String culprit;                                     // investiga: el culpable
     public final List<String> clues = new ArrayList<>();       // investiga: pistas que se encuentran
+
+    /** Identifica la etapa aunque una versión nueva meta misiones delante. */
+    public String key() {
+        return name + "#" + (stageName == null ? "" : stageName);
+    }
+
+    /** Cómo se juega, para enseñarlo en la ventana y no por el chat. */
+    public List<String> howTo() {
+        List<String> out = new ArrayList<>();
+        for (Objective o : objectives) switch (o.type) {
+            case INCENDIO -> {
+                out.add("<gray>• Con un <yellow>cubo en la mano</yellow>, clic derecho hacia las llamas. Llevas unos pocos chorros.");
+                out.add("<gray>• Recarga junto a un <aqua>caldero azul</aqua> o mirando agua. El viento lleva el fuego: córtalo por ese lado.");
+            }
+            case FORJAR -> {
+                out.add("<gray>• Las chispas <yellow>●</yellow> corren hacia la marca <red>┃</red>: <yellow>clic izquierdo</yellow> justo cuando la toquen.");
+                out.add("<gray>• Tres tandas, cada una más rápida. Golpear de más resta. Empieza con tu primer golpe.");
+            }
+            case RASTRO -> {
+                out.add("<gray>• Lleva la <light_purple>Vela Astral</light_purple> en la mano: solo su luz muestra las huellas, y se gasta. Recoge los <yellow>cabos</yellow>.");
+                out.add("<gray>• Las buenas llevan <red>gotas rojas</red>. <white>Agáchate</white> y la llama se inclina hacia el rastro. Correr o mojarte la gasta más; quedarte quieto es peor.");
+            }
+            case INVESTIGAR -> out.add("<gray>• Las pistas <yellow>brillan</yellow> por la aldea: clic derecho para leerlas. Con todas, señalas al culpable.");
+            default -> { }
+        }
+        if (!out.isEmpty()) out.add(0, "<aqua>Cómo se hace:");
+        return out;
+    }
 
     public boolean isLastStage() {
         return stage >= stages;

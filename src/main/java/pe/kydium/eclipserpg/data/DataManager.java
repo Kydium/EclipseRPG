@@ -55,6 +55,8 @@ public final class DataManager {
         for (int i = 0; i < 3 && i < cl.size(); i++) d.contractClaimed[i] = cl.get(i);
         d.rewards.addAll(y.getStringList("premios"));
         d.questIndex = y.getInt("historia.mision", 0);
+        d.questKey = y.getString("historia.clave");
+        d.stored = true;
         d.questAccepted = y.getBoolean("historia.aceptada", false);
         List<Integer> qp = y.getIntegerList("historia.progreso");
         d.questProgress = new int[qp.size()];
@@ -83,6 +85,8 @@ public final class DataManager {
         y.set("contratos.reclamado", cl);
         y.set("premios", new ArrayList<>(d.rewards));
         y.set("historia.mision", d.questIndex);
+        String key = d.keyChecked && plugin.quests() != null ? plugin.quests().keyAt(d.questIndex) : d.questKey;
+        if (key != null) y.set("historia.clave", key);
         y.set("historia.aceptada", d.questAccepted);
         List<Integer> qp = new ArrayList<>();
         for (int v : d.questProgress) qp.add(v);

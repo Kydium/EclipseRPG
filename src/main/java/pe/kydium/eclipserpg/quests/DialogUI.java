@@ -45,9 +45,10 @@ public final class DialogUI {
         int width = longest > 28 ? Math.min(400, 60 + longest * 6) : 200;
         boolean stack = longest > 28;
         for (Button b : buttons) {
-            DialogAction action = b.action() == null ? null : DialogAction.customClick(
+            DialogAction action = DialogAction.customClick(
                     (view, audience) -> Bukkit.getScheduler().runTask(plugin, () -> {
-                        if (p.isOnline()) b.action().run();
+                        closed(p.getUniqueId());
+                        if (p.isOnline() && b.action() != null) b.action().run();
                     }),
                     ClickCallback.Options.builder().uses(1).build());
             actions.add(ActionButton.create(Txt.mm(b.label()),
@@ -70,6 +71,28 @@ public final class DialogUI {
         final DialogType finalType = type;
         Dialog dialog = Dialog.create(b -> b.empty().base(base).type(finalType));
         p.showDialog(dialog);
+        OPEN.put(p.getUniqueId(), new Shown(p.getLocation(), System.currentTimeMillis() + (canEscape ? 30_000 : 120_000)));
+    }
+
+    // ---------- ¿la ventana sigue delante? Minecraft no avisa si se cierra con Escape ----------
+
+    private record Shown(org.bukkit.Location at, long until) {}
+
+    private static final java.util.Map<java.util.UUID, Shown> OPEN = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Con una ventana abierta no se puede girar la cabeza ni caminar: si se movió, es que ya la cerró. */
+    public static boolean open(Player p) {
+        Shown s = OPEN.get(p.getUniqueId());
+        if (s == null) return false;
+        org.bukkit.Location l = p.getLocation();
+        if (System.currentTimeMillis() < s.until && l.getWorld() == s.at.getWorld() && l.getYaw() == s.at.getYaw() && l.getPitch() == s.at.getPitch()
+                && l.distanceSquared(s.at) < 9) return true;
+        OPEN.remove(p.getUniqueId());
+        return false;
+    }
+
+    static void closed(java.util.UUID u) {
+        OPEN.remove(u);
     }
 
     public static Component title(String s) {

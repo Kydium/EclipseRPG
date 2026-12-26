@@ -108,9 +108,7 @@ public final class Rastro extends Play {
 
     private void hello(Player p) {
         last.put(p.getUniqueId(), p.getLocation());
-        Txt.send(p, "<gold>🕯 Lleva la <light_purple>Vela Astral</light_purple> en la mano. <white>Solo su luz muestra las huellas, y se va gastando.");
-        Txt.send(p, "<gray>Las huellas buenas llevan <red>gotas rojas</red>; las grises son un engaño. Recoge los <yellow>cabos de vela</yellow>. "
-                + "Correr o mojarte la gasta más. <white>Agáchate</white> y la llama se inclina hacia el rastro. No te quedes quieto.");
+        Txt.actionbar(p, "<gold>🕯 Vela Astral en la mano <gray>· huellas con <red>gotas rojas</red> · agáchate y la llama apunta");
     }
 
     private boolean candle(Player p) {
@@ -148,7 +146,7 @@ public final class Rastro extends Play {
             if (dark <= 0) {
                 wax = 55;
                 for (Player p : ps) {
-                    Txt.send(p, "<yellow>🕯 Prendes otra vez la mecha. El rastro sigue desde el último cabo.");
+                    Txt.actionbar(p, "<yellow>🕯 Prendes otra vez la mecha. El rastro sigue desde el último cabo.");
                     Txt.sound(p, "item.flintandsteel.use", 1f, 1f);
                 }
             }

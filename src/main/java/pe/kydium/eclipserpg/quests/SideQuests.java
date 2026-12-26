@@ -26,6 +26,7 @@ public final class SideQuests {
     private final QuestManager qm;
     private final DialogUI ui;
     private final Map<String, Quest> all = new LinkedHashMap<>();
+    private int from;   // los encargos se abren después de esta etapa de la historia
 
     SideQuests(EclipseRPG plugin, QuestManager qm) {
         this.plugin = plugin;
@@ -35,6 +36,12 @@ public final class SideQuests {
 
     void load(StoryDoc doc) {
         all.clear();
+        from = 0;
+        for (int i = 0; doc.sidesAfter != null && i < doc.missions.size(); i++)
+            if (doc.missions.get(i).name.equalsIgnoreCase(doc.sidesAfter)) {
+                from = i;
+                break;
+            }
         for (StoryDoc.Mission m : doc.sides) if (m.npc != null) all.put(m.id, qm.build(m));
     }
 
@@ -75,7 +82,7 @@ public final class SideQuests {
 
     private boolean offered(Player p, Quest q) {
         PlayerData d = plugin.data().get(p);
-        return d.questIndex > 0 && !d.flags.contains(DONE + q.id) && mark(d, q.id) == null && qm.chapter(p) >= q.act && d.level >= q.minLevel;
+        return d.questIndex > from && !d.flags.contains(DONE + q.id) && mark(d, q.id) == null && qm.chapter(p) >= q.act && d.level >= q.minLevel;
     }
 
     private int have(Player p, Quest q, int[] pr, int i) {

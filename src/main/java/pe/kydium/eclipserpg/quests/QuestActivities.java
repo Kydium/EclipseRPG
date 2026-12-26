@@ -213,7 +213,6 @@ public final class QuestActivities implements Listener {
 
     /** Falla: se desarma y se vuelve a armar en unos segundos. */
     private void fail(Player p, Act a, String why) {
-        Txt.send(p, "<red>✖ " + why);
         p.showTitle(net.kyori.adventure.title.Title.title(Txt.mm("<red>Fallaste"), Txt.mm("<gray>" + why)));
         Txt.sound(p, "entity.villager.no", 1f, 0.8f);
         dispose(p, a);
@@ -345,7 +344,7 @@ public final class QuestActivities implements Listener {
         if (a.clock % 2 == 0) ring(a.dest, 4, Color.fromRGB(255, 200, 40));
         if (left < 8) {
             v.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, v.getLocation().add(0, 1.5, 0), 20, 0.5, 0.5, 0.5, 0);
-            Txt.send(p, "<green>" + Txt.plain(v.customName()).replace(" (escolta)", "") + ": <white>¡Llegamos! Gracias, de verdad.");
+            qm.scene(p, "<green>" + Txt.plain(v.customName()).replace(" (escolta)", ""), List.of("¡Llegamos! Gracias, de verdad."));
             done(p, a, "Llegaron sanos y salvos");
             return;
         }
@@ -700,7 +699,19 @@ public final class QuestActivities implements Listener {
             Txt.actionbar(p, "<gray>Piénsalo un poco más…");
             return;
         }
-        p.openInventory(new AccuseMenu(q).getInventory());
+        if (!qm.ui().enabled()) {
+            p.openInventory(new AccuseMenu(q).getInventory());
+            return;
+        }
+        List<String> body = new ArrayList<>();
+        body.add("<gray>Lo que encontraste:");
+        for (String c : q.clues) body.add("<yellow>🔍 <white>" + c);
+        body.add("");
+        body.add("<gold>¿Quién fue?");
+        List<DialogUI.Button> b = new ArrayList<>();
+        for (String s : q.suspects) b.add(new DialogUI.Button(plugin.npcs().exists(s) ? plugin.npcs().name(s) : "<white>" + s, "Señalar", () -> pick(p, s)));
+        b.add(new DialogUI.Button("<gray>Todavía no lo sé.", "Clic a una pista para volver a elegir", null));
+        qm.ui().show(p, "<yellow>🔍 " + q.title(), body, b, true);
     }
 
     @EventHandler
@@ -716,16 +727,18 @@ public final class QuestActivities implements Listener {
         }
         if (idx < 0) return;
         p.closeInventory();
+        pick(p, m.who.get(idx));
+    }
+
+    private void pick(Player p, String pick) {
         Quest q = qm.current(p);
         Act a = acts.get(p.getUniqueId());
         if (q == null || a == null || a.type != Quest.Type.INVESTIGAR) return;
-        String pick = m.who.get(idx);
         String name = plugin.npcs().exists(pick) ? plugin.npcs().name(pick) : pick;
         if (pick.equalsIgnoreCase(q.culprit)) {
-            Txt.send(p, "<green>⚖ Acusaste a " + name + "<green>… ¡y era culpable!");
             done(p, a, "Resolviste el misterio");
         } else {
-            Txt.send(p, "<red>⚖ " + name + "<red> no fue. <gray>Revisa las pistas otra vez (podrás acusar en 30 s).");
+            qm.say(p, "<yellow>🔍 " + q.title(), List.of(name + " <white>no fue. Algo no encaja.", "<gray>Vuelve a leer las pistas: podrás señalar a otro en 30 segundos."), null);
             Txt.sound(p, "entity.villager.no", 1f, 1f);
             a.accuseWait = System.currentTimeMillis() + 30_000L;
         }
@@ -880,12 +893,13 @@ public final class QuestActivities implements Listener {
         if (idx < 0) return;
         List<String> clues = q.clues.isEmpty() ? List.of("Huellas de barro que van hacia el norte.", "Un trozo de tela rasgada.", "Alguien oyó pasos de noche.") : q.clues;
         if (a.found.add(idx)) {
-            Txt.send(p, "<yellow>🔍 Pista " + a.found.size() + "/" + a.ents.size() + ": <white>" + clues.get(Math.min(idx, clues.size() - 1)));
             Txt.sound(p, "item.book.page_turn", 1f, 1f);
             ent.setGlowing(false);
             ent.customName(Txt.mm("<gray>🔍 Pista (leída)"));
-        } else Txt.send(p, "<gray>🔍 " + clues.get(Math.min(idx, clues.size() - 1)));
-        if (a.found.size() >= a.ents.size()) accuse(p, q, a);
+        }
+        boolean all = a.found.size() >= a.ents.size();
+        qm.say(p, "<yellow>🔍 Pista " + a.found.size() + "/" + a.ents.size(), List.of(clues.get(Math.min(idx, clues.size() - 1))),
+                all ? () -> { if (acts.get(p.getUniqueId()) == a) accuse(p, q, a); } : null);
     }
 
     /** Escolta y ladrón: el jugador no los mata por error (al ladrón sí se le pega). Los centinelas no se pegan entre ellos. */
@@ -916,7 +930,6 @@ public final class QuestActivities implements Listener {
         e.getDrops().clear();
         e.setDroppedExp(0);
         if (a.type == Quest.Type.PERSEGUIR) {
-            Txt.send(p, "<green>¡Lo atrapaste! <white>Recuperaste lo robado.");
             ItemStack bag = new ItemStack(Material.BUNDLE);
             ItemMeta m = bag.getItemMeta();
             m.displayName(Txt.item("<gold>Bolsa recuperada"));

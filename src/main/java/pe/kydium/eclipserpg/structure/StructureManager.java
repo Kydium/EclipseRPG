@@ -1146,7 +1146,7 @@ public final class StructureManager implements Listener {
                 p.showTitle(Title.title(Txt.mm(title), Txt.mm(sub),
                         Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(2), Duration.ofMillis(600))));
                 Txt.sound(p, "ui.toast.challenge_complete", 0.6f, 1.2f);
-                if (d != null) for (String l : d.lore) Txt.send(p, "<gray><italic>" + l);
+                if (d != null && !d.lore.isEmpty()) plugin.quests().scene(p, title, d.lore.stream().map(l -> "<gray><italic>" + l).toList());
                 if (d != null && (d.xp > 0 || d.money > 0)) plugin.levels().reward(p, d.xp, d.money);
             }
             if (d == null) continue;

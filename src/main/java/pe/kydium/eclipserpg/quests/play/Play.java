@@ -111,7 +111,6 @@ public abstract class Play {
         over = true;
         for (Player p : players()) {
             p.showTitle(Title.title(Txt.mm("<red>Otra vez"), Txt.mm("<gray>" + why)));
-            Txt.send(p, "<red>✖ " + why + " <gray>Vuelve a empezar en unos segundos.");
             Txt.sound(p, "entity.villager.no", 1f, 0.8f);
         }
     }

@@ -547,7 +547,7 @@ public final class NpcEntities implements Listener {
         String line = lines.get(ThreadLocalRandom.current().nextInt(lines.size()));
         var nm = ent.customName();
         String name = nm == null ? "Aldeano" : net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(nm);
-        Txt.send(p, "<gray>" + name + ": <white>" + line);
+        plugin.quests().say(p, "<gray>" + name, List.of(line), null);
         p.playSound(ent.getLocation(), org.bukkit.Sound.ENTITY_VILLAGER_AMBIENT, 0.6f, 1.2f);
     }
 

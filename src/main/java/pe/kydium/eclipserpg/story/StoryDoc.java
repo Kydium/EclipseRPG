@@ -17,6 +17,16 @@ public final class StoryDoc {
     public final Map<String, Npc> npcs = new LinkedHashMap<>();
     public final java.util.List<Mission> sides = new java.util.ArrayList<>();   // SECUNDARIA
     public String toBeContinued;   // CONTINUARÁ: lo que se dice al llegar al final de una historia sin terminar
+    /** INTRO: lo que ve un jugador nuevo al despertar. */
+    public final List<Page> intro = new ArrayList<>();
+    public String sidesAfter;      // ENCARGOS TRAS: misión principal que abre los encargos
+
+    public static final class Page {
+        public String npc;
+        public final List<String> lines = new ArrayList<>();
+        public String reply = "…";
+    }
+
     public final List<Mission> missions = new ArrayList<>();
     public final Map<String, City> cities = new LinkedHashMap<>();
 
@@ -86,6 +96,7 @@ public final class StoryDoc {
         public final List<String> start = new ArrayList<>();
         public final List<String> end = new ArrayList<>();
         public final List<String> reminder = new ArrayList<>();
+        public final List<String> thoughts = new ArrayList<>(); // piensa: lo que piensa el jugador al cumplir los objetivos
         public final List<String> replies = new ArrayList<>(); // lo que responde el jugador para aceptar
         public String decline;                                  // lo que responde para no aceptar todavía
         public final List<Objective> objectives = new ArrayList<>();

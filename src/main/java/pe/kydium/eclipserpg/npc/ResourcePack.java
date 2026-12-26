@@ -380,6 +380,7 @@ public final class ResourcePack implements Listener {
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
         triedFallback.remove(p.getUniqueId());
+        answered.remove(p.getUniqueId());
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (p.isOnline()) send(p);
         }, 20L);
@@ -397,16 +398,28 @@ public final class ResourcePack implements Listener {
                         if (p.isOnline()) request(p, fallbackUrl, fallbackSha1);
                     }, 20L);
                 } else {
+                    answered.add(p.getUniqueId());
                     Txt.send(p, "<red>No se pudo descargar el paquete de skins. <gray>Los NPCs se verán sin su ropa.");
                 }
             }
-            case DECLINED -> Txt.send(p, "<yellow>Rechazaste el paquete de skins: los NPCs se verán sin su ropa. "
+            case DECLINED -> {
+                answered.add(p.getUniqueId());
+                Txt.send(p, "<yellow>Rechazaste el paquete de skins: los NPCs se verán sin su ropa. "
                     + "<gray>Actívalo en Multijugador → Editar servidor → Paquetes de recursos.");
+            }
             case SUCCESSFULLY_LOADED -> {
+                answered.add(p.getUniqueId());
                 if (!triedFallback.contains(p.getUniqueId())) loaded.add(p.getUniqueId());
             }
             default -> { }
         }
+    }
+
+    /** Ya aceptó, rechazó o falló: no le queda ninguna pantalla del paquete por delante. */
+    private final java.util.Set<UUID> answered = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    public boolean answered(Player p) {
+        return answered.contains(p.getUniqueId());
     }
 
     private final java.util.Set<UUID> loaded = java.util.concurrent.ConcurrentHashMap.newKeySet();

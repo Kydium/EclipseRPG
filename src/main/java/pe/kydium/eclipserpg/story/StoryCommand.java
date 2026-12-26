@@ -271,7 +271,7 @@ public final class StoryCommand implements org.bukkit.command.CommandExecutor, T
 
     /** Marcas que se borran al empezar la historia de cero: encargos y recetas de la mesa. */
     private static boolean storyFlag(String f) {
-        return f.startsWith("sec:") || f.startsWith("sechecha:") || f.startsWith("mesa:") || f.startsWith("mesaver:");
+        return f.equals("intro") || f.startsWith("pensado:") || f.startsWith("sec:") || f.startsWith("sechecha:") || f.startsWith("mesa:") || f.startsWith("mesaver:");
     }
 
     public static void resetQuests(EclipseRPG plugin) {

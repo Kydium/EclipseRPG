@@ -30,6 +30,10 @@ public final class PlayerData {
     // Historia: índice de la misión actual (0 = misión 1)
     public int questIndex = 0;
     public boolean questAccepted = false;
+    /** Etapa guardada por su nombre: si una versión nueva mete misiones delante, no se pierde el lugar. */
+    public String questKey;
+    public boolean stored;       // venía de un archivo
+    public boolean keyChecked;
     public int[] questProgress = new int[0];
     public final Set<String> flags = new HashSet<>();
 

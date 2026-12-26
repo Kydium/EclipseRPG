@@ -63,6 +63,11 @@ public final class VillageBuilder implements Listener {
     }
     private boolean busy;
 
+    /** ¿Se está construyendo ahora? */
+    public boolean building() {
+        return busy;
+    }
+
     public VillageBuilder(EclipseRPG plugin) {
         this.plugin = plugin;
     }
@@ -509,7 +514,7 @@ public final class VillageBuilder implements Listener {
                 var d = plugin.data().get(p);
                 if (d.questIndex == 0 && !d.questAccepted) {
                     p.teleportAsync(sp);
-                    Txt.send(p, "<green>Te llevé a " + plugin.villageName() + "<green>: tu aventura empieza aquí.");
+                    if (plugin.story().doc() == null || plugin.story().doc().intro.isEmpty()) Txt.send(p, "<green>Te llevé a " + plugin.villageName() + "<green>: tu aventura empieza aquí.");
                 }
             }
         }
@@ -595,6 +600,7 @@ public final class VillageBuilder implements Listener {
         d.flags.add(flag);
         d.dirty = true;
         giveCompass(p);
+        if (plugin.story().doc() != null && !plugin.story().doc().intro.isEmpty()) return;   // la introducción ya te deja en la aldea
         Location c = center();
         var first = plugin.quests().byNumber(1);
         String who = first == null ? "" : "<gray> y habla con " + plugin.npcs().name(first.npc) + "<gray>.";

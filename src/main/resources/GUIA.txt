@@ -119,6 +119,7 @@ Se juegan en el orden en que las escribes, una tras otra.
       recibe: 16 antorchas         ← lo que te da al aceptar
       aparecen: 3 zombi_corrompido ← enemigos especiales que salen al aceptar
       recuerda: texto              ← lo que dice si vuelves sin terminar
+      piensa: texto                ← lo que piensa el jugador al cumplir los objetivos (sale en ventana)
       jefe: sí                     ← misión de jefe (se marca distinto)
       mazmorra: 2                  ← genera la mazmorra 2 al aceptar
       sin morir: sí                ← si mueres, se reinicia
@@ -877,3 +878,11 @@ EL NETHER (historia Renacer, config.yml > mundo > nether): en terreno nuevo sale
 con enemigos, un capitán que suelta un Núcleo de Brasa y cofres. Los monstruos sueltan Ceniza Viva y al picar cuarzo u oro
 puede salir Cristal Ígneo. Con eso hay 6 recetas de la Mesa Astral, la tienda El Brasero (Sabina) y 8 encargos.
 Objetos con clic derecho, nuevos:  saciar <puntos> · llamarada <radio> <daño> · volver
+
+LA HISTORIA EN VENTANA (config.yml > dialogos > ventana): lo que cuentan los personajes sale siempre en la ventana de diálogo,
+también cuando no hablas con ellos; en el chat solo queda la información. Si estás peleando, espera a que sea seguro.
+Al empezar una partida nueva (opcional, arriba de historia.txt):
+  INTRO: tula | lo que te dice        INTRO: piensa | lo que piensas        INTRO: yo | lo que respondes (pasa de página)
+  ENCARGOS TRAS: Cenizas al amanecer  ← los encargos secundarios se abren cuando empieza a avanzar esa misión
+Objetivos nuevos:  fabrica a mano 1 crafting_table · coloca 1 chest · duerme en tu cama
+Volver a ver el principio sin perder el nivel:  /eclipse mision <jugador> 1

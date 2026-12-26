@@ -86,8 +86,7 @@ public final class Incendio extends Play {
         water.put(p.getUniqueId(), CHARGES);
         if (!p.getInventory().contains(Material.BUCKET) && !p.getInventory().contains(Material.WATER_BUCKET))
             plugin.items().give(p, new ItemStack(Material.BUCKET));
-        Txt.send(p, "<gold>🔥 ¡Fuego! <white>Con un <yellow>cubo en la mano<white>, clic derecho hacia las llamas: tienes " + CHARGES + " chorros.");
-        Txt.send(p, "<gray>Recarga con clic derecho junto a un <aqua>caldero azul</aqua> o mirando agua. El viento decide hacia dónde se extiende: corta el fuego por ese lado.");
+        Txt.actionbar(p, "<gold>🔥 Cubo en la mano y clic derecho a las llamas <gray>· recarga en los <aqua>calderos azules");
     }
 
     private void well(Location l) {
@@ -167,7 +166,7 @@ public final class Incendio extends Play {
         World w = center.getWorld();
         if (t % 400 == 0) {
             wind = (wind + 1 + ThreadLocalRandom.current().nextInt(3)) % 4;
-            for (Player p : ps) Txt.send(p, "<yellow>🌬 Cambia el viento: ahora el fuego avanza hacia el <white>" + WIND[wind]);
+            for (Player p : ps) Txt.actionbar(p, "<yellow>🌬 Cambia el viento: ahora el fuego avanza hacia el <white>" + WIND[wind]);
         }
         if (t % 6 == 0) for (Fire f : fires) {
             Location c = f.at.clone().add(0, 0.9, 0);
