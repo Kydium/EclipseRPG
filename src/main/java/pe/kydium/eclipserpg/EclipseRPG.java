@@ -275,11 +275,11 @@ public final class EclipseRPG extends JavaPlugin {
         getConfig().set("mundo-uid", uid);
         if (hadOld) {
             getLogger().info("Mundo nuevo detectado: se reinicia la aldea, los NPCs, las mazmorras y las ruinas.");
-            for (String k : new String[]{"campamento", "aldea.centro", "aldea.puestos", "aldea.mundo", "npc-entidades", "relleno-entidades"}) {
+            for (String k : new String[]{"campamento", "aldea.centro", "aldea.puestos", "aldea.mundo", "npc-entidades", "relleno-entidades", "npc-lugares", "npc-firma"}) {
                 getConfig().set(k, null);
             }
             getConfig().set("aldea.generada", false);
-            for (String f : new String[]{"datos-mazmorras.yml", "datos-ruinas.yml", "datos-estructuras.yml", "datos-aldea.json"}) {
+            for (String f : new String[]{"datos-mazmorras.yml", "datos-ruinas.yml", "datos-estructuras.yml", "datos-aldea.json", "datos-viajes.yml", "datos-bloques.yml"}) {
                 File file = new File(getDataFolder(), f);
                 if (file.exists() && !file.delete()) getLogger().warning("No se pudo borrar " + f);
             }
@@ -287,9 +287,36 @@ public final class EclipseRPG extends JavaPlugin {
                 File[] players = new File(getDataFolder(), "jugadores").listFiles((d, n) -> n.endsWith(".yml"));
                 if (players != null) for (File f : players) if (!f.delete()) getLogger().warning("No se pudo borrar " + f.getName());
                 getLogger().info("Progreso de los jugadores reiniciado (mundo nuevo).");
-            }
+            } else forgetPlaces(new File(getDataFolder(), "jugadores"));
         }
         saveConfig();
+    }
+
+    /** Los jugadores conservan su progreso, pero no los sitios del mundo viejo (tesoro enterrado, guarida…). Se eligen otros. */
+    public static int forgetPlaces(File dir) {
+        int n = 0;
+        File[] players = dir.listFiles((d, x) -> x.endsWith(".yml"));
+        if (players != null) for (File f : players) {
+            var y = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(f);
+            java.util.List<String> keys = new java.util.ArrayList<>(java.util.List.of("historia.marcas"));
+            var others = y.getConfigurationSection("historias");   // el avance guardado de las otras historias
+            if (others != null) for (String h : others.getKeys(false)) keys.add("historias." + h + ".marcas");
+            boolean changed = false;
+            for (String k : keys) {
+                java.util.List<String> fl = new java.util.ArrayList<>(y.getStringList(k));
+                if (!fl.removeIf(x -> x.startsWith("tesoro:") || x.startsWith("lugar:") || x.startsWith("plazo:"))) continue;
+                y.set(k, fl);
+                changed = true;
+            }
+            if (!changed) continue;
+            try {
+                y.save(f);
+                n++;
+            } catch (java.io.IOException e) {
+                org.bukkit.Bukkit.getLogger().warning("[AventuraMaker] No se pudo limpiar " + f.getName() + ": " + e.getMessage());
+            }
+        }
+        return n;
     }
 
     private void bind(String name, PlayerCommands pc) {

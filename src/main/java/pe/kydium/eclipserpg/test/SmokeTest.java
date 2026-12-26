@@ -939,6 +939,24 @@ public final class SmokeTest {
                     && !pe.kydium.eclipserpg.items.WeaponAura.apply(plugin, aw) && ap.getItemMeta().getCustomModelDataComponent().getFlags().equals(List.of(true)),
                     "las armas y las herramientas mejoradas llevan la marca de su aura");
             check(plain, "con +3 todavía no hay aura");
+            // mundo nuevo: se conserva el progreso pero no los sitios del mundo viejo
+            java.io.File tmp = new java.io.File(plugin.getDataFolder(), "prueba-mundo");
+            tmp.mkdirs();
+            java.io.File pf = new java.io.File(tmp, "x.yml");
+            var py = new org.bukkit.configuration.file.YamlConfiguration();
+            py.set("nivel", 7);
+            py.set("historia.marcas", List.of("tesoro:a:1,2,3", "lugar:b:1", "mesa:vela_astral"));
+            try {
+                py.save(pf);
+            } catch (java.io.IOException ex) {
+                plugin.getLogger().warning("[PRUEBA] " + ex);
+            }
+            int cleaned = pe.kydium.eclipserpg.EclipseRPG.forgetPlaces(tmp);
+            py = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(pf);
+            check(cleaned == 1 && py.getInt("nivel") == 7 && py.getStringList("historia.marcas").equals(List.of("mesa:vela_astral")),
+                    "con un mundo nuevo se olvidan los sitios viejos y se conserva el progreso");
+            pf.delete();
+            tmp.delete();
             var ar = new org.bukkit.inventory.ItemStack(org.bukkit.Material.DIAMOND_CHESTPLATE);
             for (int i = 0; i < 8; i++) plugin.items().upgrade(ar, 10);
             check(ar.getItemMeta().getCustomModelDataComponent().getColors().equals(List.of(pe.kydium.eclipserpg.items.WeaponAura.color(8)))
