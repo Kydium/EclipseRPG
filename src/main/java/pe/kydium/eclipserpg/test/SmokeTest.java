@@ -895,6 +895,18 @@ public final class SmokeTest {
             long think = r.doc().missions.stream().filter(m -> !m.thoughts.isEmpty()).count();
             check(think == 14, "el jugador piensa al terminar las etapas (" + think + ")");
             var qm = plugin.quests();
+            // cada personaje entrega su premio en persona y dice a quién ver después
+            StringBuilder cold = new StringBuilder();
+            for (int i = 0; i + 1 < qm.total(); i++) {
+                var a = qm.byNumber(i + 1);
+                var b = qm.byNumber(i + 2);
+                if (a.auto) cold.append(a.key()).append(" se cierra sola; ");
+                if (a.npc.equals(b.npc) || !a.choices.isEmpty()) continue;
+                String who = pe.kydium.eclipserpg.util.Txt.plain(pe.kydium.eclipserpg.util.Txt.mm(plugin.npcs().name(b.npc)));
+                if (a.end.stream().noneMatch(l -> java.util.Arrays.stream(who.split(" ")).anyMatch(x -> x.length() > 2 && l.contains(x))))
+                    cold.append(a.key()).append(" no recomienda a ").append(who).append("; ");
+            }
+            check(cold.isEmpty(), "cada paso de la historia enlaza con el siguiente " + cold);
             int fire = qm.locate(0, true, null, true, "renacer"), metal = qm.locate(3, false, null, true, "renacer");
             check(qm.byNumber(fire + 1).name.equals("Cenizas al amanecer") && qm.byNumber(metal + 1).name.equals("El metal que cayó del cielo"),
                     "una partida anterior al prólogo sigue en su misión (" + fire + ", " + metal + ")");

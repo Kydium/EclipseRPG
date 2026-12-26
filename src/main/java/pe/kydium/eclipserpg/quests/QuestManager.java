@@ -584,10 +584,14 @@ public final class QuestManager implements Listener {
                 Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(1600), Duration.ofMillis(400))));
         String npcName = plugin.npcs().name(q.npc);
         List<String> lines = new ArrayList<>(q.end);
-        if (q.xp > 0 || q.soles > 0 || !q.rewards.isEmpty()) {
+        List<String> hand = ui.enabled() ? handed(q, null) : rewardLines(q);
+        String tip = next == null || next.npc.equals(q.npc) || !ui.enabled() ? null : recommend(q.end, next);
+        if (tip != null) lines.add(tip);
+        if (!hand.isEmpty()) {
             if (!lines.isEmpty()) lines.add("");
-            lines.addAll(rewardLines(q));
+            lines.addAll(hand);
         }
+        handOver(p, q);
         if (next != null) {
             boolean same = next.npc.equals(q.npc);
             String go = same ? "<yellow>" + npcName + " <yellow>tiene algo más que decirte." :
@@ -604,8 +608,6 @@ public final class QuestManager implements Listener {
                     window.add(p, head, body, replyButtons(p, next), false, () -> current(p) == next && !plugin.data().get(p).questAccepted);
                     return;
                 }
-                body.add("");
-                body.add(go);
                 window.add(p, head, body);
                 return;
             }
@@ -628,10 +630,18 @@ public final class QuestManager implements Listener {
                 else say(p, npcName + " <dark_gray>· <green>" + (q.stageName == null ? q.name : q.stageName), lines, () -> talk(p, next.npc));
                 return;
             }
-            lines.add("");
-            lines.add(go);
-            say(p, npcName + " <dark_gray>· <green>" + (q.stageName == null ? q.name : q.stageName), lines, null);
+            if (!ui.enabled()) {
+                lines.add("");
+                lines.add(go);
+                say(p, npcName + " <dark_gray>· <green>" + (q.stageName == null ? q.name : q.stageName), lines, null);
+                return;
+            }
+            ui.show(p, npcName + " <dark_gray>· <green>" + (q.stageName == null ? q.name : q.stageName), lines, List.of(thanks(q)), true);
         }
+    }
+
+    private DialogUI.Button thanks(Quest q) {
+        return new DialogUI.Button("<green>➜ <white>Gracias, " + shortName(q.npc) + ".", null, null);
     }
 
     private void turnIn(Player p, Quest q, Quest.Choice choice, boolean auto) {
@@ -678,21 +688,27 @@ public final class QuestManager implements Listener {
         if (choice != null && choice.message() != null) lines.add(choice.message());
         else lines.addAll(q.end);
         if (lines.isEmpty()) return;
-        if (q.xp > 0 || q.soles > 0) {
-            lines.add("");
-            lines.add("<green>Recompensa: <aqua>+" + Txt.num(q.xp) + " XP <yellow>+" + Txt.num(q.soles) + " ☀");
-        }
         Quest next = current(p);
-        if (told) {
+        if (!told) {
+            if (q.xp > 0 || q.soles > 0) {
+                lines.add("");
+                lines.add("<green>Recompensa: <aqua>+" + Txt.num(q.xp) + " XP <yellow>+" + Txt.num(q.soles) + " ☀");
+            }
+        } else {
+            String tip = next == null || next.npc.equals(q.npc) ? null : recommend(lines, next);
+            if (tip != null) lines.add(tip);
             lines.add("");
+            lines.addAll(handed(q, choice));
+            handOver(p, q);
             if (next == null) lines.add(toBeContinued == null ? "<gold><bold>¡Completaste " + plugin.title() + "!" : "<gold>" + toBeContinued);
             else {
                 if (next.act != q.act) lines.add("<light_purple><bold>Nuevo capítulo: " + actName(next.act));
-                lines.add("<yellow>➜ Siguiente: <white>" + next.name + " <gray>· habla con " + plugin.npcs().name(next.npc) + whereIs(next.npc)
-                        + (next.minLevel > d.level ? " <gray>(necesitas nivel " + next.minLevel + ")" : ""));
+                if (next.minLevel > d.level) lines.add("<gray>🔒 " + shortName(next.npc) + " te pedirá ser <yellow>nivel " + next.minLevel
+                        + "<gray>. Los encargos y contratos dan experiencia.");
             }
         }
-        say(p, npcName + " <dark_gray>· <green>¡Misión completada!", lines, null);
+        if (told) ui.show(p, npcName + " <dark_gray>· <green>" + q.name, lines, List.of(thanks(q)), true);
+        else say(p, npcName + " <dark_gray>· <green>¡Misión completada!", lines, null);
     }
 
     private void showChoices(Player p, Quest q) {
@@ -974,15 +990,51 @@ public final class QuestManager implements Listener {
         List<String> parts = new ArrayList<>();
         if (q.xp > 0) parts.add("<aqua>+" + Txt.num(q.xp) + " XP");
         if (q.soles > 0) parts.add("<yellow>+" + Txt.num(q.soles) + " ☀");
-        for (String r : q.rewards) {
-            String[] a = r.trim().split("\\s+");
-            int n = a.length > 1 ? intOf(a[1], 1) : 1;
-            String spec = a[0].contains(":") ? a[0] : "material:" + a[0];
-            parts.add("<white>" + (n > 1 ? n + " " : "") + plugin.shops().specName(spec));
-        }
+        for (String r : q.rewards) parts.add(itemName(r));
         if (!parts.isEmpty()) out.add("<gold>🎁 Recompensa: " + String.join(" <dark_gray>· ", parts));
         if (!q.choices.isEmpty()) out.add("<gold>🎁 <gray>Al terminar eliges entre " + q.choices.size() + " premios");
         return out;
+    }
+
+    private String itemName(String r) {
+        String[] a = r.trim().split("\\s+");
+        int n = a.length > 1 ? intOf(a[1], 1) : 1;
+        return "<white>" + (n > 1 ? n + " " : "") + plugin.shops().specName(a[0].contains(":") ? a[0] : "material:" + a[0]);
+    }
+
+    /** "Tula te da: 4 Pan y 20 ☀": el premio sale de quien te habla. La experiencia es tuya, no de él. */
+    private List<String> handed(Quest q, Quest.Choice choice) {
+        List<String> parts = new ArrayList<>(), out = new ArrayList<>();
+        for (String r : q.rewards) parts.add(itemName(r));
+        if (choice != null) for (String r : choice.rewards()) parts.add(itemName(r));
+        if (q.soles > 0) parts.add("<yellow>" + Txt.num(q.soles) + " ☀");
+        if (!parts.isEmpty()) out.add("<gold>🎁 " + shortName(q.npc) + " te da: " + String.join(" <dark_gray>· ", parts));
+        if (q.xp > 0) out.add("<aqua>+" + Txt.num(q.xp) + " XP");
+        return out;
+    }
+
+    private static final Set<String> TITLES = Set.of("abuela", "abuelo", "capitana", "capitan", "capitán", "fray", "don", "doña", "el", "la", "los", "las", "de", "del", "maestro", "maestra", "rey", "reina");
+
+    /** "Abuela Tula" → "Tula", "Bruno el Herrero" → "Bruno", "El Errante" → "Errante". */
+    private String shortName(String npc) {
+        String full = plugin.npcs().name(npc).replaceAll("<[^>]+>", "").trim();
+        for (String w : full.split("\\s+")) if (!TITLES.contains(w.toLowerCase(Locale.ROOT))) return w;
+        return full;
+    }
+
+    /** Quién sigue: si ya lo recomendó hablando no se repite; si no, lo dice él mismo. */
+    private String recommend(List<String> said, Quest next) {
+        String who = shortName(next.npc).toLowerCase(Locale.ROOT);
+        for (String l : said) if (l.toLowerCase(Locale.ROOT).contains(who)) return null;
+        return "Ve a ver a " + plugin.npcs().name(next.npc) + whereIs(next.npc) + "<white>. Creo que te puede ayudar con lo que sigue.";
+    }
+
+    /** El personaje te lo tiende de verdad: mueve la mano y suena. */
+    private void handOver(Player p, Quest q) {
+        if (q.rewards.isEmpty() && q.soles <= 0) return;
+        if (plugin.npcEntities().entityOf(q.npc) instanceof LivingEntity le && le.getWorld() == p.getWorld()
+                && le.getLocation().distanceSquared(p.getLocation()) < 100) le.swingMainHand();
+        Txt.sound(p, "entity.item.pickup", 0.8f, 1f);
     }
 
     public void give(Player p, String spec) {

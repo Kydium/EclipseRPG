@@ -140,11 +140,13 @@ MISIÓN Con lo puesto
   responde: Madera. Algo sabré hacer con ella.
   objetivo: tala 8 oak_log o spruce_log o birch_log o jungle_log o acacia_log o dark_oak_log o cherry_log o mangrove_log o pale_oak_log | Tala 8 troncos
   premio: 60 xp, 20 soles, 4 bread
+  vuelve: sí
   piensa: No sé cómo me llamaban, pero las manos saben talar. Algo es algo.
-  final: Buen montón. Cómete ese pan antes de que se lo coman los ratones, y enséñale la madera a Bruno, el de la forja.
+  final: ¡Anda, si sabes! Toma, pan de esta mañana y unas monedas. No es limosna: te lo ganaste.
+  final: Con madera sola no se vive. Yo que tú iría a ver a Bruno, el de la forja. Es bruto, pero nadie enseña mejor a hacer herramientas. Dile que vas de mi parte.
   ETAPA Manos que saben
     npc: bruno
-    dice: Tú eres el de la ceniza. Bruno. Antes de tocar mi forja, enséñame que sabes usar las manos.
+    dice: ¿Te manda Tula? Entonces eres el de la ceniza. Yo soy Bruno. Si ella dice que te enseñe, te enseño.
     dice: Los troncos se hacen tablones, y cuatro tablones, una mesa de trabajo. Ponla donde quieras: aquí nadie te va a decir nada.
     dice: Con la mesa, un pico de madera. Con ese pico, piedra. Y con la piedra, un pico que valga la pena.
     responde: Mesa, madera, piedra. Entendido.
@@ -152,33 +154,39 @@ MISIÓN Con lo puesto
     objetivo: fabrica a mano 1 wooden_pickaxe | Fabrica un pico de madera
     objetivo: fabrica a mano 1 stone_pickaxe | Fabrica un pico de piedra
     premio: 100 xp, 20 soles, 8 coal
+    vuelve: sí
     piensa: Esto ya lo hice antes. Muchas veces. ¿Para quién?
-    final: Hmpf. Mejor que mi último aprendiz. Vuelve cuando hayas comido: Tula lleva un rato llamándote.
+    final: Hmpf. Mejor que mi último aprendiz. Toma carbón: sin fuego, un pico no sirve de mucho.
+    final: Lo siguiente es el hierro, y al hierro no se baja con hambre. Tula guarda una caña de pescar que ya nadie usa. Pídesela, come, y luego te espero aquí.
   ETAPA La cena no viene sola
     npc: tula
-    dice: Con el estómago vacío no se piensa. Toma la caña de mi difunto marido.
+    dice: ¿Bruno te manda por la caña? Ese hombre solo es amable cuando nadie lo mira. Era de mi difunto marido. Úsala, que para eso está.
     dice: En la fuente de la plaza pican, aunque la Capitana diga que está prohibido. Cualquier agua sirve.
     responde: Si pregunta la Capitana, la caña es suya.
     recibe: 1 fishing_rod
     objetivo: pesca 2 | Pesca 2 veces
     premio: 120 xp, 20 soles, 4 cooked_cod
+    vuelve: sí
     piensa: El agua se quedó quieta un momento. Y en el reflejo el cielo tenía una grieta.
-    final: ¡Míralo! Cenamos los dos. Bruno quiere verte: dice que tu espada no es de por aquí.
+    final: ¡Míralo! Cenamos los dos. Toma, te freí unos cuantos para el camino.
+    final: Mientras pescabas pasó Bruno. Estuvo mirando esa espada partida que traías y dice que se puede salvar. Ve a verlo: si algo te puede decir quién eres, es ella.
   ETAPA La espada partida
     npc: bruno
-    dice: La hoja con la que llegaste está partida en dos, pero el alma del metal aguanta. Se puede remendar.
+    dice: Bien, ya comiste. Mira: tu hoja está partida en dos, pero el alma del metal aguanta. Se puede remendar.
     dice: Necesito 3 lingotes. Hazte un horno con ocho piedras. El hierro se pica con el pico de piedra; el de madera lo echa a perder.
     responde: Mi espada. Voy por ese hierro.
     objetivo: funde 3 iron_ingot | Funde 3 lingotes de hierro
     objetivo: entrega 3 iron_ingot | Lleva 3 lingotes a Bruno
     premio: 200 xp, 40 soles, 1 iron_sword, 8 torch
     piensa: Tres lingotes. No es mucho. Pero son míos, y los hice yo.
-    final: Ya corta. El remiendo se nota, y está bien que se note. En la empuñadura hay un sol grabado… Pregúntale a la Capitana dónde puedes dormir hoy.
+    final: Aquí la tienes. El remiendo se nota, y está bien que se note. Llévate también unas antorchas.
+    final: Hay un sol grabado en la empuñadura. Yo no lo conozco, pero Inés sirvió en otra guardia antes que en esta. Enséñasela. Y de paso pídele sitio para dormir: ella reparte los rincones.
   ETAPA Un rincón propio
     npc: ines
-    dice: Capitana Inés. Así que tú eres el que pesca en mi fuente. Quédate, pero no en la cama de Tula: la pobre lleva tres noches en una silla.
+    dice: Capitana Inés. A ver esa espada… Un sol. No veía uno desde Altavela. Déjame pensarlo esta noche.
+    dice: ¿Sitio para dormir? Sí. Tula no te lo va a decir, pero lleva tres noches en una silla por dejarte su cama.
     dice: Toma una cama. Elige un rincón de la aldea, ponla, y hazte un cofre para lo tuyo. Y una antorcha, que la noche aquí es larga.
-    dice: Dentro de la muralla no entra nada. Descansa. Mañana hablamos de esa espada.
+    dice: Dentro de la muralla no entra nada. Descansa. Mañana hablamos de ese sol.
     responde: Un rincón. Con eso me basta.
     recibe: 1 white_bed
     objetivo: coloca 1 white_bed | Coloca tu cama en la aldea
@@ -188,23 +196,26 @@ MISIÓN Con lo puesto
     premio: 200 xp, 40 soles, 6 bread
     piensa: Una cama. Un cofre. Una luz. Hacía mucho que no tenía nada mío.
     piensa: …¿Huele a humo?
-    final: ¿Tú también lo hueles? No es la cena. ¡Arriba todo el mundo! ¡Busca a Tula, corre!
+    final: ¿Tú también lo hueles? Eso no es la cena. ¡Arriba todo el mundo! Toma pan, que va a ser una noche larga.
+    final: Yo saco a la gente de las casas. Tú busca a Tula: ella guarda los cubos y sabe dónde está cada caldero. ¡Corre!
 
 # --- 1 · mecánica: apagar un incendio que avanza con el viento
 MISIÓN Cenizas al amanecer
   npc: tula
-  dice: ¡Fuego! ¡Arde la aldea entera! Dos noches durmiendo en paz y ahora esto.
+  dice: ¿Te manda Inés? ¡Bien, porque arde la aldea entera y yo ya no corro!
   dice: Hay cubos y calderos en la plaza. Mira de dónde sopla el viento: por ahí corre el fuego.
   dice: Si salta de casa en casa, se acabó tu rincón y el de todos.
   responde: ¿Dónde están los cubos?
   responde: Es mi aldea también. Voy.
   objetivo: apaga el incendio de la aldea | Apaga todos los focos antes de que el fuego se extienda
   premio: 700 xp, 80 soles, 6 bread
+  vuelve: sí
   piensa: No sé quién soy, pero las manos corrieron solas hacia el agua.
-  final: Se acabó. Estás negro de hollín, niño, pero hay aldea. Inés dice que ese fuego no empezó solo.
+  final: Se acabó. Estás negro de hollín, niño, pero hay aldea. Come algo, y toma: los vecinos juntaron unas monedas para ti.
+  final: Una cosa me tiene inquieta. Vi arder tres casas a la vez, y el fuego no salta así. Cuéntaselo a Inés: a mí me dirá que son cosas de vieja; a ti, después de esta noche, te escucha.
   ETAPA Quién prendió la mecha
     npc: ines
-    dice: Te vi con el cubo. Bien. Ahora piensa conmigo: tres focos a la vez, en tres casas distintas. Eso no es una vela caída.
+    dice: ¿Tres casas a la vez? Tula tiene razón, y no se lo digas. Tres focos a la vez, en tres casas distintas. Eso no es una vela caída.
     dice: Dejaron rastros por la aldea. Léelos todos y dime un nombre. No quiero equivocarme de persona.
     responde: Tendrás un nombre antes de que se enfríen las brasas.
     objetivo: investiga quién prendió el fuego | Lee las pistas y señala al culpable
@@ -212,11 +223,13 @@ MISIÓN Cenizas al amanecer
     culpable: Bastián el Campanero
     pistas: Cera morada en el marco de una puerta. Aquí nadie vende cera de ese color. / Pip pasó la noche en vela contando monedas: su lámpara no se apagó y dos guardias lo vieron. / Hollín en la cuerda de la campana, a la altura de las manos. / El Errante duerme fuera de la muralla; su manta está seca y sin humo. / La campana no sonó durante el incendio. Es la primera vez en cuarenta años.
     premio: 600 xp, 80 soles, 1 shield
+    vuelve: sí
     piensa: Cuarenta años avisando del peligro. Nadie así le prende fuego a su gente. No por gusto.
-    final: Bastián… Toca esa campana desde antes de que yo naciera. Si fue él, algo le pasó. Y no está en su casa.
+    final: Bastián… Toca esa campana desde antes de que yo naciera. Fui a su casa y está vacía. Si fue él, algo le pasó. Toma mi escudo viejo: esto no se ha acabado.
+    final: El único que hablaba con él era Fray Odón. Jugaban a las damas en la biblioteca. Pregúntale qué le pasaba estos días: a un uniforme no se lo va a contar.
   ETAPA Lo que cayó en la campana
     npc: odon
-    dice: Hace tres noches algo cayó del cielo y agrietó la campana. Bastián lo guardó. Decía que le hablaba.
+    dice: ¿Bastián? Ay, Señor… Debí decírselo yo a Inés. La noche que tú apareciste, algo cayó del cielo y agrietó la campana. Él lo guardó. Decía que le hablaba.
     dice: Para entender esto necesito que aprendas a usar mi Mesa Astral. Mezcla cosas y ella te dice si van juntas.
     dice: Toma, para empezar: un frasco, algo dulce y una fruta. Lo demás lo tendrás que descubrir tú.
     responde: Mezclar cosas a ver qué pasa. Eso sé hacerlo.
@@ -224,20 +237,22 @@ MISIÓN Cenizas al amanecer
     objetivo: descubre 2 recetas en la Mesa Astral
     premio: 400 xp, 60 soles, 6 objeto polvo_astral
     piensa: La mesa brilla como si recordara algo. Ojalá se pudiera poner encima una cabeza.
-    final: Tienes mano. Guarda ese polvo: con él la mesa te cuenta lo que no adivinas. Y ve con Bruno: con una hoja remendada no llegas lejos.
+    final: Tienes mano. Toma polvo astral: con él la mesa te cuenta lo que no adivinas.
+    final: Ahora lo entiendo: lo que cayó en la campana es metal del cielo, y a Bastián lo cambió. Bruno vio caer otro pedazo. Ve a verlo antes de que lo encuentre alguien más… y que te haga un arma mejor que esa hoja remendada.
 
 # --- 2 · mecánica: forjar golpeando al ritmo
 MISIÓN El metal que cayó del cielo
   npc: bruno
-  dice: Esa hoja remendada aguantó, pero con hierro común le haces cosquillas a lo que anda suelto ahí fuera.
+  dice: Conque el fraile ya sabe lo del metal. Sí, lo vi caer. Y sí: con esa hoja remendada le haces cosquillas a lo que anda suelto ahí fuera.
   dice: La misma noche de la campana cayeron más pedazos. Uno se enterró lejos, donde nadie lo buscó.
   dice: Hierro estelar. Tráemelo y te enseño a hacer un arma. Tuya, no comprada.
   responde: Si está enterrado, lo desentierro.
   objetivo: busca el tesoro enterrado | Desentierra el trozo de cielo
   objetivo: ten 3 hierro estelar
   premio: 500 xp, 80 soles
+  vuelve: sí
   piensa: Lleva días bajo tierra y sigue caliente.
-  final: Hmpf. Pesa como una promesa. Ven al yunque.
+  final: Hmpf. Pesa como una promesa. Toma lo del viaje, que las botas no se pagan solas. Y ahora ven al yunque.
   ETAPA A golpe de martillo
     npc: bruno
     dice: No te la voy a hacer yo. El metal obedece al que lo golpea, y solo si lleva el ritmo.
@@ -247,30 +262,33 @@ MISIÓN El metal que cayó del cielo
     objetivo: entrega 3 hierro estelar
     premio: 900 xp, 100 soles, 2 objeto fragmento_mejora
     piensa: Hubo un golpe en que el martillo no pesaba. Como si otra mano llevara la mía.
-    final: Esa hoja es tuya hasta en la abolladura. Que Inés la vea.
+    final: Esa hoja es tuya hasta en la abolladura. Llévate estos fragmentos: cuando quieras mejorarla, me los traes.
+    final: Un arma no se prueba en la forja. Inés lleva desde el incendio buscando a alguien que salga de la muralla sin temblar. Ve y enséñasela.
   ETAPA La prueba de la hoja
     npc: ines
-    dice: Bonita. ¿Corta? Los que Bastián dejó pasar han hecho guarida cerca. Siguen sus huellas.
+    dice: Así que esto salió del yunque de Bruno. Bonita. ¿Corta? Me viene bien saberlo hoy: la noche del fuego entraron Corrompidos, y han hecho guarida cerca.
     dice: Ve a por ellos allí. No voy a esperar a que vengan aquí otra noche.
     responde: Hoy la espera se la llevan ellos.
     objetivo: mata 6 zombie o husk o drowned o zombie_villager corrompidos | Limpia la guarida de los Corrompidos
     aparecen: 6 zombi_corrompido
     premio: 700 xp, 100 soles, 3 objeto esencia_corrupta
     piensa: Uno llevaba un delantal de panadero. No eran monstruos. Eran vecinos de alguien.
-    final: Corta. Lía encontró algo junto a la muralla: huellas que solo se ven a ratos.
+    final: Corta. Toma lo que sacamos de la guarida: a mí la esencia me da grima y a Odón le sirve en su mesa.
+    final: Una cosa más. Lía, la que te encontró en el camino, vio unas huellas saliendo de casa de Bastián. Dice que se borran si las miras fijo. Yo no entiendo de eso; tú, por lo visto, sí. Ve con ella.
 
 # --- 3 · mecánica: seguir huellas que solo revela una vela que se consume
 MISIÓN La última vela de Bastián
   npc: lia
-  dice: Soy Lía. Mira… ¿no ves nada? Ahora pongo esta cera morada al fuego. ¿Y ahora?
+  dice: ¡Pero si estás de pie! Soy Lía. La última vez que te vi eras un montón de ceniza. ¿Te mandó Inés? Mira… ¿no ves nada? Ahora pongo esta cera morada al fuego. ¿Y ahora?
   dice: Son las huellas de Bastián. Solo se ven con la luz de sus velas, y me queda un cabo que no dura ni un suspiro.
   dice: Hay que hacer una igual en la Mesa Astral. Cera, hilo, lumbre… y algo de lo que dejan los Corrompidos.
   responde: Cera, hilo, lumbre y esencia. Lo tengo.
   recibe: 1 honeycomb, 1 string
   objetivo: fabrica una vela astral en la mesa astral | Fabrica la Vela Astral en la Mesa Astral de Fray Odón
   premio: 400 xp, 60 soles
+  vuelve: sí
   piensa: La llama es morada y no da calor. Bastián encendía una de estas cada noche, solo.
-  final: ¡Es la misma luz! Ahora viene lo difícil.
+  final: ¡Es la misma luz! Toma, esto es lo que tenía guardado para pagarle a un guía. El guía eres tú. Ahora viene lo difícil.
   ETAPA Donde no llega la luz
     npc: lia
     dice: Sigue las huellas. Las buenas llevan sangre; las otras las dejó algo que quiere que te pierdas.
@@ -279,16 +297,19 @@ MISIÓN La última vela de Bastián
     objetivo: sigue el rastro de Bastián | Sigue las huellas a la luz de la Vela Astral
     oleadas: zombi_corrompido 1 cada 30
     premio: 1000 xp, 120 soles, 2 objeto frasco_rocio
+    vuelve: sí
     piensa: Las huellas se fueron juntando hacia el final. Cojeaba. O cargaba con algo muy pesado.
-    final: El rastro baja a una cripta que no está en ningún mapa mío. Y en la puerta hay algo escrito.
+    final: ¿Una cripta? No está en ninguno de mis mapas, y eso que los hice yo. Bebe esto, que vienes blanco.
+    final: ¿Y esas letras que viste en la puerta? Yo leo caminos, no latines. Odón conocía la letra de Bastián mejor que nadie: cuéntaselo tal como lo recuerdes.
   ETAPA La inscripción de la puerta
     npc: odon
-    dice: Copié lo que viste en la puerta. Es la letra de Bastián, pero temblorosa. Dice esto:
+    dice: Dímelo otra vez, despacio, que lo copio… Sí. Es su letra, pero temblorosa. Y es una adivinanza: siempre me ponía una antes de mover ficha.
     acertijo: Tengo boca y no como, tengo lengua y no hablo; cuando grito, la aldea entera despierta. ¿Quién soy?
     correcta: La campana
     incorrecta: El lobo / El trueno / La capitana Inés
     premio: 400 xp, 60 soles, 2 objeto bomba_luz
-    final: La campana. Se la llevó ahí abajo. Pobre viejo… sigue llamándonos.
+    final: La campana. Se la llevó ahí abajo. Pobre viejo… sigue llamándonos. Toma estas bombas de luz: las hice por si algún día me atrevía a bajar yo.
+    final: Yo no me atrevo. Pero Inés tiene que saberlo antes de que baje nadie. Díselo tú, y dile que fui yo quien calló lo del metal.
 
 # --- 4 · jefe
 MISIÓN JEFE: El Rondador Podrido
@@ -296,16 +317,18 @@ MISIÓN JEFE: El Rondador Podrido
   nivel: 5
   jefe: sí
   mazmorra: 1
-  dice: Lo que hay en esa cripta fue Bastián. El pedazo de Corona se le metió dentro y lo pudrió.
+  dice: Odón tendría que habérmelo dicho antes… Ya hablaré con él. Lo que hay en esa cripta fue Bastián. El pedazo de Corona se le metió dentro y lo pudrió.
   dice: No te pido que lo mates. Te pido que lo dejes descansar. Lleva a tus amigos si puedes.
   responde: Que suene la campana por él una última vez.
   objetivo: derrota al Rondador Podrido
   premio: 800 xp, 150 soles
+  vuelve: sí
   piensa: Antes de caer movió el brazo, como si tirara de una cuerda. Estaba tocando la campana.
-  final: Se acabó. ¿Eso que traes es… el Fragmento? Late. Llévaselo a la abuela, y la campana también.
+  final: Se acabó. Toma, la paga de un guardia. No cubre lo que hiciste, pero es lo que tengo. ¿Y eso que late… es lo que cayó del cielo?
+  final: He visto ese brillo antes: es el mismo sol de tu espada. Tula cuenta historias de una Corona que yo creía cuentos. Llévaselo, y la campana también: ella le llevaba la cena a Bastián cada domingo.
   ETAPA El último toque
     npc: tula
-    dice: El primer Fragmento Solar. Diez como este hacían la Corona. Y mira… la campana de Bastián, partida.
+    dice: Así que Inés por fin me cree. Es el primer Fragmento Solar. Diez como este hacían la Corona. Y mira… la campana de Bastián, partida.
     dice: Tú bajaste a buscarlo. Tú decides qué hacemos con lo que queda de ella.
     elección: Enterrarla con él -> premio: objeto trozo_campana, objeto talisman_brasa; mensaje: La enterramos bajo el árbol de la plaza. Me guardé un trozo para ti, y este talismán: era suyo, contra el frío de la torre.; marca: bastian_descansa
     elección: Fundirla para la aldea -> premio: objeto trozo_campana, 4 objeto fragmento_mejora, 8 objeto esencia_corrupta; mensaje: Bruno la fundirá para armar a la guardia. Quédate un trozo. Bastián habría refunfuñado… y habría dicho que sí.; marca: bastian_sirve
