@@ -13,7 +13,7 @@ import pe.kydium.eclipserpg.util.Keys;
 import java.util.List;
 
 /**
- * Aura de armas, armaduras y herramientas según su mejora: +1 a +5 verde, +6 y +7 azul, +8 y +9 roja, +10 morada.
+ * Aura de armas, armaduras y herramientas según su mejora: +4 y +5 verde, +6 y +7 azul, +8 y +9 roja, +10 morada.
  * El dibujo está en el paquete de recursos (AuraPack); aquí solo se marca el objeto con su color.
  */
 public final class WeaponAura {
@@ -23,7 +23,7 @@ public final class WeaponAura {
 
     /** Color de esa mejora; null = sin aura. */
     public static Color color(int lvl) {
-        return lvl <= 0 ? null : lvl <= 5 ? Color.fromRGB(60, 230, 80) : lvl <= 7 ? Color.fromRGB(60, 140, 255)
+        return lvl < 4 ? null : lvl <= 5 ? Color.fromRGB(60, 230, 80) : lvl <= 7 ? Color.fromRGB(60, 140, 255)
                 : lvl <= 9 ? Color.fromRGB(255, 45, 40) : Color.fromRGB(175, 60, 255);
     }
 
@@ -44,7 +44,8 @@ public final class WeaponAura {
         meta.setCustomModelDataComponent(c);
         if (want == null) {
             pdc.remove(MARK);
-            meta.setEnchantmentGlintOverride(null);
+            var ci = plugin.items().def(plugin.items().idOf(it));
+            meta.setEnchantmentGlintOverride(ci != null && ci.glint ? true : null);
         } else {
             pdc.set(MARK, PersistentDataType.INTEGER, want.asRGB());
             meta.setEnchantmentGlintOverride(false);   // el brillo morado de los encantamientos ensuciaría el color

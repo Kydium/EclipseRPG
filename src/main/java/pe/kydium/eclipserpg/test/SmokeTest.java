@@ -922,20 +922,23 @@ public final class SmokeTest {
             for (String s : plugin.shops().ids()) for (var en : plugin.shops().shop(s).entries) if (en.chapter > 1) gated++;
             check(gated > 80, "las tiendas se abren por capítulos (" + gated + " artículos más adelante)");
             var aura = new java.util.LinkedHashSet<org.bukkit.Color>();
-            for (int i = 1; i <= 10; i++) aura.add(pe.kydium.eclipserpg.items.WeaponAura.color(i));
-            check(aura.size() == 4 && pe.kydium.eclipserpg.items.WeaponAura.color(0) == null
+            for (int i = 4; i <= 10; i++) aura.add(pe.kydium.eclipserpg.items.WeaponAura.color(i));
+            check(aura.size() == 4 && pe.kydium.eclipserpg.items.WeaponAura.color(3) == null
                     && pe.kydium.eclipserpg.items.WeaponAura.color(5).getGreen() > 200 && pe.kydium.eclipserpg.items.WeaponAura.color(7).getBlue() == 255
                     && pe.kydium.eclipserpg.items.WeaponAura.color(8).getRed() == 255 && !pe.kydium.eclipserpg.items.WeaponAura.color(10).equals(pe.kydium.eclipserpg.items.WeaponAura.color(9)),
-                    "el aura del arma cambia de color en +1, +6, +8 y +10");
+                    "el aura del arma sale en +4 y cambia de color en +6, +8 y +10");
             // el aura va en el paquete y el arma lleva su color
             var aw = new org.bukkit.inventory.ItemStack(org.bukkit.Material.DIAMOND_SWORD);
             for (int i = 0; i < 6; i++) plugin.items().upgrade(aw, 10);
             var cmd = aw.getItemMeta().getCustomModelDataComponent();
             var ap = new org.bukkit.inventory.ItemStack(org.bukkit.Material.DIAMOND_PICKAXE);
+            for (int i = 0; i < 3; i++) plugin.items().upgrade(ap, 10);
+            boolean plain = ap.getItemMeta().getCustomModelDataComponent().getFlags().isEmpty();
             plugin.items().upgrade(ap, 10);
             check(cmd.getFlags().equals(List.of(true)) && cmd.getColors().equals(List.of(pe.kydium.eclipserpg.items.WeaponAura.color(6)))
                     && !pe.kydium.eclipserpg.items.WeaponAura.apply(plugin, aw) && ap.getItemMeta().getCustomModelDataComponent().getFlags().equals(List.of(true)),
                     "las armas y las herramientas mejoradas llevan la marca de su aura");
+            check(plain, "con +3 todavía no hay aura");
             var ar = new org.bukkit.inventory.ItemStack(org.bukkit.Material.DIAMOND_CHESTPLATE);
             for (int i = 0; i < 8; i++) plugin.items().upgrade(ar, 10);
             check(ar.getItemMeta().getCustomModelDataComponent().getColors().equals(List.of(pe.kydium.eclipserpg.items.WeaponAura.color(8)))

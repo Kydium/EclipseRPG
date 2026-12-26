@@ -858,7 +858,7 @@ avanzado/objetos-extra.yml: objetos que se suman a los de objetos.yml.
 TIENDAS: un artículo con  capitulo: 3  se ve con candado hasta llegar a ese capítulo.
 CONTINUARÁ: texto   (arriba de la historia) se muestra al llegar al final si aún no está terminada.
 
-AURA DE LAS MEJORAS (armas, armaduras y herramientas): lo mejorado brilla en tu mano y en el inventario: +1 a +5 verde · +6 y +7 azul · +8 y +9 rojo · +10 morado.
+AURA DE LAS MEJORAS (armas, armaduras y herramientas): lo mejorado brilla en tu mano y en el inventario: +4 y +5 verde · +6 y +7 azul · +8 y +9 rojo · +10 morado.
 La armadura puesta se ve como siempre: su halo sale en el inventario, en la mano y en el suelo.
 El halo va en el paquete de recursos y calca la forma del arma, también con texturas de paquetes extra. Quien rechace
 el paquete no lo ve. Se quita en config.yml > mejoras > aura: false (y reiniciar).
