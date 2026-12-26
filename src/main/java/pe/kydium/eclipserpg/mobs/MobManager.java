@@ -722,8 +722,7 @@ public final class MobManager implements Listener {
         if (h == null) return;
         e.getDrops().add(h);
         Txt.sound(killer, "block.amethyst_block.resonate", 1f, 0.6f);
-        killer.showTitle(net.kyori.adventure.title.Title.title(Txt.mm(""), Txt.mm("<" + theme.color() + ">♥ ¡" + theme.heartName() + "!"),
-                net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(100), java.time.Duration.ofMillis(1500), java.time.Duration.ofMillis(400))));
+        // sin título en pantalla: es un objeto que cae, como cualquier otro
         var key = Keys.k("aviso_corazon");
         if (!killer.getPersistentDataContainer().has(key, PersistentDataType.BYTE)) {
             killer.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);

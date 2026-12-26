@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "pe.kydium"
-version = "7.19.0"
+version = "7.19.1"
 
 repositories {
     mavenCentral()
