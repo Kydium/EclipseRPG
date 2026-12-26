@@ -846,15 +846,15 @@ public final class StoryParser {
             if (rest.startsWith("runa ") || rest.startsWith("runas ")) {
                 // "runa al azar" · "runa de robo de vida 5"
                 String kind = rest.replaceFirst("^runas? ((de|al) )?", "").trim();
-                String val = "";
+                String power = "";
                 String[] ws = kind.split(" ");
                 if (ws.length > 1 && ws[ws.length - 1].matches("\\d+")) {
-                    val = ":" + ws[ws.length - 1];
+                    power = ":" + ws[ws.length - 1];
                     kind = String.join(" ", Arrays.copyOf(ws, ws.length - 1));
                 }
                 String type = kind.equals("azar") ? "azar" : pe.kydium.eclipserpg.items.Powers.normType(kind.replace(' ', '_'));
                 if (type == null) error(ln, "Runa desconocida '" + kind + "'. Ejemplos: runa al azar, runa de robo de vida 5, runa de fuego 3");
-                else out.add("runa:" + type + val + " " + amount);
+                else out.add("runa:" + type + power + " " + amount);
                 continue;
             }
             if (rest.startsWith("libro ") && !rest.equals("libro")) {
