@@ -82,7 +82,8 @@ public final class Deaths implements Listener {
         String mid = dead.getPersistentDataContainer().get(Keys.MOB, PersistentDataType.STRING);
         if (mid != null) {
             var d = plugin.mobs().def(mid);
-            if (d != null && (d.boss || Boolean.FALSE.equals(d.corpse))) return;
+            // con modelo 3D ya tiene su propia animación de muerte: un cuerpo encima se vería doble
+            if (d != null && (d.boss || d.model != null || Boolean.FALSE.equals(d.corpse))) return;
         }
         body(dead);
     }
