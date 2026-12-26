@@ -1755,6 +1755,7 @@ public final class SmokeTest {
         var qm = plugin.quests();
         java.util.UUID id = java.util.UUID.randomUUID();
         int[] n = new int[2];   // ventanas, líneas de chat
+        List<String> chat = new ArrayList<>();
         World w = Bukkit.getWorlds().get(0);
         Location at = w.getSpawnLocation();
         java.util.function.Function<Class<?>, Object> zero = c -> c == boolean.class ? (Object) false : c == int.class ? (Object) 0 : c == long.class ? (Object) 0L
@@ -1785,7 +1786,10 @@ public final class SmokeTest {
                 case "getScoreboard": return Bukkit.getScoreboardManager().getMainScoreboard();
                 case "getNearbyEntities": return List.of();
                 case "showDialog": n[0]++; return null;
-                case "sendMessage", "sendRichMessage", "sendPlainMessage": n[1]++; return null;
+                case "sendMessage", "sendRichMessage", "sendPlainMessage":
+                    n[1]++;
+                    chat.add(a[0] instanceof net.kyori.adventure.text.Component c ? pe.kydium.eclipserpg.util.Txt.plain(c) : String.valueOf(a[0]));
+                    return null;
                 default: return zero.apply(m.getReturnType());
             }
         });
@@ -1805,8 +1809,8 @@ public final class SmokeTest {
             qm.setQuest(p, 9);                                  // el metal: el mismo NPC continúa
             d.questAccepted = true;
             stage.invoke(qm, p, qm.current(p), true);
-            plugin.getLogger().info("[PRUEBA] ventana: oferta=" + offer + " aceptar=" + line + " etapa=" + after + " total=" + n[1] + " cola=" + one + " paso=" + d.questIndex);
-            return offer && line == 1 && one && after == line && n[1] == line && d.questIndex == 9 && !d.questAccepted;
+            plugin.getLogger().info("[PRUEBA] ventana: oferta=" + offer + " aceptar=" + line + " etapa=" + after + " total=" + n[1] + " cola=" + one + " paso=" + d.questIndex + " chat=" + chat);
+            return offer && line == 1 && one && after == line && chat.stream().skip(1).allMatch(x -> x.contains("Subiste al nivel")) && d.questIndex == 9 && !d.questAccepted;
         } catch (ReflectiveOperationException | RuntimeException x) {
             Throwable c = x.getCause() == null ? x : x.getCause();
             plugin.getLogger().log(java.util.logging.Level.INFO, "[PRUEBA] ventana: " + c, c);
