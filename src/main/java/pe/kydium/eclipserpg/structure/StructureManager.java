@@ -449,6 +449,14 @@ public final class StructureManager implements Listener {
         return best;
     }
 
+    /** La estructura construida que contiene ese punto (con un margen), o null. */
+    public Inst at(Location l, int pad) {
+        if (l == null || l.getWorld() == null) return null;
+        for (Inst i : instances) if (i.world.equals(l.getWorld().getName()) && l.getX() >= i.x - i.rx - pad && l.getX() <= i.x + i.rx + 1 + pad
+                && l.getZ() >= i.z - i.rz - pad && l.getZ() <= i.z + i.rz + 1 + pad && l.getY() >= i.y - 24 && l.getY() <= i.y + i.h + 8) return i;
+        return null;
+    }
+
     public String name(String id) {
         Def d = defs.get(id);
         return d == null ? id : d.name;

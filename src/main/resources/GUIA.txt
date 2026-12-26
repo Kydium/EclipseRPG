@@ -483,7 +483,8 @@ el juego te dice exactamente en qué línea.
      objetivo: mata 10 esqueletos
      estructura: cripta_profunda
      aparecen: skeleton 10
- Sin "estructura:", "aparecen:" los hace salir alrededor al aceptar.
+ Sin "estructura:", los enemigos esperan en una guarida (fogata de almas)
+ a 100-260 bloques del pueblo. Nada aparece por aceptar una misión.
 
  Más monstruos (mundo.yml → apariciones):
    multiplicador: 1.3   más de los que pone Minecraft
@@ -510,7 +511,8 @@ el juego te dice exactamente en qué línea.
    Cuenta 1 por segundo. Si mueres, vuelve a empezar desde 0.
  Tesoro enterrado:
    objetivo: busca el tesoro enterrado
-   Al aceptar se entierra un cofre a 130-270 bloques. El punto dorado
+   Al aceptar se entierra un cofre en un sitio al azar, a 450-1400
+   bloques de la aldea (config.yml → misiones.tesoro). El punto dorado
    te lleva; cerca brillan partículas. Cava y ábrelo.
  Acertijo (el NPC pregunta antes de entregar):
    acertijo: Si me dices, me rompes. ¿Qué soy?
@@ -745,6 +747,12 @@ el juego te dice exactamente en qué línea.
    /historia usar coronas confirmar     (reinicia las misiones)
  Mejor en un mundo nuevo: guarda la carpeta world del Eclipse con otro
  nombre y el servidor crea uno nuevo para las Coronas.
+
+ DEFENDER UN PUESTO: "resiste…" elige un puesto junto al pueblo (o usa la
+ "estructura:" de la misión). La horda llega cuando tú llegas; si te
+ alejas, el tiempo se para. COFRES: los de mazmorras, estructuras y los
+ naturales sin abrir traen un tercio de lo que pide tu misión; el tesoro
+ enterrado, todo lo que falta.
 
  OLEADAS COMO INVASIONES: las "oleadas:" y los "aparecen:" (sin
  estructura) ya no salen pegados a ti ni al NPC: aparecen lejos (34-46

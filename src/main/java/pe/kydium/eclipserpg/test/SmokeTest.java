@@ -404,6 +404,7 @@ public final class SmokeTest {
                 case 5 -> {
                     if ((generatedDone < 6 || !structureDone || cityInst == null) && genWait++ < 120) return;
                     checkModelsEnd();
+                    checkSitesEnd();
                     checkWorldEnd();
                     checkCitiesEnd();
                     checkStructuresEnd();
@@ -837,7 +838,23 @@ public final class SmokeTest {
     private int guardHits;
     private final List<org.bukkit.entity.LivingEntity> husks = new ArrayList<>();
 
+    private org.bukkit.Location siteFound;
+
+    /** Lugares de misión: tesoros lejos, guaridas con sus enemigos y cofres con lo que se pide. */
+    private void checkSitesBegin() {
+        plugin.quests().extras().sites().find(plugin.village().center(), 450, 1400, plugin.village().center(), 0, l -> siteFound = l);
+    }
+
+    private void checkSitesEnd() {
+        var c = plugin.village().center();
+        double d = siteFound == null ? 0 : Math.hypot(siteFound.getX() - c.getX(), siteFound.getZ() - c.getZ());
+        check(siteFound != null && d >= 445 && d <= 1405, "los tesoros salen lejos de la aldea (" + (int) d + " bloques)");
+        if (siteFound == null) return;
+        plugin.quests().extras().sites().selfTest(siteFound, this::check);
+    }
+
     private void checkWorldBegin() {
+        checkSitesBegin();
         var wm = plugin.world();
         check(wm.ruleIds().size() >= 8 && wm.eventIds().size() >= 3 && wm.spawnRuleCount() >= 4,
                 "mundo vivo cargado (" + wm.ruleIds().size() + " reglas, " + wm.eventIds().size() + " eventos, " + wm.spawnRuleCount() + " apariciones)");

@@ -151,6 +151,10 @@ public final class Hud implements Listener {
                         Location l = plugin.dungeons().entranceLocation(q.dungeon > 0 ? q.dungeon : q.act);
                         if (l != null) return l;
                     }
+                    case SOBREVIVIR, MATAR, MOB -> {
+                        Location l = plugin.quests().extras().sites().of(p, q);
+                        if (l != null) return l;
+                    }
                     default -> { }
                 }
             }

@@ -245,6 +245,12 @@ misiones:
   oleadas:                      # las oleadas y los "aparecen:" llegan como una invasión
     distancia-min: 34           # aparecen lejos (en la superficie) y vienen caminando hacia ti
     distancia-max: 46
+  guarida:                      # "aparecen:" sin estructura: los enemigos esperan en una guarida
+    distancia-min: 100          # bloques desde el borde del pueblo
+    distancia-max: 260
+  tesoro:                       # "busca el tesoro": al azar, lejos de la aldea
+    distancia-min: 450
+    distancia-max: 1400
 
 viajes:                         # piedras de viaje: una en la aldea y una en cada ciudad
   activo: true

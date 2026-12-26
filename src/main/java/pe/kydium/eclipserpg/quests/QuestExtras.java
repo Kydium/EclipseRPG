@@ -42,11 +42,19 @@ public final class QuestExtras implements Listener {
     private final Map<UUID, BossBar> bars = new HashMap<>();
     private final Map<UUID, Integer> waveClock = new HashMap<>();
     private final Map<UUID, Long> riddleWait = new HashMap<>();
+    private final java.util.Set<String> burying = new java.util.HashSet<>();
+    private final QuestSites sites;
 
     QuestExtras(EclipseRPG plugin, QuestManager qm) {
         this.plugin = plugin;
         this.qm = qm;
+        this.sites = new QuestSites(plugin, qm);
         Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 60L, 20L);
+    }
+
+    /** Guaridas y puestos que defender. */
+    public QuestSites sites() {
+        return sites;
     }
 
     // ---------------------------------------------------------------- datos guardados (en las marcas del jugador)
@@ -56,13 +64,13 @@ public final class QuestExtras implements Listener {
         return null;
     }
 
-    private static void put(PlayerData d, String prefix, String value) {
+    static void put(PlayerData d, String prefix, String value) {
         d.flags.removeIf(f -> f.startsWith(prefix));
         if (value != null) d.flags.add(prefix + value);
         d.dirty = true;
     }
 
-    /** Al aceptar: plazo y tesoro. */
+    /** Al aceptar: plazo, tesoro y el lugar de la misión (los enemigos esperan allí). */
     void onAccept(Player p, Quest q) {
         PlayerData d = plugin.data().get(p);
         clear(p, q);
@@ -71,16 +79,10 @@ public final class QuestExtras implements Listener {
             Txt.send(p, "<gold>⏳ Tienes <white>" + clock(q.timeLimit) + "</white> para completarla.");
         }
         for (Quest.Objective o : q.objectives) {
-            if (o.type == Quest.Type.TESORO) {
-                Location t = buryTreasure(p);
-                if (t != null) {
-                    put(d, "tesoro:" + q.id + ":", t.getWorld().getName() + ";" + t.getBlockX() + ";" + t.getBlockY() + ";" + t.getBlockZ());
-                    Txt.send(p, "<gold>🗺 Hay un tesoro enterrado a unos " + (int) t.distance(p.getLocation())
-                            + " bloques. <gray>Sigue el <gold>punto dorado</gold> y cava donde brillan las partículas.");
-                }
-            }
-            if (o.type == Quest.Type.SOBREVIVIR) waveClock.put(p.getUniqueId(), 0);
+            if (o.type == Quest.Type.TESORO) buryTreasure(p, q);
         }
+        sites.ensure(p, q);
+        if (q.structure != null && QuestSites.hold(q)) Txt.send(p, "<gold>🛡 La horda llega cuando tú llegues. <gray>Sigue el <gold>punto dorado</gold>.");
     }
 
     /** Al terminar o fallar: se borra lo de esta misión. */
@@ -91,6 +93,7 @@ public final class QuestExtras implements Listener {
         BossBar b = bars.remove(p.getUniqueId());
         if (b != null) p.hideBossBar(b);
         waveClock.remove(p.getUniqueId());
+        sites.clear(p, q);
         if (qm.activities() != null) qm.activities().clear(p);
     }
 
@@ -107,37 +110,58 @@ public final class QuestExtras implements Listener {
 
     // ---------------------------------------------------------------- tesoro
 
-    private Location buryTreasure(Player p) {
-        World w = p.getWorld();
-        Location base = plugin.village().center() != null && plugin.village().center().getWorld() == w ? plugin.village().center() : p.getLocation();
-        ThreadLocalRandom r = ThreadLocalRandom.current();
-        for (int tries = 0; tries < 30; tries++) {
-            double a = r.nextDouble() * Math.PI * 2, dist = 130 + r.nextDouble() * 140;
-            int x = base.getBlockX() + (int) (Math.cos(a) * dist), z = base.getBlockZ() + (int) (Math.sin(a) * dist);
-            int y = w.getHighestBlockYAt(x, z);
-            Block top = w.getBlockAt(x, y, z);
-            if (top.isLiquid() || top.getType().name().contains("LEAVES") || !top.getType().isSolid()) continue;
-            Block chest = w.getBlockAt(x, y - 2, z);
-            chest.setType(Material.CHEST, false);
-            if (chest.getState() instanceof Chest c) {
-                c.getInventory().clear();
-                plugin.structures().fillTable(c.getInventory(), pe.kydium.eclipserpg.structure.StructureManager.LOOT_TREASURE, 4, 5);
-                c.customName(Txt.mm("<gold>Tesoro enterrado"));
-                c.update(true, false);
-            }
-            // tierra encima para cavar
-            w.getBlockAt(x, y - 1, z).setType(w.getBlockAt(x, y - 1, z).getType().isSolid() ? w.getBlockAt(x, y - 1, z).getType() : Material.DIRT, false);
-            return chest.getLocation();
-        }
-        return null;
+    /** Entierra el cofre en un sitio al azar del mundo, lejos de la aldea y del jugador. */
+    private void buryTreasure(Player p, Quest q) {
+        String k = p.getUniqueId() + ";" + q.id;
+        if (!burying.add(k)) return;
+        Location v = plugin.village().center();
+        Location center = v != null ? v : p.getLocation();
+        int min = plugin.getConfig().getInt("misiones.tesoro.distancia-min", 450), max = plugin.getConfig().getInt("misiones.tesoro.distancia-max", 1400);
+        UUID who = p.getUniqueId();
+        sites.find(center, min, Math.max(min + 50, max), p.getLocation(), 0, l -> {
+            burying.remove(k);
+            Player pl = Bukkit.getPlayer(who);
+            if (l == null || pl == null || !q.equals(qm.current(pl)) || !plugin.data().get(pl).questAccepted) return;
+            Location t = bury(l);
+            writeSpot(plugin.data().get(pl), "tesoro:" + q.id + ":", t);
+            Txt.send(pl, "<gold>🗺 Hay un tesoro enterrado" + (t.getWorld() == pl.getWorld() ? " a unos <white>" + (int) QuestSites.flat(t, pl.getLocation())
+                    + "</white> bloques al " + pe.kydium.eclipserpg.mobs.Raids.direction(pl.getLocation(), t) : "")
+                    + ". <gray>Sigue el <gold>punto dorado</gold> y cava donde brillan las partículas.");
+        });
     }
 
-    public Location treasureOf(Player p, Quest q) {
-        String v = get(plugin.data().get(p), "tesoro:" + q.id + ":");
+    /** Pone el cofre dos bloques bajo el suelo. */
+    Location bury(Location surface) {
+        World w = surface.getWorld();
+        int x = surface.getBlockX(), y = surface.getBlockY() - 1, z = surface.getBlockZ();
+        Block chest = w.getBlockAt(x, y - 2, z);
+        chest.setType(Material.CHEST, false);
+        if (chest.getState() instanceof Chest c) {
+            c.getInventory().clear();
+            plugin.structures().fillTable(c.getInventory(), pe.kydium.eclipserpg.structure.StructureManager.LOOT_TREASURE, 4, 5);
+            c.customName(Txt.mm("<gold>Tesoro enterrado"));
+            c.update(true, false);
+        }
+        // tierra encima para cavar
+        Block lid = w.getBlockAt(x, y - 1, z);
+        if (!lid.getType().isSolid()) lid.setType(Material.DIRT, false);
+        return chest.getLocation();
+    }
+
+    static Location readSpot(PlayerData d, String prefix) {
+        String v = get(d, prefix);
         if (v == null) return null;
         String[] a = v.split(";");
         World w = Bukkit.getWorld(a[0]);
         return w == null ? null : new Location(w, Integer.parseInt(a[1]) + 0.5, Integer.parseInt(a[2]), Integer.parseInt(a[3]) + 0.5);
+    }
+
+    static void writeSpot(PlayerData d, String prefix, Location l) {
+        put(d, prefix, l.getWorld().getName() + ";" + l.getBlockX() + ";" + l.getBlockY() + ";" + l.getBlockZ());
+    }
+
+    public Location treasureOf(Player p, Quest q) {
+        return readSpot(plugin.data().get(p), "tesoro:" + q.id + ":");
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -244,22 +268,41 @@ public final class QuestExtras implements Listener {
                 Quest.Objective o = q.objectives.get(i);
                 if (o.type != Quest.Type.SOBREVIVIR || qm.progressOf(p, q, i) >= o.amount) continue;
                 if (p.isDead()) break;
-                int c = waveClock.merge(p.getUniqueId(), 1, Integer::sum);
+                Location site = sites.of(p, q);
+                if (site == null) break;          // todavía se busca el lugar
+                boolean on = waveClock.containsKey(p.getUniqueId());
+                boolean here = site.getWorld() == p.getWorld() && QuestSites.flat(site, p.getLocation()) <= (on ? sites.stay(p, q) : sites.arrive(p, q))
+                        && Math.abs(site.getY() - p.getLocation().getY()) < 30;
+                if (!here) {
+                    if (on) p.sendActionBar(Txt.mm("<red>⚠ Vuelve al puesto: <white>el tiempo está parado"));
+                    break;
+                }
+                if (!on) {                        // llegó: unos segundos para prepararse
+                    waveClock.put(p.getUniqueId(), -8);
+                    p.showTitle(net.kyori.adventure.title.Title.title(Txt.mm("<gold>🛡 Prepárate"), Txt.mm("<gray>Ya vienen. No te alejes de aquí")));
+                    Txt.sound(p, "block.bell.use", 1f, 0.8f);
+                }
+                int c = waveClock.merge(p.getUniqueId(), 1, (x, y) -> x + y == 0 ? 1 : x + y);
+                if (c % 3 == 0 && q.structure == null) QuestSites.ring(p, site, QuestSites.STAY);
+                if (c < 0) {
+                    p.sendActionBar(Txt.mm("<gold>La horda llega en <white>" + -c));
+                    break;
+                }
                 if (!q.waves.isEmpty() && (c == 1 || c % Math.max(5, q.waveEvery) == 0)) wave(p, q);
                 qm.addProgress(p, Quest.Type.SOBREVIVIR, null, 1, false);
                 break;
             }
-            // pista del tesoro (si falta el cofre, se entierra ahora)
+            // pista del tesoro (si falta el cofre, o es uno de los de antes pegado a la aldea, se entierra otro)
             Location t = treasureOf(p, q);
-            if (t == null) {
+            Location home = plugin.village().center();
+            if (t != null && home != null && home.getWorld() == t.getWorld()
+                    && QuestSites.flat(home, t) < Math.min(300, plugin.getConfig().getInt("misiones.tesoro.distancia-min", 450))) t = null;
+            if (t == null)
                 for (int i = 0; i < q.objectives.size(); i++)
                     if (q.objectives.get(i).type == Quest.Type.TESORO && qm.progressOf(p, q, i) < 1) {
-                        Location nt = buryTreasure(p);
-                        if (nt != null) put(d, "tesoro:" + q.id + ":", nt.getWorld().getName() + ";" + nt.getBlockX() + ";" + nt.getBlockY() + ";" + nt.getBlockZ());
-                        t = nt;
+                        buryTreasure(p, q);
                         break;
                     }
-            }
             if (t != null && t.getWorld() == p.getWorld()) {
                 double dist = t.distance(p.getLocation());
                 if (dist < 45) p.sendActionBar(Txt.mm("<gold>🗺 El tesoro está cerca… <white>" + (int) dist + " bloques"));
@@ -289,13 +332,14 @@ public final class QuestExtras implements Listener {
             }
         if (reset) {
             d.dirty = true;
-            waveClock.put(p.getUniqueId(), 0);
-            Txt.send(p, "<red>Caíste: tienes que resistir desde el principio.");
+            waveClock.remove(p.getUniqueId());
+            Txt.send(p, "<red>Caíste: vuelve al puesto para resistir desde el principio.");
         }
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         bars.remove(e.getPlayer().getUniqueId());
+        waveClock.remove(e.getPlayer().getUniqueId());
     }
 }
