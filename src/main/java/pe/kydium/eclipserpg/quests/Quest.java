@@ -23,6 +23,8 @@ public final class Quest {
         public boolean matches(String id) {
             if (targets.isEmpty() || targets.contains("*")) return true;
             String v = id.toLowerCase(Locale.ROOT);
+            // una cama es una cama, sea del color que sea
+            if (type == Type.COLOCAR && v.endsWith("_bed") && targets.stream().anyMatch(t -> t.endsWith("_bed"))) return true;
             for (String t : targets) {
                 if (t.equals(v)) return true;
                 if (t.startsWith("*") && v.endsWith(t.substring(1))) return true;

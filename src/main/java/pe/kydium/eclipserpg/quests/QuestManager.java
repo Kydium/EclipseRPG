@@ -902,28 +902,52 @@ public final class QuestManager implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlace(org.bukkit.event.block.BlockPlaceEvent e) {
-        // por el objeto y no por el bloque: una antorcha en la pared es otro bloque
-        addProgress(e.getPlayer(), Quest.Type.COLOCAR, e.getItemInHand().getType().getKey().getKey(), 1, false);
+        // el objeto que corresponde al bloque puesto (antorcha en la pared → antorcha); la mano ya puede estar vacía
+        Material m = e.getBlockPlaced().getBlockData().getPlacementMaterial();
+        if (m.isAir()) m = e.getItemInHand().getType();
+        addProgress(e.getPlayer(), Quest.Type.COLOCAR, m.getKey().getKey(), 1, false);
     }
 
     /** Acostarse cuenta también de día (Minecraft no deja dormir, pero la historia sí). */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onBed(org.bukkit.event.player.PlayerBedEnterEvent e) {
-        Player p = e.getPlayer();
+        lieDown(e.getPlayer());
+    }
+
+    /** Tocar la cama basta: de día, Minecraft puede no avisar de que intentaste acostarte. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onTouchBed(org.bukkit.event.player.PlayerInteractEvent e) {
+        if (e.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK || e.getClickedBlock() == null || e.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) return;
+        if (e.useInteractedBlock() == org.bukkit.event.Event.Result.DENY || e.getPlayer().isSneaking()) return;
+        if (org.bukkit.Tag.BEDS.isTagged(e.getClickedBlock().getType())) lieDown(e.getPlayer());
+    }
+
+    private void lieDown(Player p) {
         Quest q = current(p);
-        if (q == null || !plugin.data().get(p).questAccepted) return;
+        if (q == null || !plugin.data().get(p).questAccepted || q.objectives.stream().noneMatch(o -> o.type == Quest.Type.DORMIR)) return;
+        // si te acuestas en una cama, cama tienes: "coloca tu cama" se da por hecho
         for (int i = 0; i < q.objectives.size(); i++) {
-            if (q.objectives.get(i).type != Quest.Type.DORMIR) {
-                if (progressOf(p, q, i) < q.objectives.get(i).amount) return;   // primero lo demás
-                continue;
-            }
-            if (progressOf(p, q, i) >= 1) return;
-            p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.BLINDNESS, 80, 0, false, false));
-            p.showTitle(Title.title(Component.empty(), Txt.mm("<gray>Cierras los ojos un momento…"),
-                    Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(2), Duration.ofMillis(700))));
-            addProgress(p, Quest.Type.DORMIR, null, 1, false);
+            Quest.Objective o = q.objectives.get(i);
+            if (o.type == Quest.Type.COLOCAR && o.matches("white_bed") && progressOf(p, q, i) < o.amount)
+                addProgress(p, Quest.Type.COLOCAR, "white_bed", o.amount, false);
+        }
+        List<String> missing = new ArrayList<>();
+        boolean slept = false;
+        for (int i = 0; i < q.objectives.size(); i++) {
+            Quest.Objective o = q.objectives.get(i);
+            boolean done = progressOf(p, q, i) >= o.amount;
+            if (o.type == Quest.Type.DORMIR) slept = done;
+            else if (!done) missing.add(o.text);
+        }
+        if (slept) return;
+        if (!missing.isEmpty()) {
+            Txt.actionbar(p, "<yellow>Antes de acostarte: <white>" + String.join("<gray> · <white>", missing));
             return;
         }
+        p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.BLINDNESS, 80, 0, false, false));
+        p.showTitle(Title.title(Component.empty(), Txt.mm("<gray>Cierras los ojos un momento…"),
+                Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(2), Duration.ofMillis(700))));
+        addProgress(p, Quest.Type.DORMIR, null, 1, false);
     }
 
     @EventHandler

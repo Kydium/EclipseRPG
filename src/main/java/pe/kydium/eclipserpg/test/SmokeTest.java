@@ -1822,7 +1822,29 @@ public final class SmokeTest {
             d.questAccepted = true;
             stage.invoke(qm, p, qm.current(p), true);
             plugin.getLogger().info("[PRUEBA] ventana: oferta=" + offer + " aceptar=" + line + " etapa=" + after + " total=" + n[1] + " cola=" + one + " paso=" + d.questIndex + " chat=" + chat);
-            return offer && line == 1 && one && after == line && chat.stream().skip(1).allMatch(x -> x.contains("Subiste al nivel")) && d.questIndex == 9 && !d.questAccepted;
+            boolean story = chat.stream().skip(1).allMatch(x -> x.contains("Subiste al nivel")) && d.questIndex == 9 && !d.questAccepted;
+            // colocar la cama (con la mano ya vacía) y acostarse
+            var bedAt = qm.window().bed("tula").getBlock();
+            var air = new org.bukkit.inventory.ItemStack(org.bukkit.Material.AIR);
+            qm.setQuest(p, 5);
+            d.questAccepted = true;
+            d.questProgress = new int[]{0, 1, 1, 0};
+            qm.onPlace(new org.bukkit.event.block.BlockPlaceEvent(bedAt, bedAt.getState(), bedAt.getRelative(0, -1, 0), air, p, true, org.bukkit.inventory.EquipmentSlot.HAND));
+            boolean placed = d.questProgress[0] == 1;
+            var touch = new org.bukkit.event.player.PlayerInteractEvent(p, org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK, null, bedAt, org.bukkit.block.BlockFace.UP);
+            qm.onTouchBed(touch);
+            boolean slept = qm.isComplete(p, qm.current(p));
+            // la partida atascada: cofre y antorcha contados, la cama no
+            d.questProgress = new int[]{0, 1, 1, 0};
+            qm.onTouchBed(touch);
+            boolean unstuck = qm.isComplete(p, qm.current(p));
+            // y sin cofre no vale acostarse
+            d.questProgress = new int[]{0, 0, 1, 0};
+            qm.onTouchBed(touch);
+            boolean waits = d.questProgress[3] == 0;
+            check(placed && slept && unstuck && waits, "la cama cuenta al ponerla y al acostarse (" + placed + ", " + slept + ", " + unstuck + ", " + waits
+                    + ") pide " + qm.current(p).objectives.get(0).targets);
+            return offer && line == 1 && one && after == line && story;
         } catch (ReflectiveOperationException | RuntimeException x) {
             Throwable c = x.getCause() == null ? x : x.getCause();
             plugin.getLogger().log(java.util.logging.Level.INFO, "[PRUEBA] ventana: " + c, c);
