@@ -57,6 +57,7 @@ mobs:
   pastor_huesos:
     fases: {mensaje-2: "¡Mi rebaño se levanta!", mensaje-3: "¡Hasta mis huesos pelean por la corona!"}
     tipo: skeleton
+    modelo: pastor_huesos
     equipo: {mano: "custom:arco_del_pastor", casco: "custom:hueso_casco", pecho: "custom:hueso_pechera", piernas: "custom:hueso_grebas", pies: "custom:hueso_botas"}
     nombre: "<gray><bold>El Pastor de Huesos"
     jefe: true
@@ -66,7 +67,7 @@ mobs:
     armadura: 8
     dureza: 2
     resistencia-empuje: 1
-    escala: 1.9
+    escala: 1.6
     velocidad: 0.05
     aura: SOUL
     xp: 1400
@@ -109,6 +110,7 @@ mobs:
   bestia_fresno:
     fases: {mensaje-2: "Las raíces despiertan…", mensaje-3: "¡EL BOSQUE ENTERO RUGE!"}
     tipo: ravager
+    modelo: bestia_fresno
     nombre: "<dark_green><bold>La Bestia de Fresnoalto"
     jefe: true
     color-barra: GREEN
@@ -201,7 +203,8 @@ mobs:
     soles: 8
   madre_mareas:
     fases: {mensaje-2: "La marea sube.", mensaje-3: "¡Que el mar se trague a todos!"}
-    tipo: elder_guardian
+    tipo: ravager
+    modelo: madre_mareas
     nombre: "<dark_aqua><bold>La Madre de las Mareas"
     jefe: true
     color-barra: BLUE
@@ -210,7 +213,7 @@ mobs:
     armadura: 12
     dureza: 4
     resistencia-empuje: 1
-    escala: 1.5
+    escala: 1.4
     aura: BUBBLE_POP
     xp: 3600
     soles: 800
@@ -254,6 +257,7 @@ mobs:
   rey_escarcha:
     fases: {mensaje-2: "El invierno no perdona.", mensaje-3: "¡Ventisca eterna!"}
     tipo: stray
+    modelo: rey_escarcha
     equipo: {mano: "custom:arco_escarcha", casco: "custom:corona_escarcha", pecho: "custom:escarcha_pechera", piernas: "custom:escarcha_grebas", pies: "custom:escarcha_botas"}
     nombre: "<aqua><bold>El Rey Escarcha"
     jefe: true
@@ -263,7 +267,7 @@ mobs:
     armadura: 14
     dureza: 6
     resistencia-empuje: 1
-    escala: 2.2
+    escala: 1.8
     aura: SNOWFLAKE
     xp: 4200
     soles: 950
@@ -307,6 +311,7 @@ mobs:
   faraon_velado:
     fases: {mensaje-2: "El sol dormido abre un ojo.", mensaje-3: "¡Arenas, devórenlos!"}
     tipo: husk
+    modelo: faraon_velado
     equipo: {mano: "custom:aguja_del_sol", casco: "custom:corona_sol", pecho: "custom:sol_dormido_pechera", piernas: "custom:sol_dormido_grebas", pies: "custom:sol_dormido_botas"}
     nombre: "<gold><bold>El Faraón Velado"
     jefe: true
@@ -316,7 +321,7 @@ mobs:
     armadura: 14
     dureza: 6
     resistencia-empuje: 1
-    escala: 2.4
+    escala: 1.8
     aura: WHITE_ASH
     xp: 4800
     soles: 1100
@@ -355,6 +360,7 @@ mobs:
   reina_cienaga:
     fases: {mensaje-2: "Mis hijas del pantano, vengan.", mensaje-3: "¡Todo se pudre a mi alrededor!"}
     tipo: zombie_villager
+    modelo: reina_cienaga
     equipo: {mano: "custom:guja_venenosa", casco: "custom:corona_raiz"}
     nombre: "<dark_green><bold>La Reina Ciénaga"
     jefe: true
@@ -364,7 +370,7 @@ mobs:
     armadura: 12
     dureza: 4
     resistencia-empuje: 1
-    escala: 2.0
+    escala: 1.7
     aura: SPORE_BLOSSOM_AIR
     xp: 5400
     soles: 1250
@@ -407,6 +413,7 @@ mobs:
   sacerdote_jaguar:
     fases: {mensaje-2: "El jaguar me presta sus garras.", mensaje-3: "¡Sangre para el templo!"}
     tipo: bogged
+    modelo: sacerdote_jaguar
     equipo: {mano: "custom:guja_de_jade", casco: "custom:corona_jade", pecho: "custom:brote_pechera", piernas: "custom:brote_grebas", pies: "custom:brote_botas"}
     nombre: "<green><bold>El Sacerdote Jaguar"
     jefe: true
@@ -416,7 +423,7 @@ mobs:
     armadura: 14
     dureza: 6
     resistencia-empuje: 1
-    escala: 2.0
+    escala: 1.7
     aura: HAPPY_VILLAGER
     xp: 6000
     soles: 1400
@@ -457,7 +464,8 @@ mobs:
     soles: 10
   senor_magma:
     fases: {mensaje-2: "El suelo se derrite.", mensaje-3: "¡ERUPCIÓN!"}
-    tipo: magma_cube
+    tipo: ravager
+    modelo: senor_magma
     nombre: "<red><bold>El Señor del Magma"
     jefe: true
     color-barra: RED
@@ -466,7 +474,7 @@ mobs:
     armadura: 14
     dureza: 6
     resistencia-empuje: 1
-    escala: 2.5
+    escala: 1.7
     aura: LAVA
     xp: 7000
     soles: 1600
@@ -504,6 +512,7 @@ mobs:
   el_que_escucha:
     fases: {mensaje-2: "Te oigo respirar.", mensaje-3: "¡TE OIGO EL CORAZÓN!"}
     tipo: warden
+    modelo: el_que_escucha
     nombre: "<dark_aqua><bold>El Que Escucha"
     jefe: true
     color-barra: BLUE
@@ -512,7 +521,7 @@ mobs:
     armadura: 16
     dureza: 8
     resistencia-empuje: 1
-    escala: 1.3
+    escala: 1.5
     aura: SCULK_SOUL
     xp: 8000
     soles: 1800
@@ -547,6 +556,7 @@ mobs:
   caballero_sin_rostro:
     fases: {mensaje-2: "Mi espada recuerda tu cara.", mensaje-3: "¡No queda nadie a quien jurar lealtad!"}
     tipo: wither_skeleton
+    modelo: caballero_sin_rostro
     equipo: {mano: "custom:hoja_del_vacio", mano2: "custom:escudo_del_vacio", casco: "custom:sin_nombre_casco", pecho: "custom:sin_nombre_pechera", piernas: "custom:sin_nombre_grebas", pies: "custom:sin_nombre_botas"}
     nombre: "<light_purple><bold>El Primer Caballero"
     jefe: true
@@ -556,7 +566,7 @@ mobs:
     armadura: 16
     dureza: 8
     resistencia-empuje: 1
-    escala: 2.2
+    escala: 1.8
     aura: PORTAL
     xp: 9000
     soles: 2000
@@ -594,6 +604,7 @@ mobs:
   rey_sin_rostro:
     fases: {mensaje-2: "Las siete coronas me obedecen.", mensaje-3: "¡SOY TODAS LAS CORONAS!"}
     tipo: zombie
+    modelo: rey_sin_rostro
     equipo: {mano: "custom:dragon_nacido", casco: "custom:corona_sin_rostro", pecho: "custom:dragon_ender_pechera", piernas: "custom:dragon_ender_grebas", pies: "custom:dragon_ender_botas"}
     nombre: "<dark_purple><bold>El Rey Sin Rostro"
     jefe: true
@@ -603,7 +614,7 @@ mobs:
     armadura: 18
     dureza: 10
     resistencia-empuje: 1
-    escala: 2.6
+    escala: 1.8
     aura: REVERSE_PORTAL
     xp: 15000
     soles: 4000
