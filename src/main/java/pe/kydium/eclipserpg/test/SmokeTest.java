@@ -1245,7 +1245,7 @@ public final class SmokeTest {
             World tw = Bukkit.getWorlds().get(0);
             Location base = plugin.village().center().clone().add(60, 0, -60);
             base.setY(tw.getHighestBlockYAt(base) + 2);
-            java.util.Set<org.bukkit.entity.EntityType> types = new java.util.HashSet<>();
+            java.util.Set<String> types = new java.util.HashSet<>();   // con modelo 3D el aspecto lo da el modelo, no el tipo
             int bosses = 0, capped = 0, spawned = 0;
             java.util.Set<org.bukkit.entity.EntityType> common = new java.util.HashSet<>();
             for (String id : plugin.mobs().ids()) {
@@ -1257,8 +1257,8 @@ public final class SmokeTest {
                 var d = plugin.mobs().def(id);
                 if (d == null || !d.boss) continue;
                 bosses++;
-                types.add(d.type);
-                if (common.contains(d.type)) clash = true;
+                types.add(d.model != null ? "modelo:" + d.model : d.type.name());
+                if (d.model == null && common.contains(d.type)) clash = true;
                 var le = plugin.mobs().spawn(id, base.clone().add(bosses * 6, 0, 0));
                 if (le == null) continue;
                 spawned++;
@@ -1267,7 +1267,7 @@ public final class SmokeTest {
                 if (!le.isDead() && le.getHealth() >= before - le.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).getValue() * 0.051) capped++;
                 le.remove();
             }
-            check(bosses == 10 && types.size() == 10 && !clash, "los 10 jefes son de criaturas distintas y ningún mob común se les parece (" + types.size() + ")");
+            check(bosses == 10 && types.size() == 10 && !clash, "los 10 jefes se ven distintos y ningún mob común se les parece (" + types.size() + ")");
             check(spawned == 10 && capped == 10, "ningún golpe le quita a un jefe más del 5 % de su vida (" + capped + "/" + spawned + ")");
         }
         {
