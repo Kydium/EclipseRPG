@@ -357,7 +357,7 @@ SECUNDARIA El arte del trueque
   responde: Oro en la cabeza. Entendido.
   recibe: 1 golden_helmet
   objetivo: entrega 6 crying_obsidian | Entrega 6 de obsidiana llorosa (la dan los piglins por oro)
-  premio: 600 xp, 200 soles, 1 runa de azar
+  premio: 600 xp, 200 soles, 1 runa al azar
   final: ¡Mira cómo llora! Yo también lloro cuando regalo género. Toma, para que no digas.
 
 SECUNDARIA Verrugas y lágrimas

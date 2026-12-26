@@ -365,6 +365,7 @@ public final class ItemManager implements Listener {
             }
         }
         if (ci.backpack > 0) meta.setMaxStackSize(1);
+        else if (!ci.uses.isEmpty() && ci.consumed && ci.material.getMaxStackSize() < 16) meta.setMaxStackSize(16);   // platos y frascos: se apilan
         if (ci.glint) meta.setEnchantmentGlintOverride(true);
         if (ci.color != null && meta instanceof LeatherArmorMeta leather) {
             try {

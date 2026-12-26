@@ -112,7 +112,7 @@ public final class Counter {
             });
             s.items.add(d.getUniqueId());
         }
-        TextDisplay t = at.getWorld().spawn(at.clone().add(0, 3.05, 0), TextDisplay.class, e -> {
+        TextDisplay t = at.getWorld().spawn(at.clone().add(0, 3.7, 0), TextDisplay.class, e -> {
             e.setPersistent(false);
             e.addScoreboardTag("eclipse_actividad");
             e.setBillboard(Display.Billboard.CENTER);
